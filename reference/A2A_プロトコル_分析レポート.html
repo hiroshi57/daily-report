@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A2A（Agent2Agent）プロトコル 市場動向とビジネス活用分析レポート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A; --navy2:#13294B; --ink:#1A2433; --muted:#5B6B82; --line:#E2E8F2;
+  --bg:#F5F7FB; --card:#FFFFFF; --blue:#2563EB; --blue-d:#1E4FB8; --teal:#0EA5A4;
+  --amber:#E8A13A; --red:#D1495B; --green:#2E9E6B; --soft:#EEF3FC; --soft2:#E9F6F5;
+  --shadow:0 10px 30px rgba(11,31,58,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Noto Sans JP",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--ink); background:#0a1526; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.disp{font-family:"Space Grotesk","Noto Sans JP",sans-serif;font-weight:700;letter-spacing:.01em}
+
+/* ===== Deck layout ===== */
+.deck{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:28px 16px 86px}
+.slide{
+  position:relative; width:1280px; max-width:100%; aspect-ratio:16/9;
+  background:var(--bg); border-radius:14px; overflow:hidden; box-shadow:var(--shadow);
+  display:none;
+}
+.slide.active{display:block}
+.pad{position:absolute;inset:0;padding:48px 58px 56px}
+
+/* ===== Common slide chrome ===== */
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--blue);
+  letter-spacing:.08em;text-transform:uppercase;background:var(--soft);padding:6px 12px;border-radius:999px}
+.kicker.teal{color:var(--teal);background:var(--soft2)}
+h1.title{font-size:29px;line-height:1.28;font-weight:900;color:var(--navy);margin:13px 0 6px}
+h1.title .accent{color:var(--blue)}
+.lead{font-size:14.5px;color:var(--muted);max-width:94%;margin-top:4px}
+.foot{position:absolute;left:58px;right:58px;bottom:18px;display:flex;justify-content:space-between;
+  align-items:center;font-size:11px;color:#9AA7BC;border-top:1px solid var(--line);padding-top:9px}
+.foot b{color:var(--muted);font-weight:700}
+.pageno{font-family:"Space Grotesk",sans-serif;font-weight:600}
+
+/* badges for 事実/分析/予測 */
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;letter-spacing:.02em}
+.tag.fact{background:#E6F0FF;color:#1E4FB8}
+.tag.ana{background:#FBF0DD;color:#B5791C}
+.tag.pred{background:#E9F6F5;color:#0A7C7B}
+.tag.risk{background:#FBE7EA;color:#B33246}
+
+/* cards / grid */
+.grid{display:grid;gap:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:17px 17px;box-shadow:0 2px 10px rgba(11,31,58,.04)}
+.card h3{font-size:14px;color:var(--navy);margin-bottom:7px;display:flex;align-items:center;gap:8px}
+.card p{font-size:12.4px;color:var(--muted);line-height:1.6}
+.dot{width:9px;height:9px;border-radius:3px;background:var(--blue);flex:none}
+.dot.t{background:var(--teal)} .dot.a{background:var(--amber)} .dot.r{background:var(--red)} .dot.g{background:var(--green)}
+
+ul.bul{list-style:none;margin-top:6px}
+ul.bul li{position:relative;padding-left:18px;font-size:12.4px;color:var(--ink);margin-bottom:6px;line-height:1.56}
+ul.bul li::before{content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;border-radius:2px;background:var(--blue)}
+ul.bul.teal li::before{background:var(--teal)}
+
+/* tables */
+table.t{width:100%;border-collapse:collapse;font-size:12px;background:var(--card);border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(11,31,58,.05)}
+table.t th{background:var(--navy);color:#fff;font-weight:700;text-align:left;padding:10px 12px;font-size:11.5px;letter-spacing:.02em}
+table.t td{padding:9px 12px;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top}
+table.t tr:nth-child(even) td{background:#FAFCFF}
+table.t td.hl{font-weight:700;color:var(--navy)}
+table.t .em{color:var(--blue);font-weight:700}
+
+/* stat tiles */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--blue)}
+.stat.t::after{background:var(--teal)} .stat.a::after{background:var(--amber)} .stat.g::after{background:var(--green)}
+.stat .n{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:27px;color:var(--navy);line-height:1}
+.stat .n small{font-size:14px}
+.stat .l{font-size:11.3px;color:var(--muted);margin-top:7px;line-height:1.42}
+
+/* bar chart */
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:12px}
+.bar-row .bl{font-size:12px;color:var(--ink);font-weight:500}
+.bar-track{background:#E9EEF7;border-radius:7px;height:22px;overflow:hidden}
+.bar-fill{height:100%;border-radius:7px;background:linear-gradient(90deg,var(--blue),#4C86F0);display:flex;align-items:center;justify-content:flex-end}
+.bar-row .bv{font-size:12px;font-weight:700;color:var(--navy);text-align:right;font-family:"Space Grotesk",sans-serif}
+
+/* process flow */
+.flow{display:flex;align-items:stretch;gap:0}
+.step{flex:1;background:var(--card);border:1px solid var(--line);padding:13px 13px;position:relative}
+.step:first-child{border-radius:12px 0 0 12px}
+.step:last-child{border-radius:0 12px 12px 0}
+.step .sn{font-family:"Space Grotesk";font-weight:700;color:var(--blue);font-size:13px}
+.step h4{font-size:12.5px;color:var(--navy);margin:4px 0 5px}
+.step p{font-size:10.8px;color:var(--muted);line-height:1.48}
+.arrow{display:flex;align-items:center;color:#B9C6DB;font-size:18px;padding:0 2px}
+
+/* matrix */
+.matrix{width:100%;border-collapse:collapse;font-size:11.5px}
+.matrix th{padding:8px 6px;font-size:11px;color:var(--navy);font-weight:700;text-align:center}
+.matrix td{padding:7px 6px;text-align:center;border:1px solid #fff}
+.cell{border-radius:6px;padding:8px 4px;font-weight:700;color:#fff;font-size:11px}
+.lv5{background:#1E4FB8}.lv4{background:#3B74E0}.lv3{background:#7AA4EC}.lv2{background:#B9CEF2}.lv1{background:#E1E9F7;color:#5B6B82}
+.matrix td.rh{text-align:left;font-weight:700;color:var(--navy);background:#F3F6FC;border-radius:6px}
+
+/* before after */
+.ba{display:grid;grid-template-columns:1fr 54px 1fr;gap:0;align-items:stretch}
+.ba .col{border-radius:12px;padding:16px 18px}
+.ba .before{background:#F1F4F9;border:1px solid var(--line)}
+.ba .after{background:linear-gradient(160deg,#0B1F3A,#1E4FB8);color:#fff}
+.ba .col h4{font-size:13px;margin-bottom:10px;letter-spacing:.03em}
+.ba .before h4{color:var(--muted)} .ba .after h4{color:#9DC2FF}
+.ba li{font-size:12px;margin-bottom:8px;line-height:1.5;list-style:none;padding-left:16px;position:relative}
+.ba .before li::before{content:"–";position:absolute;left:0;color:#9AA7BC}
+.ba .after li::before{content:"✓";position:absolute;left:0;color:#5FE0C0;font-weight:700}
+.ba .mid{display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:26px}
+
+/* roadmap */
+.road{position:relative;padding-left:4px}
+.road .axis{position:absolute;left:8px;top:10px;bottom:10px;width:3px;background:linear-gradient(var(--blue),var(--teal))}
+.road .ri{position:relative;padding-left:34px;margin-bottom:13px}
+.road .ri::before{content:"";position:absolute;left:1px;top:4px;width:17px;height:17px;border-radius:50%;background:#fff;border:4px solid var(--blue)}
+.road .ri.t2::before{border-color:var(--teal)}
+.road .rt{font-family:"Space Grotesk";font-weight:700;color:var(--blue);font-size:12.5px}
+.road .ri.t2 .rt{color:var(--teal)}
+.road .rb{font-size:12px;color:var(--ink);margin-top:2px;line-height:1.5}
+
+/* priority map */
+.pmap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;height:326px;margin-top:6px}
+.pmap .ax{position:absolute;font-size:10.5px;color:var(--muted);font-weight:700}
+.bub{position:absolute;transform:translate(-50%,-50%);background:var(--blue);color:#fff;border-radius:10px;
+  padding:7px 10px;font-size:11px;font-weight:700;box-shadow:0 6px 16px rgba(30,79,184,.35);text-align:center;line-height:1.25;max-width:150px}
+.bub.t{background:var(--teal)} .bub.a{background:var(--amber)} .bub.g{background:var(--green)} .bub.navy{background:var(--navy)}
+.ql{position:absolute;font-size:10px;color:#AEB9CC;font-weight:700}
+
+/* cover */
+.cover{position:absolute;inset:0;background:radial-gradient(1200px 500px at 78% -10%,#1E4FB8 0%,#0B1F3A 55%,#081528 100%);color:#fff}
+.cover .pad{display:flex;flex-direction:column;justify-content:center}
+.cover .eyebrow{font-family:"Space Grotesk";letter-spacing:.22em;font-size:13px;color:#7FB0FF;font-weight:600}
+.cover h1{font-size:44px;line-height:1.22;font-weight:900;margin:18px 0 10px}
+.cover h1 .g{background:linear-gradient(90deg,#5FE0C0,#7FB0FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover .sub{font-size:16px;color:#C7D6EE;max-width:72%}
+.cover .meta{margin-top:28px;display:flex;gap:30px;font-size:12.5px;color:#9FB3D4}
+.cover .meta b{color:#fff;display:block;font-size:13.5px;margin-top:2px}
+.cover .orb{position:absolute;right:54px;bottom:48px;width:150px;height:150px;border-radius:50%;
+  border:1px solid rgba(127,176,255,.3);display:flex;align-items:center;justify-content:center}
+.cover .orb div{width:104px;height:104px;border-radius:50%;background:rgba(95,224,192,.08);border:1px solid rgba(95,224,192,.35);
+  display:flex;align-items:center;justify-content:center;font-family:"Space Grotesk";font-weight:700;font-size:26px;color:#5FE0C0}
+
+.note{font-size:10.5px;color:#9AA7BC;margin-top:8px;line-height:1.5}
+.src{font-size:10px;color:#AEB9CC;margin-top:6px;line-height:1.45}
+.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:1fr 1fr 1fr}
+.callout{background:linear-gradient(135deg,#0B1F3A,#1E4FB8);color:#fff;border-radius:12px;padding:15px 18px}
+.callout h3{color:#9DC2FF;font-size:13px;margin-bottom:6px}
+.callout p{color:#E4EDFB;font-size:12.4px;line-height:1.6}
+.pill{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:11.5px;color:var(--navy);font-weight:600;margin:3px 4px 0 0}
+
+/* diagram boxes */
+.node{background:var(--card);border:1.5px solid var(--blue);border-radius:10px;padding:10px 12px;text-align:center;font-size:12px;font-weight:700;color:var(--navy)}
+.node.teal{border-color:var(--teal)}
+.node.sub{border-style:dashed;border-color:#9AA7BC;color:var(--muted);font-weight:600}
+
+/* ===== Nav bar ===== */
+.nav{position:fixed;left:0;right:0;bottom:0;height:60px;background:rgba(9,18,34,.92);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;gap:14px;z-index:50;border-top:1px solid rgba(255,255,255,.08)}
+.nav button{background:#1b2d4d;color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:9px;
+  width:40px;height:38px;font-size:17px;cursor:pointer;transition:.15s}
+.nav button:hover{background:var(--blue)}
+.nav .counter{color:#cdd9ee;font-family:"Space Grotesk";font-weight:600;font-size:13px;min-width:66px;text-align:center}
+.nav select{background:#1b2d4d;color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:9px;height:38px;
+  padding:0 10px;font-size:12px;max-width:260px;font-family:inherit}
+.progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--blue));z-index:60;transition:width .25s}
+.hint{position:fixed;bottom:68px;right:14px;font-size:10.5px;color:#7f8ba3;z-index:50}
+
+@media print{
+  body{background:#fff}
+  .nav,.progress,.hint{display:none}
+  .deck{display:block;padding:0}
+  .slide{display:block !important;page-break-after:always;break-after:page;box-shadow:none;border-radius:0;
+    width:100%;margin:0 auto;border:none}
+  @page{size:1280px 720px;margin:0}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+<!-- ============ 1. COVER ============ -->
+<section class="slide active">
+  <div class="cover">
+    <div class="pad">
+      <div class="eyebrow">AI TECHNOLOGY &amp; BUSINESS ANALYSIS REPORT</div>
+      <h1>A2A <span class="g">エージェント間連携<br>プロトコル</span><br>市場動向とビジネス活用分析</h1>
+      <div class="sub">単体のAIから「AIエージェント同士が協働する」時代へ。<br>Agent2Agentが、マーケティング事業に何をもたらすかを読み解く。</div>
+      <div class="meta">
+        <div>調査テーマ<b>A2A / Agent2Agent Protocol</b></div>
+        <div>調査時点<b>2026年12月</b></div>
+        <div>作成<b>Digital Identity Inc. / AI推進室</b></div>
+      </div>
+      <div class="orb"><div>A2A</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. EXECUTIVE SUMMARY ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Executive Summary</span>
+  <h1 class="title">要点：AIの競争は「単体の賢さ」から「<span class="accent">つながる力</span>」へ</h1>
+  <div class="grid three" style="margin-top:14px">
+    <div class="card"><h3><span class="dot"></span>A2Aとは</h3><p>ベンダーやフレームワークの異なるAIエージェント同士が、互いの能力を発見し、安全に情報をやり取りし、タスクを分担・協調するためのオープン標準。Googleが2025年4月に公開し、6月にLinux Foundationへ寄贈した<b>「エージェント連携の共通言語」</b>。</p></div>
+    <div class="card"><h3><span class="dot t"></span>なぜ今か</h3><p>各社がAIエージェントを量産する一方、互いに会話できず「孤島」化。A2Aは異なるエージェントをつなぐ土台として、<b>1年で賛同150組織超</b>、主要クラウド（Google/Microsoft/AWS）が標準搭載した。</p></div>
+    <div class="card"><h3><span class="dot a"></span>MCPと役割分担</h3><p>MCP（Anthropic）が「エージェント↔ツール・データ」を、A2Aが「<b>エージェント↔エージェント</b>」をつなぐ。両者は競合ではなく補完関係。2つで「AIエージェントの基盤」を構成する。</p></div>
+  </div>
+  <div class="callout" style="margin-top:14px">
+    <h3>自社（Digital Identity）への示唆</h3>
+    <p>A2Aは、当社が持つ広告運用・SEO/LLMO・解析・Web制作の各AIスキル／エージェントを<b>「連携して動く1つのチーム」に束ねる標準</b>になりうる。さらにA2Aの拡張であるAP2（決済）はEC・D2C顧客への新提案の起点になる。本レポートは技術の仕組みから競合動向、マーケ活用、そして当社のサービス化・事業化までを提案する。</p>
+  </div>
+  <div class="foot"><b>Digital Identity Inc.｜A2Aプロトコル市場動向レポート</b><span>調査時点：2026年12月／出典は各ページ・巻末に記載</span><span class="pageno">02 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 3. WHY NOW ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Context</span>
+  <h1 class="title">なぜ今、この技術が注目されているのか</h1>
+  <p class="lead">生成AIの関心は「賢い単体モデル」から「<b>複数エージェントの協働（マルチエージェント）</b>」へ移った。だが各社のエージェントは互いに会話できない。</p>
+  <div class="grid two" style="margin-top:14px;align-items:start">
+    <div>
+      <div class="card" style="margin-bottom:11px"><h3><span class="dot r"></span>課題：エージェントの「孤島」化</h3><p>各社・各部門が独自フレームワーク（LangGraph、CrewAI、Agentforce等）でエージェントを作るほど、相互に連携できず分断が進む。<span class="tag fact">事実</span> 1対1の個別連携を作り続けるとN×Nの組み合わせ爆発が起きる。</p></div>
+      <div class="card"><h3><span class="dot"></span>市場の言葉の変化</h3><p>「1つの万能AI」から<b>「専門エージェントの分業と協調」</b>へ。人間の組織と同じく、役割の違うエージェントが連携して初めて複雑な業務が回る、という認識が広がった。<span class="tag ana">分析</span></p></div>
+    </div>
+    <div class="card" style="height:100%">
+      <h3><span class="dot t"></span>A2Aエコシステムの急拡大</h3>
+      <div class="bars" style="margin-top:14px">
+        <div class="bar-row"><div class="bl">賛同組織数<br><small style="color:#9AA7BC">2025/4→2026/4</small></div><div class="bar-track"><div class="bar-fill" style="width:96%">&nbsp;</div></div><div class="bv">50→150+</div></div>
+        <div class="bar-row"><div class="bl">公式SDK言語数<br><small style="color:#9AA7BC">2025→2026</small></div><div class="bar-track"><div class="bar-fill" style="width:62%">&nbsp;</div></div><div class="bv">1→5</div></div>
+        <div class="bar-row"><div class="bl">GitHub スター<br><small style="color:#9AA7BC">中核リポジトリ</small></div><div class="bar-track"><div class="bar-fill" style="width:80%">&nbsp;</div></div><div class="bv">22,000+</div></div>
+      </div>
+      <p class="src">出典：Linux Foundation プレスリリース（2026/4/9）。数値は発表時点のもの。</p>
+    </div>
+  </div>
+  <div class="foot"><b>03｜なぜ今A2Aか</b><span>「賢い単体」から「協働する群れ」へ</span><span class="pageno">03 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 4. BASICS ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Basics</span>
+  <h1 class="title">専門用語の基本解説：A2Aとは何か</h1>
+  <div class="grid two" style="margin-top:12px;align-items:start">
+   <div class="card">
+     <h3><span class="dot"></span>正式名称と呼称</h3>
+     <ul class="bul">
+       <li><b>Agent2Agent Protocol（A2A）</b>／エージェント間通信プロトコル</li>
+       <li>開発：Google（2025年4月9日公開）→ 2025年6月23日にLinux Foundationへ寄贈 <span class="tag fact">事実</span></li>
+       <li>安定版 <b>v1.0 を2026年3月12日公開</b>（Apacheライセンス）</li>
+     </ul>
+     <h3 style="margin-top:12px"><span class="dot t"></span>ひとことで言うと</h3>
+     <p>「<b>違う会社・違う仕組みで作られたAIエージェント同士が、互いに自己紹介し、仕事を頼み合い、結果を受け取るための“共通の話し方”</b>」。人間でいう共通言語やビジネスマナーに相当する。</p>
+   </div>
+   <div class="card">
+     <h3><span class="dot a"></span>何ができるのか（3つの柱）</h3>
+     <ul class="bul teal">
+       <li><b>能力の発見（Discovery）</b>：相手エージェントの「名刺」を読み、何ができる専門家かを把握する</li>
+       <li><b>安全な情報交換</b>：認証・認可を通し、テキスト／データ／音声・動画などを安全にやり取りする</li>
+       <li><b>タスクの協調</b>：仕事を依頼し、進捗を受け取り、成果物を受領。長時間の仕事にも対応</li>
+     </ul>
+     <div class="callout" style="margin-top:12px">
+       <h3>身近な例えで言うと</h3>
+       <p>社内で「採用担当→候補者検索の専門家→日程調整係→身元確認係」と仕事を回すのと同じ。A2Aは、この<b>部署間の引き継ぎを“機械同士”で自動化する業務標準</b>にあたる。</p>
+     </div>
+   </div>
+  </div>
+  <div class="foot"><b>04｜基本解説</b><span>エージェント同士の「共通の話し方」</span><span class="pageno">04 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 5. HOW IT WORKS ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">How it works</span>
+  <h1 class="title">技術の仕組みと動作イメージ</h1>
+  <p class="lead">A2AはHTTP・JSON-RPC・SSEなど<b>既存のWeb技術の上</b>で動く。中心は「Agent Card（名刺）」と「Task（仕事の単位）」。</p>
+  <div class="grid two" style="margin-top:12px;align-items:start">
+    <div class="card">
+      <h3><span class="dot"></span>主要な構成要素</h3>
+      <table class="t" style="box-shadow:none;margin-top:8px">
+        <tbody>
+          <tr><td class="hl">Agent Card</td><td>能力・接続先・認証方式を記したJSONの「名刺」。<code>/.well-known/agent-card.json</code>で公開。改ざん検知の署名も可能</td></tr>
+          <tr><td class="hl">Client / Server</td><td>仕事を頼む側（クライアント）と受ける側（リモート）。役割は固定でなく入れ替わる</td></tr>
+          <tr><td class="hl">Task</td><td>依頼の単位。submitted→working→completed等の状態を遷移。入力待ち・認証待ちにも対応</td></tr>
+          <tr><td class="hl">Message / Part</td><td>やり取りの中身。Partはテキスト・構造化データ・ファイル等を1つずつ運ぶ</td></tr>
+          <tr><td class="hl">Artifact</td><td>タスクが生み出す成果物（レポート、画像、データ等）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:10px">
+        <h3><span class="dot t"></span>タスク連携の流れ（4ステップ）</h3>
+        <div class="flow" style="margin-top:10px">
+          <div class="step"><div class="sn">01</div><h4>発見</h4><p>相手の名刺を読み、必要なスキルがあるか・署名が正しいかを確認</p></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="sn">02</div><h4>依頼</h4><p>認証トークン付きでメッセージ送信。TaskIDが返る</p></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="sn">03</div><h4>購読</h4><p>SSEで進捗・状態・成果物をリアルタイム受信</p></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="sn">04</div><h4>受領</h4><p>完了後、成果物と履歴を取得</p></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="dot a"></span>3つの通信方式（v1.0）</h3>
+        <p><b>JSON-RPC 2.0 / gRPC / HTTP+JSON（REST）</b>の3バインディングに対応。1つのアプリ設計を複数の通信方式に載せられる。長時間処理はSSEストリーミングやWebhook（プッシュ通知）で進捗を返す。</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><b>05｜仕組み</b><span>名刺（Agent Card）× 仕事（Task）</span><span class="pageno">05 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 6. VS TRADITIONAL ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Comparison</span>
+  <h1 class="title">従来技術との違い・比較</h1>
+  <p class="lead">A2Aは「API連携」「RPA」「単一ベンダーのワークフロー」とどう違うのか。鍵は<b>“異なるベンダー間を、エージェントのまま、動的につなぐ”</b>点。</p>
+  <table class="t" style="margin-top:12px">
+    <thead><tr><th style="width:16%">手法</th><th style="width:18%">つなぐ対象</th><th style="width:16%">連携の作り方</th><th style="width:14%">ベンダー横断</th><th>A2Aとの決定的な違い</th></tr></thead>
+    <tbody>
+      <tr><td class="hl em">A2A</td><td>AIエージェント同士</td><td>名刺を読んで動的に発見・依頼</td><td>標準で可能</td><td>—（基準）相手の内部構造を知らずに協調。長時間・ストリーミング・認証を標準装備</td></tr>
+      <tr><td class="hl">個別API連携</td><td>システム↔システム</td><td>1対1で都度開発・固定</td><td>個別対応が必要</td><td>相手ごとに作り込みが必要でN×Nに増殖。エージェントの「対話」ではない</td></tr>
+      <tr><td class="hl">RPA</td><td>画面・既存アプリ操作</td><td>画面操作を記録・自動化</td><td>限定的</td><td>定型作業の模倣。判断・交渉や動的な役割分担はできない</td></tr>
+      <tr><td class="hl">単一PFのワークフロー</td><td>同一ベンダー内のBot</td><td>PF内部で接続</td><td>原則できない</td><td>ベンダーロックイン。他社エージェントとは連携しにくい</td></tr>
+      <tr><td class="hl">MCP</td><td>エージェント↔ツール/データ</td><td>ツールを呼び出す</td><td>可能</td><td>対象が「道具」。A2Aは対象が「自律した相手エージェント」。両者は補完関係</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><span class="tag ana">分析</span> A2Aの本質は「相手の中身（記憶・ツール・ノウハウ）を開示せずに協働できる」こと。これにより<b>機密やIPを守りながら他社エージェントと組める</b>点が、従来の密結合な連携と大きく異なる。</p>
+  <div class="foot"><b>06｜従来との違い</b><span>密結合の連携か、動的な協調か</span><span class="pageno">06 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 7. RELATED / A2A vs MCP ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">Related concepts</span>
+  <h1 class="title">関連技術・ツールとの関係性（A2A・MCP・AP2）</h1>
+  <div class="grid two" style="margin-top:12px;align-items:start">
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3><span class="dot"></span>MCP（Model Context Protocol）</h3><p>Anthropic発。エージェントに<b>ツール・データ・外部APIへの接続</b>を与える「縦」の標準。2026年現在Linux Foundation配下。A2Aと役割が異なり、<b>1つのエージェントが内部でMCPを使い、外部とA2Aで話す</b>のが典型構成。</p></div>
+      <div class="card" style="margin-bottom:10px"><h3><span class="dot t"></span>AP2（Agent Payments Protocol）</h3><p>2025年9月にGoogleが公開したA2Aの決済拡張。エージェントが<b>ユーザーに代わって安全に購入・決済</b>するための標準。賛同60組織超（決済・金融・ソフト）。EC・D2Cに直結。<span class="tag fact">事実</span></p></div>
+      <div class="card"><h3><span class="dot a"></span>その他の関連</h3><p>IBMのACPはA2Aに統合。Ciscoの<b>AGNTCY</b>（Directory/Identity/Messaging/Observability）はA2A対応を進める。エージェント基盤の標準化が集約しつつある。</p></div>
+    </div>
+    <div class="card" style="height:100%">
+      <h3><span class="dot"></span>レイヤーの地図（3層構造）</h3>
+      <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+        <div class="node teal">A2A ─ エージェント同士の「横」の連携<br><span style="font-weight:500;font-size:11px;color:var(--muted)">発見・依頼・協調（本レポートの主役）</span></div>
+        <div style="text-align:center;color:#B9C6DB">▲ 連携 ▼</div>
+        <div class="node">各AIエージェント（LLM＋役割）<br><span style="font-weight:500;font-size:11px;color:var(--muted)">広告運用／SEO／解析／制作 など</span></div>
+        <div style="text-align:center;color:#B9C6DB">▲ 道具を使う ▼</div>
+        <div class="node sub">MCP ─ ツール・データへの「縦」の接続<br><span style="font-weight:500;font-size:11px">GA4・広告API・DB・社内ナレッジ 等</span></div>
+      </div>
+      <p class="note" style="margin-top:12px">付加価値の重心は「単体の賢さ」から「<b>どれだけ他のエージェント・ツールと安全につながれるか</b>」へ。A2Aはその“横のつながり”の標準。</p>
+    </div>
+  </div>
+  <div class="foot"><b>07｜関連概念</b><span>A2A＝横の連携／MCP＝縦の接続</span><span class="pageno">07 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 8. PLAYERS OVERVIEW ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Players</span>
+  <h1 class="title">主要企業・プレイヤーの動向：全体像</h1>
+  <p class="lead">A2Aは一社の製品ではなく<b>業界標準</b>。クラウド大手・SaaS・コンサル・決済が1年で結集した。</p>
+  <div class="road" style="margin-top:12px">
+    <div class="axis"></div>
+    <div class="ri"><div class="rt">2025年4月9日 — Google が A2A を公開</div><div class="rb">50社超のパートナーと発表。Atlassian・Box・Cohere・Intuit・LangChain・MongoDB・PayPal・Salesforce・SAP・ServiceNow・Workday、コンサル大手（Accenture・Deloitte・McKinsey・PwC・TCS等）が賛同。</div></div>
+    <div class="ri"><div class="rt">2025年5月7日 — Microsoft が支持表明</div><div class="rb">Azure AI Foundry と Copilot Studio でA2A対応を進めると発表。C#／Pythonから利用可能に。</div></div>
+    <div class="ri t2"><div class="rt">2025年6月23日 — Linux Foundation へ寄贈</div><div class="rb">Google が仕様・SDK・ツールを寄贈。創設メンバーは AWS・Cisco・Google・Microsoft・Salesforce・SAP・ServiceNow の7社。中立なガバナンスへ。</div></div>
+    <div class="ri t2"><div class="rt">2025年9月 — AP2（決済拡張）を公開</div><div class="rb">エージェント決済の標準。60組織超が賛同し、エージェント経由の購買・コマースへ領域拡大。</div></div>
+    <div class="ri t2"><div class="rt">2026年3月12日 — 安定版 v1.0 公開</div><div class="rb">3つの通信方式・署名付きAgent Card・多テナント対応。AWSは Bedrock AgentCore Runtime で対応し、主要3クラウドが出揃う。</div></div>
+  </div>
+  <p class="src">出典：Google Developers Blog（2025/4/9, 日本語版）、Microsoft Cloud Blog（2025/5/7）、Google Developers Blog（2025/6/23）、Linux Foundation（2026/4/9）、Turing Post（2026）。</p>
+  <div class="foot"><b>08｜主要プレイヤー</b><span>製品ではなく「業界標準」の陣取り</span><span class="pageno">08 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 9. COMPETITOR COMPARISON ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Competitive landscape</span>
+  <h1 class="title">競合各社の製品・サービス比較</h1>
+  <table class="t" style="margin-top:12px">
+    <thead><tr><th style="width:14%">企業</th><th style="width:20%">A2A対応の製品・基盤</th><th style="width:14%">立ち位置</th><th>特徴・差別化</th></tr></thead>
+    <tbody>
+      <tr><td class="hl em">Google</td><td>Vertex AI / Agentspace、A2A本体・AP2の主導</td><td>標準の発案・牽引</td><td>A2A・AP2を生み出した中心。Agentspace等で深く統合。エコシステム全体の設計を主導<span class="tag fact">事実</span></td></tr>
+      <tr><td class="hl em">Microsoft</td><td>Azure AI Foundry、Copilot Studio、Agent Framework(.NET)</td><td>早期支持・実装</td><td>2025年5月に支持表明。業務アプリ（Microsoft 365/Copilot）との統合で企業導入を後押し</td></tr>
+      <tr><td class="hl em">AWS</td><td>Amazon Bedrock AgentCore Runtime</td><td>創設メンバー</td><td>v1.0でAgentCoreがA2A対応。マルチモデル基盤Bedrockの顧客基盤が強み。クロスクラウド連携の実証も</td></tr>
+      <tr><td class="hl">Salesforce</td><td>Agentforce</td><td>創設メンバー・SaaS代表</td><td>CRM領域のエージェント。既存業務データと密結合。企業の営業・サポート自動化に強い</td></tr>
+      <tr><td class="hl">SAP / ServiceNow</td><td>業務基幹・ITSM領域のエージェント</td><td>創設メンバー</td><td>ERP・IT運用など基幹業務でのエージェント連携。エンタープライズの本番適用を牽引</td></tr>
+      <tr><td class="hl">OSSフレームワーク</td><td>LangGraph、CrewAI 等</td><td>開発者エコシステム</td><td>異なるフレームワーク製エージェントがA2Aで協働可能に。内製開発の現場を支える</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><span class="tag ana">分析</span> 構図は「標準を主導するGoogle」「業務アプリ基盤で実装するMicrosoft/Salesforce/SAP/ServiceNow」「クラウド基盤で支えるAWS」。各社とも<b>“自社エージェントを他社とつなげること”自体を競争力</b>に位置づけ、囲い込みより相互運用に舵を切った点が共通。</p>
+  <div class="foot"><b>09｜競合比較</b><span>囲い込みから相互運用へ</span><span class="pageno">09 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 10. DOMESTIC ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">Japan</span>
+  <h1 class="title">国内企業の導入・活用事例と動向</h1>
+  <div class="grid two" style="margin-top:12px;align-items:start">
+   <div>
+     <div class="card" style="margin-bottom:10px"><h3><span class="dot"></span>国内で確認できる動き</h3>
+       <ul class="bul">
+         <li>Google Cloud／Microsoft／AWSの<b>日本法人経由で各クラウドのA2A対応機能が国内提供</b>され、国内のエージェント開発で利用可能 <span class="tag fact">事実</span></li>
+         <li>国内ITメディア（ITmedia @IT、Impress Watch、クラスメソッド等）がA2A・MCPの解説記事を多数公開し、技術者の関心が高い</li>
+         <li>SIer・AI企業が「マルチエージェント基盤」を掲げ、A2A/MCPを前提にした構築支援を開始 <span class="tag ana">分析</span></li>
+       </ul>
+     </div>
+     <div class="card"><h3><span class="dot a"></span>現時点での注意点</h3><p>A2Aの<b>公表された具体的な国内企業の本番導入事例は、調査時点で限定的</b>。多くは検証・PoC段階、または各クラウドの機能として間接的に利用される形。個社名での大規模事例は<b>確認できず</b>、今後の公表待ち。<span class="tag risk">留意</span></p></div>
+   </div>
+   <div class="card" style="height:100%">
+     <h3><span class="dot t"></span>国内で想定される先行領域</h3>
+     <table class="t" style="margin-top:8px;box-shadow:none">
+       <thead><tr><th>領域</th><th>A2A活用の方向性</th></tr></thead>
+       <tbody>
+         <tr><td class="hl">金融・保険</td><td>審査・問い合わせ・社内業務のエージェント連携</td></tr>
+         <tr><td class="hl">製造・商社</td><td>サプライチェーン横断のエージェント協調</td></tr>
+         <tr><td class="hl">IT・SaaS</td><td>自社プロダクトへのエージェント相互運用の組込み</td></tr>
+         <tr><td class="hl">広告・マーケ</td><td>運用・制作・解析エージェントの連携（＝当社領域）</td></tr>
+       </tbody>
+     </table>
+     <div class="callout" style="margin-top:12px"><h3>示唆</h3><p>国内は<b>「標準は来たが実装はこれから」</b>の段階。だからこそ、早くA2A型のエージェント連携を“動く形”で見せられる企業に先行者利益がある。</p></div>
+   </div>
+  </div>
+  <div class="foot"><b>10｜国内動向</b><span>標準は到来、実装はこれから</span><span class="pageno">10 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 11. OVERSEAS CASES ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Overseas cases</span>
+  <h1 class="title">海外企業の導入・活用事例</h1>
+  <div class="grid three" style="margin-top:14px">
+    <div class="card"><h3><span class="dot"></span>本番適用の広がり</h3><p>Linux Foundationは1年時点で、<b>サプライチェーン・金融・保険・IT運用</b>の各領域でA2Aの本番稼働が始まったと発表。個別企業名は非公表だが、実証から運用へ移行。<span class="tag fact">事実</span></p></div>
+    <div class="card"><h3><span class="dot t"></span>フレームワーク横断の協働</h3><p>LangGraph製とCrewAI製のエージェントが、内部メモリを共有せずにA2Aで連携し、サブタスクを委譲・協調できることが示された。</p></div>
+    <div class="card"><h3><span class="dot a"></span>クロスクラウド連携</h3><p>Amazon Bedrock AgentCore 上のエージェントと Microsoft Foundry 上のエージェントが<b>A2Aで会話</b>する実証（AWS Builder Center等）。ベンダー横断の現実味が高まった。</p></div>
+    <div class="card"><h3><span class="dot g"></span>採用業務のシナリオ（Google）</h3><p>採用マネージャーの依頼を起点に「候補者検索→日程調整→身元確認」を複数の専門エージェントが分担するユースケースを提示。A2Aの価値を象徴。</p></div>
+    <div class="card"><h3><span class="dot"></span>決済・コマース（AP2）</h3><p>ユーザーの条件（予算・サイズ・色）を「Intent Mandate」として渡し、エージェントが値下がり時に自動購入。旅行予約の自動交渉など<b>エージェント商取引</b>の事例設計が進む。</p></div>
+    <div class="card"><h3><span class="dot r"></span>内製での活用</h3><p>大手SaaS（Salesforce/SAP/ServiceNow）が自社プロダクトにA2Aを組み込み、顧客の既存エージェントと接続可能にする動き。</p></div>
+  </div>
+  <p class="note">共通点：いずれも「<b>異なる基盤・異なるベンダーのエージェントが、中身を見せずに協働する</b>」という、A2A本来の価値を実地で検証している。</p>
+  <div class="foot"><b>11｜海外事例</b><span>実証から本番、そしてクロスクラウドへ</span><span class="pageno">11 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 12. INDUSTRY AFFINITY ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">Affinity</span>
+  <h1 class="title">業界・業種別の親和性分析</h1>
+  <p class="lead">A2A型（エージェント連携）が効くのは、<b>①業務が複数部門・複数システムにまたがる ②定型処理が多い ③連携相手が外部にもいる</b>領域。<span class="tag ana">分析</span></p>
+  <table class="matrix" style="margin-top:12px">
+    <thead><tr><th style="width:20%"></th><th>部門横断の多さ</th><th>定型・反復業務量</th><th>外部連携の必要性</th><th>データ/規制の繊細さ</th><th>A2A親和性</th></tr></thead>
+    <tbody>
+      <tr><td class="rh">広告・マーケティング支援</td><td><div class="cell lv5">高</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv4">やや高</div></td><td><div class="cell lv2">低</div></td><td><div class="cell lv5">◎ 最適</div></td></tr>
+      <tr><td class="rh">EC・小売・D2C</td><td><div class="cell lv4">やや高</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv3">中</div></td><td><div class="cell lv5">◎ 最適</div></td></tr>
+      <tr><td class="rh">金融・保険・フィンテック</td><td><div class="cell lv5">高</div></td><td><div class="cell lv4">高</div></td><td><div class="cell lv4">やや高</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv4">○ 有望</div></td></tr>
+      <tr><td class="rh">製造・物流・サプライチェーン</td><td><div class="cell lv5">高</div></td><td><div class="cell lv4">高</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv3">中</div></td><td><div class="cell lv5">◎ 最適</div></td></tr>
+      <tr><td class="rh">IT運用・SaaS</td><td><div class="cell lv4">やや高</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv4">やや高</div></td><td><div class="cell lv3">中</div></td><td><div class="cell lv4">○ 有望</div></td></tr>
+      <tr><td class="rh">公共・医療</td><td><div class="cell lv4">やや高</div></td><td><div class="cell lv3">中</div></td><td><div class="cell lv3">中</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv3">△ 条件付</div></td></tr>
+    </tbody>
+  </table>
+  <p class="note">広告・マーケ領域は、媒体・解析・CRM・制作など<b>複数ツールと専門タスクをまたぐ</b>うえ、規制リスクが相対的に低い。A2A型のエージェント連携と非常に相性が良い。＝当社の主戦場。</p>
+  <div class="foot"><b>12｜業界親和性</b><span>部門横断・反復・外部連携が多い領域ほど有利</span><span class="pageno">12 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 13. PROJECT APPLICATION ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Use cases</span>
+  <h1 class="title">具体的な案件・プロジェクトへの適用例</h1>
+  <div class="grid two" style="margin-top:12px;align-items:start">
+   <div class="card"><h3><span class="dot"></span>案件例A：統合マーケ運用の“AIチーム”化</h3>
+     <p><b>課題</b>：広告・SEO・解析・レポートが別々の担当・ツールで分断。<br><b>A2A型支援</b>：運用エージェント・解析エージェント・制作エージェントをA2Aで連携し、「異常検知→原因分析→改善案→レポート」を自動で引き継ぐ。</p>
+     <p style="margin-top:5px"><b>KPI</b>：運用工数削減率、改善サイクル日数、レポート自動化率。</p>
+   </div>
+   <div class="card"><h3><span class="dot t"></span>案件例B：EC向けエージェント・コマース（AP2）</h3>
+     <p><b>課題</b>：AI経由の購買（エージェント商取引）への対応が未整備。<br><b>A2A/AP2型支援</b>：商品・在庫エージェントを公開し、外部の購買エージェントと安全に取引できる基盤を構築。Mandateで購買条件・決済を担保。</p>
+     <p style="margin-top:5px"><b>KPI</b>：エージェント経由CV、カート成立率、決済完了率。</p>
+   </div>
+   <div class="card"><h3><span class="dot a"></span>案件例C：顧客の社内マルチエージェント基盤</h3>
+     <p><b>課題</b>：部署ごとにAIを入れたが連携せず“孤島”化。<br><b>A2A型支援</b>：各部署のエージェントにAgent Cardを付与し、A2Aで相互発見・連携。マーケ部門を起点に成功体験を全社へ横展開。</p>
+     <p style="margin-top:5px"><b>KPI</b>：連携業務数、処理時間削減、全社利用率。</p>
+   </div>
+   <div class="card"><h3><span class="dot g"></span>案件例D：競合・市場監視の常時エージェント</h3>
+     <p><b>課題</b>：競合の広告・LP・検索露出の変化を追えない。<br><b>A2A型支援</b>：監視エージェントが変化を検知→分析エージェントへ委譲→示唆を生成し、顧客の意思決定エージェントへ連携する仕組みを常駐化。</p>
+     <p style="margin-top:5px"><b>KPI</b>：検知リードタイム、示唆の採用率、施策反映速度。</p>
+   </div>
+  </div>
+  <p class="note"><span class="tag ana">分析</span> いずれも当社の既存サービス（広告・SEO/LLMO・Web制作・解析）と地続き。違いは「個別ツールの導入」ではなく「<b>専門エージェントを連携させ、業務の流れごと自動化する</b>」点。</p>
+  <div class="foot"><b>13｜適用例</b><span>ツール導入から“エージェント連携”へ</span><span class="pageno">13 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 14. MARKETING USE ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">Marketing / Ad / Web</span>
+  <h1 class="title">マーケティング・広告・Web領域での活用可能性</h1>
+  <p class="lead">当社の強み（運用型広告・SEO/LLMO・Web制作・データ解析）× A2A（エージェント連携）＝<b>分断された業務を1本の自動フローに</b>。</p>
+  <div class="grid three" style="margin-top:12px">
+    <div class="card"><h3><span class="dot"></span>市場・競合調査</h3><p>監視エージェントが競合動向を収集し、分析エージェントへ委譲。常時アップデートされる調査基盤に。</p></div>
+    <div class="card"><h3><span class="dot"></span>広告運用・クリエイティブ</h3><p>入札・検索語句精査・クリエイティブ生成の各エージェントを連携し、改善案を自動で回す。</p></div>
+    <div class="card"><h3><span class="dot"></span>SEO・AIO・LLMO対策</h3><p>AI検索での露出監視→コンテンツ改善→構造化データ更新をエージェント間で引き継ぐ。</p></div>
+    <div class="card"><h3><span class="dot t"></span>コンテンツ・記事制作</h3><p>調査→構成→執筆→校正の各エージェントを連携し、品質と量産を両立。</p></div>
+    <div class="card"><h3><span class="dot t"></span>Web制作・CRO</h3><p>行動データ解析エージェントとLP改善エージェントを連携し、継続的に最適化。</p></div>
+    <div class="card"><h3><span class="dot t"></span>CRM・営業支援・レポート</h3><p>リードスコアリング・商談支援・月次レポート生成を横断で自動化。</p></div>
+  </div>
+  <div class="callout" style="margin-top:12px"><h3>“新サービス”としての核心</h3><p>これまで提供しづらかったのは、<b>「個別施策の受託」ではなく「複数の専門エージェントを連携させ、顧客の業務フローごと自動で回す基盤」</b>。さらにAP2により、EC顧客に<b>エージェント経由の購買・決済への対応</b>という新提案が可能になる。これは単発の制作・運用では代替できない付加価値。<span class="tag ana">分析</span></p></div>
+  <div class="foot"><b>14｜マーケ活用</b><span>既存の強み × エージェント連携</span><span class="pageno">14 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 15. BEFORE / AFTER ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Before / After</span>
+  <h1 class="title">業務プロセスの変化・自動化の可能性</h1>
+  <p class="lead">マーケ支援の提供形態が「個別ツール・個別施策の寄せ集め」から「<b>連携して動くエージェント群</b>」へ変わる。<span class="tag ana">分析</span></p>
+  <div class="ba" style="margin-top:16px">
+    <div class="col before">
+      <h4>BEFORE ─ 単体AI／個別ツールの時代</h4>
+      <ul>
+        <li>広告・SEO・解析・制作のAIが別々で連携しない</li>
+        <li>担当者が手で情報を転記・引き継ぎ</li>
+        <li>ツールごとに使い方・画面がバラバラ</li>
+        <li>他社ツール・顧客側システムと接続できない</li>
+        <li>ノウハウが属人化し、再利用しにくい</li>
+      </ul>
+    </div>
+    <div class="mid">→</div>
+    <div class="col after">
+      <h4>AFTER ─ A2A型 エージェント連携の時代</h4>
+      <ul>
+        <li>専門エージェントがA2Aで自動連携・分担</li>
+        <li>検知→分析→改善→報告が人手を介さず流れる</li>
+        <li>役割の違うエージェントが1チームとして協働</li>
+        <li>他社・顧客側のエージェントとも安全に接続</li>
+        <li>連携フローが“資産”として蓄積・再利用できる</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid three" style="margin-top:14px">
+    <div class="card"><h3><span class="dot g"></span>社内業務の効率化</h3><p>既存のAIスキル／エージェントをA2Aで束ね、調査・レポート・制作の引き継ぎを自動化。</p></div>
+    <div class="card"><h3><span class="dot"></span>顧客への提供価値</h3><p>「ツール導入」から「連携して成果を出す基盤の構築・運用」へ。関係が深く・長くなる。</p></div>
+    <div class="card"><h3><span class="dot t"></span>収益モデルの変化</h3><p>スポット受託＋基盤構築フィー＋月額運用（継続課金）。LTV向上と安定収益へ。</p></div>
+  </div>
+  <div class="foot"><b>15｜Before/After</b><span>個別ツールから“連携する群れ”へ</span><span class="pageno">15 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 16. MERIT / RISK ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Merit &amp; Risk</span>
+  <h1 class="title">導入メリット・課題・リスク</h1>
+  <div class="grid three" style="margin-top:14px">
+    <div class="card" style="border-top:3px solid var(--green)"><h3><span class="dot g"></span>メリット</h3>
+      <ul class="bul teal">
+        <li>ベンダー横断でエージェントを連携（ロックイン回避）</li>
+        <li>相手の内部を見せずに協働（機密・IP保護）</li>
+        <li>既存Web技術ベースで既存ITに組み込みやすい</li>
+        <li>長時間・多モーダル・認証に標準対応</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--amber)"><h3><span class="dot a"></span>課題（運用負荷）</h3>
+      <ul class="bul">
+        <li>各エージェントが「管理すべきサービス」化し運用が複雑</li>
+        <li>小規模業務では単純なスクリプトで十分な場合も</li>
+        <li>スキルの入出力スキーマは未標準で擦り合わせが必要</li>
+        <li>標準エージェント登録簿（レジストリ）が未確立</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--red)"><h3><span class="dot r"></span>リスク</h3>
+      <ul class="bul">
+        <li>受信する名刺・メッセージは「信頼できない入力」。プロンプトインジェクション対策が必須</li>
+        <li>連携の委譲過程で権限が広がりすぎる恐れ</li>
+        <li>弱いエージェントは連携しても賢くならない</li>
+        <li>v0.3→v1.0でAPI変更あり。移行対応が必要</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:14px"><h3>対応方針（当社の場合）</h3><p>①まず小さく「2〜3エージェントの連携」から始め、過剰設計を避ける。②入力検証・権限最小化・署名付きAgent Cardをセキュリティ標準として最初から組み込む。③連携フローをテンプレ化し、属人化と運用負荷を抑える。<span class="tag ana">分析</span></p></div>
+  <div class="foot"><b>16｜メリット・リスク</b><span>“信頼できない入力”前提の設計が鍵</span><span class="pageno">16 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 17. 1 YEAR ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">Outlook · 1 year</span>
+  <h1 class="title">今後1年の技術・市場動向</h1>
+  <div class="grid two" style="margin-top:12px;align-items:start">
+   <div class="card"><h3><span class="dot"></span>確認できる事実・計画 <span class="tag fact">事実</span></h3>
+     <ul class="bul">
+       <li>v1.0（2026/3）が普及期へ。主要3クラウド（Google/Microsoft/AWS）が標準搭載済み</li>
+       <li>公式SDKが5言語（Python/JS/Java/Go/.NET）に拡大し、開発の裾野が広がる</li>
+       <li>ロードマップに相互運用仕様・レジストリ統合・テスト/ツール拡充・セキュリティ指針</li>
+       <li>AP2（決済拡張）が60組織超でコマース領域へ拡大</li>
+     </ul>
+   </div>
+   <div class="card"><h3><span class="dot a"></span>想定される変化（分析） <span class="tag pred">予測</span></h3>
+     <ul class="bul teal">
+       <li>「マルチエージェント基盤」を掲げるSIer・AI企業の提案が国内でも増加</li>
+       <li>SaaS各社が自社プロダクトにA2A入出力を標準装備し、接続が当たり前に</li>
+       <li>セキュリティ（インジェクション対策・権限委譲）がベストプラクティス化</li>
+       <li>公表される本番事例が増え、投資判断の材料が揃い始める</li>
+     </ul>
+   </div>
+  </div>
+  <div class="callout" style="margin-top:12px"><h3>当社にとっての1年</h3><p>“様子見”ではなく、<b>自社のマーケ系AIスキルをA2Aで連携させた「動くデモ」を1つ作る1年</b>にすべき。社内PoCで型を確立できれば、国内で希少な「エージェント連携を実装できるマーケ支援パートナー」として差別化できる。</p></div>
+  <p class="src">予測は本レポートの分析であり、確定情報ではない。確認できる計画と明確に区別して記載。</p>
+  <div class="foot"><b>17｜今後1年</b><span>社内PoCで“型”を作る年</span><span class="pageno">17 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 18. 3 YEARS ROADMAP ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Outlook · 3 years</span>
+  <h1 class="title">今後3年の技術・市場展望</h1>
+  <div class="road" style="margin-top:12px">
+    <div class="axis"></div>
+    <div class="ri"><div class="rt">〜1年：相互運用が「前提」になる</div><div class="rb">A2A/MCP対応が主要AI基盤・SaaSの標準機能に。エージェント連携が特別なことではなくなる。<span class="tag pred">予測</span></div></div>
+    <div class="ri t2"><div class="rt">1〜2年：エージェント・レジストリとコマースの立ち上がり</div><div class="rb">エージェントを検索・発見する仕組み（レジストリ）が整い、AP2によるエージェント経由の購買・取引が実用段階へ。「エージェント商取引」市場が形成され始める。</div></div>
+    <div class="ri t2"><div class="rt">2〜3年：企業間エージェント連携（B2B）の一般化</div><div class="rb">自社エージェントが取引先・顧客のエージェントと日常的に協働。価値は「どれだけ良い連携網に組み込まれているか」に移る。<span class="tag risk">留意</span>標準の分裂やセキュリティ事故のリスクも残る。</div></div>
+  </div>
+  <div class="grid two" style="margin-top:12px">
+    <div class="card"><h3><span class="dot"></span>関連技術との融合</h3><p>A2A（連携）＋MCP（ツール接続）＋AP2（決済）＋ID・権限委譲の標準が揃い、「エージェントが安全に取引する社会インフラ」へ。人の役割は「どの連携に価値があるかを設計する力」へ。<span class="tag ana">分析</span></p></div>
+    <div class="card"><h3><span class="dot t"></span>ビジネスモデルへの影響</h3><p>マーケ支援は「施策を売る」から「<b>連携して成果を生む基盤を作り・運用する</b>」へ。EC顧客にはエージェント経由の需要獲得という新市場が開く。</p></div>
+  </div>
+  <div class="foot"><b>18｜今後3年</b><span>エージェントが取引する社会インフラへ</span><span class="pageno">18 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 19. SELF APPLICATION / PRIORITY ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">For Digital Identity</span>
+  <h1 class="title">自社への活用提案と事業化の優先順位</h1>
+  <div class="grid two" style="margin-top:10px;align-items:start">
+   <div>
+     <table class="t"><thead><tr><th>施策</th><th>内容</th><th>優先</th></tr></thead>
+     <tbody>
+       <tr><td class="hl">社内業務</td><td>既存のマーケ系AIスキルをA2A/MCPで連携し、調査→分析→レポートの引き継ぎを自動化</td><td class="em">即着手</td></tr>
+       <tr><td class="hl">提案メニュー化</td><td>「マルチエージェント運用プラン（基盤構築＋月額運用）」を広告/SEO/CROに追加</td><td class="em">短期</td></tr>
+       <tr><td class="hl">PoC案件</td><td>既存優良顧客1社で「エージェント連携で業務フロー自動化」の実績を作る</td><td class="em">短期</td></tr>
+       <tr><td class="hl">新規事業</td><td>EC顧客向けAP2対応／エージェント・コマース支援をサービス化</td><td>中期</td></tr>
+     </tbody></table>
+     <div class="callout" style="margin-top:11px"><h3>収益化の方法</h3><p>①基盤構築フィー＋②月額運用（継続課金）＋③成果連動。連携フローのテンプレ化で再利用し粗利を確保。</p></div>
+   </div>
+   <div>
+     <div class="pmap">
+       <div class="ax" style="left:50%;bottom:6px;transform:translateX(-50%)">実現性（自社の近さ）→ 高</div>
+       <div class="ax" style="left:8px;top:50%;transform:rotate(-90deg);transform-origin:left">事業インパクト → 大</div>
+       <div class="ql" style="left:12px;top:8px">投資検討</div>
+       <div class="ql" style="right:12px;top:8px">最優先</div>
+       <div style="position:absolute;left:50%;top:8%;bottom:8%;width:1px;background:var(--line)"></div>
+       <div style="position:absolute;top:50%;left:8%;right:8%;height:1px;background:var(--line)"></div>
+       <div class="bub navy" style="left:72%;top:26%">顧客PoCで<br>連携実績づくり</div>
+       <div class="bub" style="left:80%;top:52%">マルチエージェント<br>運用プラン化</div>
+       <div class="bub t" style="left:30%;top:28%">AP2/エージェント<br>コマース事業化</div>
+       <div class="bub g" style="left:66%;top:76%">社内業務の<br>エージェント連携</div>
+       <div class="bub a" style="left:26%;top:70%">専任人材の<br>育成・体制</div>
+     </div>
+     <p class="src">優先順位マップは本レポートの分析に基づく位置づけ（定性評価）。</p>
+   </div>
+  </div>
+  <div class="foot"><b>19｜自社への提案</b><span>社内連携→運用プラン→顧客PoC→事業化</span><span class="pageno">19 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 20. SUMMARY / SOURCES ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Summary &amp; Next actions</span>
+  <h1 class="title">総括・優先アクション・参考資料</h1>
+  <div class="grid two" style="margin-top:10px;align-items:start">
+   <div class="card"><h3><span class="dot"></span>総括</h3>
+     <p>A2Aは単なる新技術ではなく、「<b>AIエージェント同士をつなぐ業界標準</b>」。GoogleがLinux Foundationへ寄贈し、1年で賛同150組織超、主要3クラウドが標準搭載した。MCP（ツール接続）・AP2（決済）と組み合わさり、<b>エージェントが協働・取引する基盤</b>が整いつつある。広告・マーケ領域は部門横断・反復業務が多く、A2A型と特に相性が良い。</p>
+     <h3 style="margin-top:10px"><span class="dot g"></span>優先アクション（90日）</h3>
+     <ul class="bul teal">
+       <li>① 社内のマーケAIスキルをA2A/MCPで連携する小規模デモを作る（即）</li>
+       <li>② 「マルチエージェント運用プラン」の提案メニュー・見積雛形を作成</li>
+       <li>③ 優良顧客1社にPoCを提案し、連携自動化の事例を1件作る</li>
+       <li>④ セキュリティ標準（入力検証・権限最小化・署名検証）を内部ルール化</li>
+     </ul>
+   </div>
+   <div class="card"><h3><span class="dot a"></span>主な参考資料（出典）</h3>
+     <ul class="bul" style="font-size:11.2px">
+       <li>Google Developers Blog「Agent2Agentプロトコル(A2A)の発表」2025/4/9</li>
+       <li>Microsoft Cloud Blog「Empowering multi-agent apps with A2A」2025/5/7</li>
+       <li>Google Developers Blog「Google Cloud donates A2A to Linux Foundation」2025/6/23</li>
+       <li>Linux Foundation プレスリリース（賛同150組織突破・本番利用）2026/4/9</li>
+       <li>A2A Protocol 公式仕様（a2a-protocol.org v0.3 / v1.0）</li>
+       <li>Tyk「A2A Protocol: Architecture and technical specification」</li>
+       <li>Turing Post「Agent2Agent (A2A) Protocol: v1.0 Guide for 2026」</li>
+       <li>DeepLearning.AI「Google's AP2 gives developers new tools for agentic payments」2025/9</li>
+       <li>Wikipedia「Agent2Agent」ほか（ITmedia @IT、Impress、クラスメソッド）</li>
+     </ul>
+     <p class="src">調査時点：2026年12月。数値・日付は各社発表時点のもの。将来予測は本レポートの分析（確定情報ではない）。国内個社の大規模本番事例は調査時点で確認できず。重要項目は上記一次情報で検証可能。</p>
+   </div>
+  </div>
+  <div class="foot"><b>20｜総括</b><span>Digital Identity Inc. ／ AI推進室</span><span class="pageno">20 / 20</span></div>
+ </div>
+</section>
+
+</div><!-- /deck -->
+
+<div class="hint">← → キーで移動／Pで印刷・PDF</div>
+<nav class="nav">
+  <button id="prev" aria-label="前へ">‹</button>
+  <span class="counter" id="counter">01 / 20</span>
+  <button id="next" aria-label="次へ">›</button>
+  <select id="jump" aria-label="ページ移動"></select>
+</nav>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var i=0, n=slides.length;
+  var counter=document.getElementById('counter');
+  var jump=document.getElementById('jump');
+  var progress=document.getElementById('progress');
+  var titles=["表紙","エグゼクティブサマリー","なぜ今A2Aか","基本解説","仕組み","従来との違い","関連概念(A2A/MCP/AP2)","主要プレイヤー","競合比較","国内動向","海外事例","業界親和性","適用例","マーケ活用","Before/After","メリット・リスク","今後1年","今後3年","自社提案","総括・出典"];
+  titles.forEach(function(t,k){var o=document.createElement('option');o.value=k;o.text=(k+1)+'. '+t;jump.appendChild(o);});
+  function pad(x){return (x<9?'0':'')+(x+1);}
+  function show(k){
+    i=Math.max(0,Math.min(n-1,k));
+    slides.forEach(function(s,idx){s.classList.toggle('active',idx===i);});
+    counter.textContent=pad(i)+' / '+n;
+    jump.value=i;
+    progress.style.width=((i+1)/n*100)+'%';
+    window.scrollTo(0,0);
+  }
+  document.getElementById('prev').onclick=function(){show(i-1);};
+  document.getElementById('next').onclick=function(){show(i+1);};
+  jump.onchange=function(){show(parseInt(jump.value,10));};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'){show(i+1);}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){show(i-1);}
+    else if(e.key==='Home'){show(0);}
+    else if(e.key==='End'){show(n-1);}
+    else if(e.key==='p'||e.key==='P'){window.print();}
+  });
+  show(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ネオクラウド（NeoCloud）徹底解説レポート｜AIを動かす“GPU特化型”クラウドの新潮流</title>
+<style>
+:root{
+  --navy:#16263A; --navy2:#223247; --muted:#5B6B7E; --accent:#1BA7A0; --accent2:#0E8C86;
+  --line:#D4DCE6; --bg:#FAFCFE; --card:#ffffff; --soft:#F2F6FA; --soft2:#EAF1F8;
+  --green:#2E9E6B; --red:#D9534F; --blue:#2F6FB0; --purple:#6C5CE7; --amber:#E0A800;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:#0f1722;font-family:"Noto Sans JP",ui-sans-serif,system-ui,sans-serif;color:var(--navy);-webkit-font-smoothing:antialiased;}
+.deck{max-width:1280px;margin:0 auto;}
+.slide{
+  position:relative;width:1280px;height:720px;background:var(--bg);margin:26px auto;overflow:hidden;
+  box-shadow:0 18px 50px rgba(0,0,0,.35);border-radius:6px;
+  padding:52px 64px 64px;display:flex;flex-direction:column;
+}
+.slide .kicker{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.4px;margin:0 0 6px;}
+.slide .kicker::before{content:"";width:26px;height:3px;background:var(--accent);border-radius:2px;}
+.slide h1{font-size:33px;font-weight:700;line-height:1.25;margin:0 0 4px;color:var(--navy);letter-spacing:.3px;}
+.slide h1 .em{color:var(--accent);}
+.subtitle{font-size:18px;color:var(--muted);font-weight:500;margin:2px 0 0;}
+.pnum{position:absolute;right:28px;bottom:20px;font-size:13px;color:#9AA8B6;font-weight:600;}
+.ptag{position:absolute;left:64px;bottom:20px;font-size:12.5px;color:#9AA8B6;font-weight:600;letter-spacing:.3px;}
+.body{flex:1;min-height:0;margin-top:18px;}
+.lead{font-size:18px;line-height:1.6;color:var(--navy2);}
+.muted{color:var(--muted);}
+.small{font-size:13px;}
+.src{font-size:12px;color:#8A98A6;margin-top:10px;line-height:1.5;}
+.src b{color:var(--muted);font-weight:700;}
+
+.grid{display:grid;gap:18px;}
+.g2{grid-template-columns:1fr 1fr;}
+.g3{grid-template-columns:1fr 1fr 1fr;}
+.g4{grid-template-columns:repeat(4,1fr);}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;}
+.card.soft{background:var(--soft);}
+.card h3{margin:0 0 8px;font-size:16.5px;color:var(--navy);font-weight:700;}
+.card p{margin:0;font-size:14px;line-height:1.6;color:var(--navy2);}
+.card .big{font-size:30px;font-weight:700;color:var(--accent);line-height:1.15;}
+.card .lbl{font-size:13px;color:var(--muted);font-weight:600;margin-top:4px;}
+
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top;line-height:1.5;}
+th{background:var(--navy);color:#fff;font-weight:600;font-size:12.5px;}
+tbody tr:nth-child(even){background:var(--soft);}
+td .hi{color:var(--accent);font-weight:700;}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;}
+.t-hi{background:#FFEBDD;color:#C85A1B;}
+.t-md{background:#E7F0FA;color:#2F6FB0;}
+.t-lo{background:#EEF1F4;color:#7A8896;}
+.t-fact{background:#E2F3EB;color:#1F7A4D;}
+.t-ana{background:#E7F0FA;color:#2F6FB0;}
+.t-pred{background:#F3EEFC;color:#6C5CE7;}
+.t-risk{background:#FBE7E6;color:#B8403C;}
+
+ul.clean{list-style:none;margin:0;padding:0;}
+ul.clean li{position:relative;padding:4px 0 4px 22px;font-size:14px;line-height:1.5;color:var(--navy2);}
+ul.clean li::before{content:"";position:absolute;left:3px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--accent);}
+ul.chk li::before{content:"✓";background:none;color:var(--green);font-weight:800;top:3px;left:0;font-size:15px;}
+
+.flow{display:flex;align-items:stretch;gap:0;}
+.flow .step{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center;}
+.flow .arrow{display:flex;align-items:center;justify-content:center;width:28px;color:var(--accent);font-size:19px;font-weight:800;}
+.flow .step .t{font-weight:700;font-size:13px;color:var(--navy);}
+.flow .step .d{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4;}
+
+.badge{display:inline-block;background:var(--soft2);border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:600;color:var(--navy2);margin:3px 4px 3px 0;}
+
+.note{background:#E9F7F6;border:1px solid #B5E3E0;border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;font-size:13.5px;line-height:1.6;color:var(--navy2);}
+.note b{color:#0E7F79;}
+
+.cover{background:linear-gradient(135deg,#0E2A33 0%,#16444A 55%,#1BA7A0 125%);color:#fff;justify-content:center;padding:70px 72px;}
+.cover .kicker{color:#7FE3DC;}
+.cover .kicker::before{background:#7FE3DC;}
+.cover h1{color:#fff;font-size:50px;line-height:1.16;}
+.cover h1 .em{color:#7FE3DC;}
+.cover .sub{font-size:20px;color:#CFE9E7;margin-top:18px;font-weight:500;line-height:1.5;}
+.cover .meta{margin-top:34px;font-size:15px;color:#A9C8C6;line-height:1.9;border-top:1px solid rgba(255,255,255,.18);padding-top:20px;}
+.cover .chips{margin-top:22px;}
+.cover .chip{display:inline-block;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 16px;font-size:14px;color:#DCEFED;margin:4px 8px 4px 0;}
+
+#nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;
+  background:rgba(14,42,51,.95);backdrop-filter:blur(6px);border-radius:999px;padding:7px 10px;display:flex;align-items:center;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+#nav button{background:transparent;border:none;color:#fff;font-size:17px;cursor:pointer;padding:6px 12px;border-radius:999px;font-weight:700;}
+#nav button:hover{background:rgba(255,255,255,.15);}
+#nav .ind{color:#CBD6E1;font-size:13px;font-weight:600;min-width:62px;text-align:center;letter-spacing:.4px;}
+#jump{background:#16444A;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;font-size:12.5px;padding:5px 8px;max-width:190px;}
+
+.diagram-h{display:flex;flex-direction:column;gap:9px;}
+.layer{display:flex;align-items:center;border-radius:12px;padding:11px 18px;color:#fff;font-weight:700;font-size:14.5px;position:relative;}
+.layer .d{font-weight:500;font-size:12px;opacity:.92;margin-left:auto;max-width:60%;text-align:right;line-height:1.4;}
+.l1{background:#16444A;} .l2{background:#2F8F88;} .l3{background:#1BA7A0;} .l4{background:#E0A800;}
+
+.matrix td.y{background:#E2F3EB;color:#1F7A4D;font-weight:700;text-align:center;}
+.matrix td.m{background:#FFF3E3;color:#C85A1B;font-weight:700;text-align:center;}
+.matrix td.n{background:#F0F2F5;color:#8A98A6;font-weight:700;text-align:center;}
+
+.ba{display:grid;grid-template-columns:1fr 44px 1fr;gap:0;align-items:stretch;}
+.ba .col{border-radius:12px;padding:16px 18px;}
+.ba .before{background:#F0F2F5;border:1px solid var(--line);}
+.ba .after{background:#E9F7F6;border:1px solid #B5E3E0;}
+.ba .mid{display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:26px;font-weight:800;}
+.ba h4{margin:0 0 8px;font-size:14px;letter-spacing:.3px;}
+.ba .before h4{color:var(--muted);} .ba .after h4{color:#0E7F79;}
+.ba ul{margin:0;padding-left:18px;} .ba li{font-size:13px;line-height:1.55;margin-bottom:5px;color:var(--navy2);}
+
+.road{display:flex;gap:16px;}
+.road .ph{flex:1;border-radius:14px;border:1px solid var(--line);overflow:hidden;}
+.road .ph .hd{padding:11px 14px;color:#fff;font-weight:700;font-size:15px;}
+.road .ph .bd{padding:13px 15px;font-size:12.5px;line-height:1.55;color:var(--navy2);}
+.road .ph.p1 .hd{background:#2F8F88;} .road .ph.p2 .hd{background:#1BA7A0;} .road .ph.p3 .hd{background:#E0A800;}
+
+.chart{display:flex;align-items:flex-end;gap:26px;height:238px;padding:0 16px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);position:relative;}
+.chart .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+.chart .bar .b{width:62%;background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:7px 7px 0 0;position:relative;}
+.chart .bar .b.alt{background:linear-gradient(180deg,#5aa0c9,#2F6FB0);}
+.chart .bar .v{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px;text-align:center;line-height:1.2;}
+.chart .bar .x{font-size:12px;color:var(--muted);margin-top:8px;font-weight:600;text-align:center;}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px;text-align:center;}
+.stat .n{font-size:28px;font-weight:800;color:var(--accent);line-height:1.1;}
+.stat .n small{font-size:15px;}
+.stat .l{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.45;font-weight:600;}
+.stat.t .n{color:#2F6FB0;} .stat.g .n{color:#2E9E6B;} .stat.p .n{color:#6C5CE7;} .stat.r .n{color:#D9534F;}
+
+.prio{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:12px;}
+.prio .q{border-radius:12px;padding:13px 15px;border:1px solid var(--line);position:relative;}
+.prio .q h4{margin:0 0 6px;font-size:13.5px;}
+.prio .q p{margin:0;font-size:12px;line-height:1.5;color:var(--navy2);}
+.prio .q.hot{background:#E9F7F6;border-color:#B5E3E0;}
+.prio .q.hot h4{color:#0E7F79;}
+
+.circ{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:4px 0;}
+.circ .nd{background:var(--card);border:2px solid var(--blue);color:var(--navy);border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px;text-align:center;line-height:1.3;}
+.circ .nd small{display:block;font-weight:500;color:var(--muted);font-size:11px;}
+.circ .ar{color:var(--accent);font-size:17px;font-weight:800;}
+
+@media print{
+  @page{size:1280px 720px;margin:0;}
+  html,body{background:#fff;}
+  #nav{display:none;}
+  .slide{margin:0;box-shadow:none;border-radius:0;page-break-after:always;break-after:page;}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1 COVER -->
+<section class="slide cover" id="s1">
+  <div class="kicker">AI技術・ビジネス活用分析レポート</div>
+  <h1>ネオクラウド<br><span class="em">（NeoCloud）</span>徹底解説</h1>
+  <div class="sub">AWS・Azureでも自社サーバーでもない――<br>生成AIの「計算力」を支える“GPU特化型クラウド”という新勢力</div>
+  <div class="chips">
+    <span class="chip">GPUaaS（GPUを時間貸し）</span>
+    <span class="chip">CoreWeave・Nebius・Lambda</span>
+    <span class="chip">国産ネオクラウド（さくら・GMO）</span>
+    <span class="chip">ソブリンAI / データ主権</span>
+  </div>
+  <div class="meta">
+    調査時点：2026年12月（市場・事例・業績は各出典の公開時期に準拠）<br>
+    作成：Digital Identity Inc. ／ AI推進室 ・ 全20ページ
+  </div>
+  <div class="pnum">1 / 20</div>
+</section>
+
+<!-- 2 EXEC SUMMARY -->
+<section class="slide" id="s2">
+  <div class="kicker">Executive Summary</div>
+  <h1>エグゼクティブサマリー</h1>
+  <div class="subtitle">AIの主戦場は「賢いモデル」から「それを動かす計算基盤（インフラ）」へ移った</div>
+  <div class="body">
+    <div class="grid g2" style="gap:14px;">
+      <div class="card soft"><h3>① 何者か</h3><p>ネオクラウドは、<b>AI（特に生成AI）の学習・推論に最適化したGPU中心のクラウド</b>。従来の「何でもできる」AWS・Azureと違い、<b>GPUの性能・調達力・コストに一点集中</b>。中核は「GPUaaS＝GPUを時間貸しする」ビジネス。</p></div>
+      <div class="card soft"><h3>② なぜ今か</h3><p>生成AIの爆発でGPUが世界的に不足。ハイパースケーラーすら<b>日本向けリソースを絞る</b>ほど逼迫。「安く・早く・大量に」GPUを確保できる専業事業者に需要が殺到している。</p></div>
+      <div class="card soft"><h3>③ 市場での勢い</h3><p>世界のネオクラウド売上は<b>2025年Q4で約90億ドル（前年比+223%）</b>、通年<b>250億ドル超</b>。2031年に<b>約4,000億ドル（CAGR 58%）</b>の予測（Synergy Research／事実＋予測）。</p></div>
+      <div class="card soft"><h3>④ 日本の動き</h3><p><b>さくらインターネット・GMO・ソフトバンク・KDDI</b>が「国産ネオクラウド」に参入。<b>経産省の補助（クラウドプログラム）</b>や<b>データ主権</b>を背景に、国内GPU基盤の整備が加速。</p></div>
+    </div>
+    <div class="note" style="margin-top:14px;"><b>本レポートの結論：</b>ネオクラウドは当社が「売る」商材ではないが、<b>生成AI時代の“土台（コスト・供給・主権）”を左右する最重要トレンド</b>。当社にとっての価値は、①自社AI運用のコスト構造理解、②顧客への<b>「AI基盤・データ主権」提案の切り口</b>、③LLMO／AIO文脈での<b>「AIを支えるインフラ」理解に基づく説得力</b>。ただし<b>AIバブル・循環取引・債務依存のリスク</b>も直視が必要（P17）。（詳細P15・P19）</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">2 / 20</div>
+</section>
+
+<!-- 3 WHY NOW -->
+<section class="slide" id="s3">
+  <div class="kicker">Why Now</div>
+  <h1>なぜ今、ネオクラウドが注目されるのか</h1>
+  <div class="subtitle">「AIを賢くする競争」の裏で、「AIを動かす電気とGPUの奪い合い」が起きている</div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card"><div class="big">GPU不足</div><div class="lbl">構造的な供給制約</div><p style="margin-top:8px;">生成AIの学習・推論には大量のGPUが必要。需要が供給を上回り、<b>ハイパースケーラーすら日本リージョンのGPUを絞る</b>状況（@IT報道）。専業事業者に需要が集中。</p></div>
+      <div class="card"><div class="big">+223%</div><div class="lbl">世界売上の伸び（25年Q4・YoY）</div><p style="margin-top:8px;">世界のネオクラウド売上は<b>2025年Q4で約90億ドル、前年比+223%</b>。四半期ごとに記録を更新し、クラウド市場で最も成長が速い領域に（Synergy Research／事実）。</p></div>
+      <div class="card"><div class="big">安く・早く</div><div class="lbl">“AI専用”という割り切り</div><p style="margin-top:8px;">汎用クラウドの機能を削ぎ落とし<b>GPUと高速ネットワークに特化</b>。無駄がない分、同じGPUを<b>より安く・速く</b>提供できるのが強み（分析）。</p></div>
+    </div>
+    <div class="card" style="margin-top:16px;background:var(--navy);border:none;">
+      <p style="color:#fff;font-size:15px;line-height:1.6;">
+      <span style="color:#7FE3DC;font-weight:700;">市場の構図の変化：</span>
+      これまでクラウドは「<b style="color:#fff;">何でもできる万能さ</b>」で選ばれてきた。しかしAIワークロードは「並列計算・データ局所性・計算の集中」という<b style="color:#fff;">厳しい制約</b>を求める。ネオクラウドは“万能”を捨てて<b style="color:#fff;">「AI専用に振り切る」</b>ことで、この制約に応える新しい答えとして台頭した。
+      <span class="tag t-ana" style="margin-left:6px;">分析</span></p>
+    </div>
+    <div class="src"><b>出典：</b>@IT「ネオクラウドはなぜ『AWS、Azureとは別物』なのか?」(2026-06)／Synergy Research Group調査。論調は本レポートの分析。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">3 / 20</div>
+</section>
+
+<!-- 4 BASICS: What is NeoCloud -->
+<section class="slide" id="s4">
+  <div class="kicker">Basics ①</div>
+  <h1>専門用語・技術の基本解説｜ネオクラウドとは何か</h1>
+  <div class="subtitle">ひとことで言うと「AI計算専用の、GPUを時間貸しするクラウド」</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card soft"><h3>正式な位置づけ</h3>
+        <p class="small">「ネオ（新しい）＋クラウド」の造語。明確な業界標準定義はないが、各調査会社・メディアは概ね<b>「AI・高性能計算（HPC）のために専用設計された、GPU中心のクラウド事業者」</b>と定義。別名<b>「AIクラウド」「GPUクラウド」</b>。</p>
+        <div style="margin-top:10px;"><span class="badge">GPUaaS</span><span class="badge">AIクラウド</span><span class="badge">GPUクラウド</span><span class="badge">AI-native cloud</span></div>
+      </div>
+      <div class="card soft"><h3>提供する3つの中核サービス</h3>
+        <ul class="clean small">
+          <li><b>GPUaaS</b>：GPUを1台〜クラスタ単位で時間貸し（最短数日〜）</li>
+          <li><b>生成AI基盤サービス</b>：学習・推論の環境やツールをまとめて提供</li>
+          <li><b>高密度データセンター</b>：大電力・液冷に対応したAI専用DC</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px;">
+      <h3 style="margin-bottom:10px;">どんな課題を解決するために生まれたか</h3>
+      <div class="grid g3" style="gap:12px;">
+        <div><p class="small"><b>① 調達の壁</b><br>最新GPU（NVIDIA H100/H200/B200）は品薄・高価。自社で買い揃えるのは困難。</p></div>
+        <div><p class="small"><b>② コストの壁</b><br>汎用クラウドでGPUを借りると割高。専業は無駄を省き低価格を実現。</p></div>
+        <div><p class="small"><b>③ 専門性の壁</b><br>高速ネットワーク・冷却・運用は難しい。これを“使える形”で提供。</p></div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:12px;"><b>身近な例え：</b>汎用クラウド（AWS等）が「何でも揃う大型ショッピングモール」なら、ネオクラウドは<b>「高性能GPUだけを、安く大量に扱う専門卸」</b>。生成AIを作る企業・研究機関にとって、必要なものだけを割安に調達できる場所。</div>
+    <div class="src"><b>出典：</b>Equinix「What is a NeoCloud」(2025-10)／decrypt／NTT Com・AI総研ほか解説記事。平易化はレポートによる。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">4 / 20</div>
+</section>
+
+<!-- 5 HOW IT WORKS -->
+<section class="slide" id="s5">
+  <div class="kicker">Basics ②</div>
+  <h1>技術の仕組みと動作イメージ</h1>
+  <div class="subtitle">「GPU × 超高速ネットワーク × 大電力・液冷DC」を1枚に束ねる</div>
+  <div class="body">
+    <div class="diagram-h">
+      <div class="layer l4"><span>④ 提供形態</span><span class="d">ベアメタル／仮想／マネージドクラスタ。最短数日〜。1台〜数百GPUまでオンデマンド</span></div>
+      <div class="layer l3"><span>③ ソフト・運用層</span><span class="d">NVIDIA AI Enterprise／Slurm等のジョブ管理・スケジューラ・障害時ノード交換を標準提供</span></div>
+      <div class="layer l2"><span>② ネットワーク層</span><span class="d">InfiniBand（例：400Gbps×8）でGPU間を超高速接続。複数GPUを1つの計算機のように束ねる</span></div>
+      <div class="layer l1"><span>① ハードウェア層</span><span class="d">NVIDIA H100／H200／B200／GB200などのGPUを高密度集積。大電力・液冷の専用DCに設置</span></div>
+    </div>
+    <div class="grid g3" style="margin-top:16px;">
+      <div class="card soft"><h3>なぜGPUなのか</h3><p class="small">AIの学習は「同じ計算を大量に並列実行」する作業。CPUが少人数の職人なら、<b>GPUは数千人で一斉に作業する工場</b>。並列処理でAI計算が桁違いに速い。</p></div>
+      <div class="card soft"><h3>なぜ専用ネットワークか</h3><p class="small">大規模AIは1台のGPUでは足りず<b>数百〜数千台を連結</b>。その間を遅延なくつなぐInfiniBand等が性能を左右。ここが汎用クラウドとの差。</p></div>
+      <div class="card soft"><h3>なぜ液冷・大電力か</h3><p class="small">最新GPUは1基<b>700〜1000W</b>と消費電力が巨大。空冷では冷やしきれず<b>液冷・高電力DC</b>が前提。電力確保がボトルネックに。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>ソフトバンク「AIデータセンター GPUサーバー」仕様(2025-10)／さくらインターネット「さくらONE」仕様(2025-10)。図は模式化。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">5 / 20</div>
+</section>
+
+<!-- 6 VS HYPERSCALER -->
+<section class="slide" id="s6">
+  <div class="kicker">Basics ③</div>
+  <h1>従来技術との違い・比較</h1>
+  <div class="subtitle">ハイパースケーラー（AWS/Azure/GCP）・自社サーバーと何が違うのか</div>
+  <div class="body">
+    <table>
+      <thead><tr><th style="width:16%;"></th><th style="width:28%;">ハイパースケーラー<br>（AWS/Azure/GCP）</th><th style="width:28%;">ネオクラウド<br>（CoreWeave等）</th><th>自社GPUサーバー<br>（オンプレ）</th></tr></thead>
+      <tbody>
+        <tr><td><b>設計思想</b></td><td>何でもできる汎用性</td><td class="hi">AI計算に特化</td><td>自社専用・自由</td></tr>
+        <tr><td><b>GPU調達力</b></td><td>強いが日本向けは逼迫</td><td class="hi">最新GPUを大量確保</td><td>品薄・自力調達が困難</td></tr>
+        <tr><td><b>価格（対GPU）</b></td><td>割高になりやすい</td><td class="hi">相対的に割安</td><td>初期投資が巨額</td></tr>
+        <tr><td><b>調達スピード</b></td><td>速い</td><td class="hi">速い（最短数日）</td><td>数ヶ月〜（構築必要）</td></tr>
+        <tr><td><b>付帯サービス</b></td><td>非常に豊富（DB/分析等）</td><td>AI周辺に限定</td><td>自前で構築</td></tr>
+        <tr><td><b>向く用途</b></td><td>一般的なWeb/業務システム</td><td class="hi">LLM学習・大規模推論</td><td>機密性最優先の常時稼働</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>一言でいうと：</b>「業務システムも動かしたい」ならハイパースケーラー、「<b>とにかくGPUを安く大量に、すぐ使いたい</b>」ならネオクラウド。実際は<b>併用（基幹はAWS、AI学習はネオクラウド）</b>も一般的。両者は競合しつつ、ネオクラウドがハイパースケーラーのGPU下請けを担う協業関係もある。</div>
+    <div class="src"><b>出典：</b>Nutanix／@IT／Equinix比較記事に基づくレポートの整理。価格・調達力は定性的な相対評価。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">6 / 20</div>
+</section>
+
+<!-- 7 RELATED TECH / ECOSYSTEM -->
+<section class="slide" id="s7">
+  <div class="kicker">Basics ④</div>
+  <h1>関連技術・ツールとの関係性（エコシステム）</h1>
+  <div class="subtitle">ネオクラウドは「AIのピラミッド」の“土台”に位置する</div>
+  <div class="body">
+    <div class="grid g2" style="gap:18px;align-items:start;">
+      <div>
+        <div class="diagram-h">
+          <div class="layer l4"><span>アプリ／サービス層</span><span class="d">ChatGPT・各社の生成AIサービス・当社のAI活用</span></div>
+          <div class="layer l3"><span>基盤モデル層</span><span class="d">GPT・Claude・Gemini・Llama・国産LLM</span></div>
+          <div class="layer l2" style="background:#1BA7A0;"><span>ネオクラウド層</span><span class="d">本レポートの主役。モデルを学習・推論させる計算基盤</span></div>
+          <div class="layer l1"><span>半導体層</span><span class="d">NVIDIA GPU・AMD・電力・データセンター</span></div>
+        </div>
+        <p class="small muted" style="margin-top:8px;">ネオクラウドは「半導体（NVIDIA）」と「AIモデル（OpenAI等）」の<b>間の層</b>。自分では半導体もモデルも作らず、<b>“計算力を束ねて売る”中間層</b>。</p>
+      </div>
+      <div>
+        <div class="card soft" style="margin-bottom:12px;"><h3>混同しやすい関連用語</h3>
+          <ul class="clean small">
+            <li><b>GPUaaS</b>：GPUを時間貸しする提供形態そのもの。ネオクラウドの中核商品</li>
+            <li><b>ハイパースケーラー</b>：AWS/Azure/GCPなど巨大汎用クラウド。GPUも扱うが専業ではない</li>
+            <li><b>ソブリンAI／ソブリンクラウド</b>：データや計算を<b>自国内に留める</b>クラウド。データ主権が目的</li>
+            <li><b>AIデータセンター</b>：AI向けの大電力・液冷DC。ネオクラウドの“箱”</li>
+          </ul>
+        </div>
+        <div class="note"><b>当社の関心ポイント：</b>当社が使う生成AIツールやDI-MCPも、どこかのネオクラウド／ハイパースケーラー上で動いている。<b>「AIのコストと供給」を理解する鍵</b>がこの層にある。</div>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>William Blair「Rise of the Neoclouds」／Equinix／各社解説に基づくレポートの整理。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">7 / 20</div>
+</section>
+
+<!-- 8 MARKET SIZE -->
+<section class="slide" id="s8">
+  <div class="kicker">Market ①</div>
+  <h1>市場規模・成長性</h1>
+  <div class="subtitle">クラウド市場で“最速”で伸びる領域。ただし予測機関で幅がある</div>
+  <div class="body">
+    <div class="stats" style="margin-bottom:14px;">
+      <div class="stat"><div class="n">$90<small>億</small></div><div class="l">25年Q4の四半期売上<br>前年比 +223%<span class="tag t-fact" style="margin-top:4px;">事実</span></div></div>
+      <div class="stat t"><div class="n">$250<small>億超</small></div><div class="l">2025年通年の売上<br>（世界）<span class="tag t-fact" style="margin-top:4px;">事実</span></div></div>
+      <div class="stat g"><div class="n">58<small>%</small></div><div class="l">2025→2031<br>年平均成長率（CAGR）<span class="tag t-pred" style="margin-top:4px;">予測</span></div></div>
+      <div class="stat p"><div class="n">$4,000<small>億</small></div><div class="l">2031年の市場規模予測<br>（Synergy）<span class="tag t-pred" style="margin-top:4px;">予測</span></div></div>
+    </div>
+    <div class="grid g2" style="gap:20px;align-items:start;">
+      <div>
+        <p class="small muted" style="margin:0 0 6px;font-weight:700;">世界ネオクラウド 四半期売上の推移（単位：億ドル）</p>
+        <div class="chart" style="height:188px;">
+          <div class="bar"><span class="v">約50</span><div class="b alt" style="height:28%;"></div><span class="x">25Q2</span></div>
+          <div class="bar"><span class="v">約70</span><div class="b alt" style="height:39%;"></div><span class="x">25Q3<br>(概算)</span></div>
+          <div class="bar"><span class="v">90</span><div class="b" style="height:50%;"></div><span class="x">25Q4</span></div>
+          <div class="bar"><span class="v">—</span><div class="b" style="height:72%;opacity:.4;"></div><span class="x">…</span></div>
+          <div class="bar"><span class="v">年4,000<br>(31年)</span><div class="b" style="height:100%;opacity:.55;"></div><span class="x">2031<br>予測</span></div>
+        </div>
+        <p class="src" style="margin-top:6px;">※Q2=$50億超・Q4=$90億は確定値。Q3は成長トレンドからの概算イメージ。2031は年間規模の予測。</p>
+      </div>
+      <div class="card"><h3>予測機関で数字が割れる点に注意</h3>
+        <ul class="clean small">
+          <li><b>Synergy Research</b>：2031年に約$4,000億（CAGR 58%）</li>
+          <li><b>TechInsights</b>：2030年に約$1,800億（年平均69%成長）</li>
+          <li><b>Gartner</b>：2030年に<b>$2,670億のAIクラウド市場の20%</b>をネオクラウドが獲得</li>
+        </ul>
+        <div class="note small" style="margin-top:10px;"><b>示唆：</b>規模の絶対値は機関で異なるが、<b>「極めて高い成長」という方向性は一致</b>。一方で後述の<b>バブル・持続性リスク</b>も同時に語られている（P17）。</div>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>Synergy Research Group(2026-04,@IT経由)／TechInsights(2025-10)／Gartner(2026-06)。確定値と予測を区別。棒グラフ一部は概算イメージ。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">8 / 20</div>
+</section>
+
+<!-- 9 OVERSEAS PLAYERS -->
+<section class="slide" id="s9">
+  <div class="kicker">Market ②</div>
+  <h1>主要企業・プレイヤーの動向（海外）</h1>
+  <div class="subtitle">CoreWeaveを筆頭に、巨額契約と巨額投資が同時に走る</div>
+  <div class="body">
+    <div class="grid g2" style="gap:14px;">
+      <div class="card"><h3>CoreWeave｜ネオクラウドの代表格</h3><p class="small">米。NVIDIAが出資。2025年Q3売上<b>約13.6億ドル（前年比+134%）</b>、受注残高<b>555億ドル</b>。Meta<b>最大142億ドル</b>、OpenAI<b>総額最大224億ドル</b>の複数年契約。AWS/Azure/GCPへの<b>最も直接的な競合</b>と評される（事実）。</p></div>
+      <div class="card"><h3>Nebius｜欧州発の急成長株</h3><p class="small">オランダ拠点（旧Yandex系）。2025年Q3売上<b>約1.46億ドル（前年比+355%）</b>、手元資金<b>約48億ドル</b>。Metaと<b>5年約30億ドル</b>の契約。欧州データ主権の文脈で存在感（事実）。</p></div>
+      <div class="card"><h3>Lambda｜AI研究者に強い老舗</h3><p class="small">米。AI開発者向けGPUクラウドの草分け。<b>4.8億ドルを調達</b>し拡大。OpenAI・Microsoftとの取引も報じられる。研究・スタートアップ層に厚い顧客基盤（事実／一部要確認）。</p></div>
+      <div class="card"><h3>Crusoe／Nscale／OpenAI他</h3><p class="small"><b>Crusoe</b>＝余剰エネルギー活用で急伸しGPUクラウド2位との分析も。<b>Nscale</b>＝英国の新興。<b>OpenAI</b>は自前基盤「Stargate」で<b>売上最大のネオクラウド</b>とも位置付けられる（分析含む）。</p></div>
+    </div>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>特徴：</b>各社とも<b>「巨額の長期契約（受注残）」と「巨額の設備投資・借入」が両輪</b>。CoreWeaveは四半期だけで<b>約33億ドルの設備投資</b>を行う一方、<b>純損失</b>も計上。成長と財務リスクが表裏一体（事実＋分析、P17で詳述）。</div>
+    <div class="src"><b>出典：</b>CoreWeave Q3 2025決算(2025-11)／Nebius Q3 2025決算(2025-11)／ABI Research／Sacra／William Blair。数値は各社開示・調査会社による。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">9 / 20</div>
+</section>
+
+<!-- 10 OVERSEAS COMPARE -->
+<section class="slide" id="s10">
+  <div class="kicker">Market ③</div>
+  <h1>競合各社の製品・サービス比較（海外）</h1>
+  <div class="subtitle">「規模のCoreWeave」「主権のNebius」「エネルギーのCrusoe」</div>
+  <div class="body">
+    <table>
+      <thead><tr><th style="width:13%;">企業</th><th style="width:15%;">直近売上<br>（25年Q3）</th><th style="width:34%;">強み・差別化</th><th>弱み・留意点</th></tr></thead>
+      <tbody>
+        <tr><td><b>CoreWeave</b><br>(米)</td><td>約13.6億ドル<br><span class="small muted">+134% YoY</span></td><td>最大級の規模／NVIDIA出資／受注残<b>555億ドル</b>／大手との超大型契約</td><td><b>純損失・巨額借入</b>／社債が一時ディストレスト水準／顧客集中</td></tr>
+        <tr><td><b>Nebius</b><br>(欧)</td><td>約1.46億ドル<br><span class="small muted">+355% YoY</span></td><td>欧州データ主権／豊富な手元資金<b>48億ドル</b>／Meta契約</td><td>規模は中位／継続的な赤字／株式希薄化（増資）</td></tr>
+        <tr><td><b>Lambda</b><br>(米)</td><td>非開示</td><td>AI研究者コミュニティに強い／開発者体験</td><td>規模の数値が不透明／大手の価格攻勢</td></tr>
+        <tr><td><b>Crusoe</b><br>(米)</td><td>非開示</td><td><b>余剰・再エネ活用</b>で電力コスト・環境面に優位</td><td>電力立地依存／事業モデルの転換期</td></tr>
+        <tr><td><b>OpenAI</b><br>(Stargate)</td><td>（自社消費）</td><td>自前の巨大基盤／需要が確実</td><td>外販は限定／超巨額投資の採算は未知数</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>見極めの軸：</b>「とにかく規模と実績」ならCoreWeave、「<b>データを自国・自域内に留めたい</b>」ならNebius等のソブリン系、「電力コスト重視」ならCrusoe。いずれも<b>NVIDIA GPUへの依存</b>と<b>資金調達力</b>が共通の生命線。</div>
+    <div class="src"><b>出典：</b>各社2025年Q3決算開示／ABI Research「leading neocloud companies」／Sacra。売上非開示企業は調査会社の推計にとどまる。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">10 / 20</div>
+</section>
+
+<!-- 11 DOMESTIC PLAYERS -->
+<section class="slide" id="s11">
+  <div class="kicker">Case ① 国内</div>
+  <h1>国内企業の導入・活用事例（国産ネオクラウド）</h1>
+  <div class="subtitle">「データ主権」と「政府補助」を追い風に、日本勢が一斉参入</div>
+  <div class="body">
+    <div class="grid g2" style="gap:14px;">
+      <div class="card"><h3>さくらインターネット｜国策の中核</h3><p class="small">GPUクラウド「<b>高火力</b>」シリーズと、HPCクラスタ「<b>さくらONE</b>」（NVIDIA B200最大384基／H200最大440基）を提供。石狩DCに<b>2027年度末まで約1,000億円</b>を投資。<b>経産省「クラウドプログラム」で事業費の50%補助</b>を受け、低価格提供を掲げる（事実）。</p></div>
+      <div class="card"><h3>GMOインターネット｜先行の商用化</h3><p class="small">「<b>GMO GPUクラウド</b>」を2024年11月提供開始。NVIDIA <b>H200 約800基</b>を調達。<b>2025年夏頃から引き合いが急増</b>し「ほぼ空きがない」状況と担当者（事実）。中小・開発者層にも裾野を広げる。</p></div>
+      <div class="card"><h3>ソフトバンク｜AI基盤戦略の一環</h3><p class="small">「<b>AIデータセンター GPUサーバー</b>」を2025年10月8日提供開始（NVIDIA DGX H100／A100）。最短7日〜の専有利用。国内最大級のAI計算基盤構築を進め、<b>「日本版ネオクラウド」に名乗り</b>（事実）。</p></div>
+      <div class="card"><h3>KDDI／ソニーネット他｜続く参入</h3><p class="small"><b>KDDI</b>＝「KDDI GPU Cloud」（NVIDIA GB200 NVL72、大阪堺DC）を2026年4月受付開始予定。<b>ソニーネット</b>＝NVIDIA/AMDのGPUを無償トライアルで提供し参入。<b>国内各社が横並びで整備</b>（事実）。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>さくらインターネット「さくらONE」(2025-10,@IT)／GMO・businessnetwork(2026-06)／ソフトバンク(2025-10)／KDDI(2025-10,Impress)。金額・基数は各社公表値。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">11 / 20</div>
+</section>
+
+<!-- 12 DOMESTIC COMPARE + POLICY -->
+<section class="slide" id="s12">
+  <div class="kicker">Case ② 国内比較・政策</div>
+  <h1>国内プレイヤー比較と政府の後押し</h1>
+  <div class="subtitle">「データ主権」と「経済安全保障」が国産ネオクラウドの推進力</div>
+  <div class="body">
+    <div class="grid g2" style="gap:18px;align-items:start;">
+      <div>
+        <table>
+          <thead><tr><th style="width:26%;">企業</th><th style="width:30%;">主なGPU／規模</th><th>特徴</th></tr></thead>
+          <tbody>
+            <tr><td><b>さくらインターネット</b></td><td>B200・H200（さくらONE）</td><td>国策連動・低価格・HPC</td></tr>
+            <tr><td><b>GMO</b></td><td>H200 約800基</td><td>先行商用化・裾野拡大</td></tr>
+            <tr><td><b>ソフトバンク</b></td><td>DGX H100/A100</td><td>自社AI基盤・通信連携</td></tr>
+            <tr><td><b>KDDI</b></td><td>GB200 NVL72</td><td>キャリア網・機密学習</td></tr>
+            <tr><td><b>ソニーネット</b></td><td>NVIDIA/AMD</td><td>無償トライアルで参入</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="card soft" style="margin-bottom:12px;"><h3>なぜ国が後押しするのか</h3>
+          <ul class="clean small">
+            <li><b>経済安全保障</b>：AI計算を海外に依存しない国内基盤の確保</li>
+            <li><b>データ主権</b>：機密・個人データを国外に出さずAI活用</li>
+            <li><b>補助制度</b>：経産省「クラウドプログラム」等で設備投資を支援（さくらは事業費50%補助）</li>
+          </ul>
+        </div>
+        <div class="note"><b>当社視点：</b>顧客（特に金融・医療・公共・製造）にとって<b>「データを国内に留めてAI活用したい」</b>ニーズは強い。国産ネオクラウドは、その<b>提案の受け皿</b>になり得る（分析）。</div>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>各社公表資料／@IT・Impress報道（2025-2026）。補助制度は経済安全保障推進法「クラウドプログラム」。規模は公表値で一部要確認。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">12 / 20</div>
+</section>
+
+<!-- 13 INDUSTRY AFFINITY -->
+<section class="slide" id="s13">
+  <div class="kicker">Fit ①</div>
+  <h1>業界・業種別の親和性分析</h1>
+  <div class="subtitle">「自前でAIを作る・大量に推論する・データを外に出せない」業種ほど相性が良い</div>
+  <div class="body">
+    <table class="matrix">
+      <thead><tr><th style="width:16%;">業界</th><th style="width:9%;">親和性</th><th style="width:42%;">ネオクラウド活用の典型</th><th>想定KPI</th></tr></thead>
+      <tbody>
+        <tr><td><b>AI/IT・SaaS</b></td><td class="y">高</td><td>自社LLM・AIプロダクトの学習／大規模推論の提供</td><td>学習コスト、推論単価、提供スピード</td></tr>
+        <tr><td><b>製造・自動車</b></td><td class="y">高</td><td>シミュレーション・自動運転・設計の大規模計算</td><td>開発期間、計算コスト、試作回数</td></tr>
+        <tr><td><b>金融・保険</b></td><td class="y">高</td><td>リスク解析・不正検知・（機密データを国内で）AI活用</td><td>解析時間、検知精度、データ主権遵守</td></tr>
+        <tr><td><b>医療・製薬</b></td><td class="y">高</td><td>創薬・ゲノム解析・画像診断の大規模計算</td><td>探索時間、計算効率、法規制遵守</td></tr>
+        <tr><td><b>公共・研究</b></td><td class="y">高</td><td>気象防災・大規模科学計算・国産LLM開発</td><td>処理能力、国内完結、コスト</td></tr>
+        <tr><td><b>広告・マーケ／一般企業</b></td><td class="m">中</td><td>基本は<b>既製の生成AIを使う側</b>。自前学習が必要な時のみ直接利用</td><td>（P15で詳述）</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>当社視点：</b>ネオクラウドを<b>直接契約して使う</b>のは「AIを自分で作る」業種が中心。マーケ業界や一般企業は多くが<b>“AIを使う側”</b>で、普段は既製の生成AIサービス経由。価値は<b>「顧客のAI基盤選定を助ける」「コスト構造を理解して提案する」</b>こと（P15・P19）。</div>
+    <div class="src"><b>出典：</b>各社想定用途（さくら等は創薬・ゲノム・気象・金融リスク解析を明示）に基づくレポートの分析。親和性は定性的な相対評価。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">13 / 20</div>
+</section>
+
+<!-- 14 PROJECT SCENARIOS -->
+<section class="slide" id="s14">
+  <div class="kicker">Fit ②</div>
+  <h1>具体的な案件・プロジェクトへの適用例</h1>
+  <div class="subtitle">「どんな案件になるか」を3つのシナリオで具体化</div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card"><h3>A. 自社AIプロダクト開発</h3>
+        <ul class="clean small"><li>課題：独自LLM/画像モデルを作りたいがGPUがない</li><li>施策：ネオクラウドで学習環境を時間借り→本番は推論を最適化</li><li>KPI：学習コスト、開発期間、推論単価</li></ul></div>
+      <div class="card"><h3>B. 金融・医療のデータ主権AI</h3>
+        <ul class="clean small"><li>課題：機密データを海外クラウドに出せない</li><li>施策：国産ネオクラウド上で学習・推論を国内完結</li><li>KPI：法規制遵守、解析時間、セキュリティ監査</li></ul></div>
+      <div class="card"><h3>C. 大規模シミュレーション</h3>
+        <ul class="clean small"><li>課題：設計・創薬・気象で計算資源が足りない</li><li>施策：繁忙期だけ数百GPUをオンデマンド調達</li><li>KPI：試行回数、計算待ち時間、総コスト</li></ul></div>
+    </div>
+    <div class="note" style="margin-top:16px;"><b>選定のコツ：</b>いきなり長期契約せず、<b>「まず無償トライアル／短期（数日〜1ヶ月）で性能とコストを検証」</b>し、本番は用途に応じて最適な事業者を選ぶ。<b>学習は安いスポット、推論は安定した環境</b>と使い分けるのが定石。データ主権が要件なら国産を優先。</div>
+    <div class="src"><b>出典：</b>各社の提供形態（さくら最低30日・ソフトバンク最短7日・ソニーネット無償トライアル等）に基づくレポートの案件設計。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">14 / 20</div>
+</section>
+
+<!-- 15 MARKETING -->
+<section class="slide" id="s15">
+  <div class="kicker">Marketing</div>
+  <h1>マーケティング・広告・Web領域での活用可能性</h1>
+  <div class="subtitle">ネオクラウドを“使う”話ではなく、その知見を“提案力”に変える話</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>① 当社の業務・サービスへの接点 <span class="tag t-ana">分析</span></h3>
+        <ul class="clean small">
+          <li><b>自社AI運用のコスト理解</b>：DI-MCPや各種AIツールの裏側の計算コストを把握し、採算設計・料金設計に活かす</li>
+          <li><b>顧客のAI基盤選定支援</b>：「AWSか国産ネオクラウドか」「データ主権をどう守るか」を助言する切り口</li>
+          <li><b>大規模クリエイティブ生成</b>：画像・動画生成を大量に回す案件で、GPU調達の目利きが差別化に</li>
+        </ul>
+      </div>
+      <div class="card"><h3>② 新しい提案・サービスの芽</h3>
+        <ul class="clean small">
+          <li><b>「AI活用の土台」診断</b>：顧客のAI基盤・コスト・データ主権を棚卸しし最適化を提案</li>
+          <li><b>LLMO／AIO文脈での説得力</b>：AIがどう動くかを“土台”から説明でき、提案の信頼性が上がる</li>
+          <li><b>国産ネオクラウド×業種特化AI</b>：金融・医療等の「国内完結AI」案件の入口に（パートナー連携前提）</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px;"><b>率直な注意：</b>ネオクラウドは当社が再販・運用する商材ではなく、マーケ業務に直接必要になる場面も限定的。<b>現実的な価値は「AIの土台を理解したプロとして、顧客のAI投資判断に寄り添う」</b>という“知見の武器化”にある。過度に技術を売り込むより、顧客の意思決定を助ける文脈で使うのが得策。</div>
+    <div class="src"><b>出典：</b>P4–P12の調査に基づくレポートの転用分析。マーケ活用は当社の解釈であり、各社公式の用途ではない。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">15 / 20</div>
+</section>
+
+<!-- 16 BEFORE AFTER -->
+<section class="slide" id="s16">
+  <div class="kicker">Impact</div>
+  <h1>業務プロセスの変化・自動化の可能性</h1>
+  <div class="subtitle">ネオクラウドの登場で、企業の「AIへの向き合い方」はこう変わる</div>
+  <div class="body">
+    <div class="ba">
+      <div class="col before">
+        <h4>BEFORE ── GPUが“買えない・使えない”</h4>
+        <ul>
+          <li>最新GPUは品薄・高価で、自社購入は数億円単位の投資</li>
+          <li>汎用クラウドでGPUを借りると割高、しかも日本枠は逼迫</li>
+          <li>AIを作りたくても計算資源がなく、PoCで頓挫</li>
+          <li>機密データは海外クラウドに出せず、AI活用を断念</li>
+          <li>AIインフラは一部の大企業・研究機関だけのもの</li>
+        </ul>
+      </div>
+      <div class="mid">▶</div>
+      <div class="col after">
+        <h4>AFTER ── GPUが“水道のように”使える</h4>
+        <ul>
+          <li>必要な分だけ、最短数日〜でGPUをオンデマンド調達</li>
+          <li>専業の低価格・政府補助で、コストのハードルが低下</li>
+          <li>中小・スタートアップでも自前AI開発に挑戦できる</li>
+          <li>国産ネオクラウドで<b>機密データを国内完結</b>でAI活用</li>
+          <li>AIインフラが“特別なもの”から“調達するもの”へ</li>
+        </ul>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>GMO・さくら等の提供形態・需要コメント(2025-2026)に基づく代表像。効果は事業者・用途により異なる。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">16 / 20</div>
+</section>
+
+<!-- 17 MERIT RISK -->
+<section class="slide" id="s17">
+  <div class="kicker">Decision</div>
+  <h1>導入メリット・課題・リスク</h1>
+  <div class="subtitle">成長の裏にある「バブル・循環取引・債務」のリスクを正直に直視する</div>
+  <div class="body">
+    <div class="grid g2" style="gap:14px;">
+      <div class="card" style="border-color:#BFE3CF;"><h3 style="color:#1F7A4D;">✓ 導入・利用のメリット</h3>
+        <ul class="clean chk small">
+          <li><b>最新GPUを安く・早く</b>調達できる（自社購入不要）</li>
+          <li><b>スモールスタート</b>：使った分だけ、繁忙期だけ</li>
+          <li><b>国産なら国内完結</b>でデータ主権・法規制に対応</li>
+          <li>高速ネットワーク・冷却・運用を<b>“使える形”で提供</b></li>
+          <li>政府補助で<b>国産勢は価格メリット</b>が出やすい</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#F3C9C7;"><h3 style="color:#B8403C;">⚠ 課題・リスク</h3>
+        <ul class="clean small" style="--accent:#D9534F;">
+          <li><b>AIバブル・持続性</b>：Neocloud ETFは上場来約-31%、CoreWeave株は2週で-28%も</li>
+          <li><b>債務依存</b>：巨額借入で拡大。CoreWeave社債が一時ディストレスト水準に</li>
+          <li><b>循環取引の懸念</b>：下図参照。需要の“実需性”に疑問符</li>
+          <li><b>NVIDIA依存・電力制約</b>：GPUと電力がボトルネック</li>
+          <li><b>淘汰・再編</b>：200社超が乱立、淘汰の予想（マスク氏）</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px;padding:12px 16px;">
+      <p class="small" style="margin:0 0 6px;font-weight:700;color:var(--red);">“循環取引（サーキュラー・ファイナンス）”への懸念 <span class="tag t-risk">留意</span></p>
+      <div class="circ">
+        <div class="nd">NVIDIA<small>GPU・出資</small></div><span class="ar">▶</span>
+        <div class="nd">OpenAI等<small>AI企業</small></div><span class="ar">▶</span>
+        <div class="nd">ネオクラウド<small>CoreWeave等</small></div><span class="ar">▶</span>
+        <div class="nd">GPU購入<small>→NVIDIAへ</small></div><span class="ar" style="transform:scaleX(-1);display:inline-block;">▶</span>
+        <div class="nd" style="border-color:var(--red);color:var(--red);">資金が円環</div>
+      </div>
+      <p class="small muted" style="margin:6px 0 0;">NVIDIAがAI企業へ出資→AI企業がGPU・計算を購入→資金がNVIDIAに還流、という構図。<b>「需要の一部が内輪で作られているのでは」</b>との批判がある（Fortune/Axios等。賛否あり）。</p>
+    </div>
+    <div class="src"><b>出典：</b>Business Insider日本版／Fortune・Axios(2025-09〜11)／各社決算。リスク評価は諸説あり、本レポートは論点の提示にとどめる。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">17 / 20</div>
+</section>
+
+<!-- 18 OUTLOOK -->
+<section class="slide" id="s18">
+  <div class="kicker">Outlook</div>
+  <h1>今後1年・3年の技術・市場展望</h1>
+  <div class="subtitle">「GPU争奪」から「電力・効率・主権の競争」へ。淘汰も同時進行</div>
+  <div class="body">
+    <div class="grid g2" style="gap:14px;">
+      <div class="card soft"><h3>確認できる動向（事実ベース）</h3>
+        <ul class="clean small">
+          <li>世界売上が<b>年200%超のペースで拡大</b>（Synergy、25年）</li>
+          <li>CoreWeave・Nebiusが<b>大手と超大型・長期契約</b>を連発（25年）</li>
+          <li>国内は<b>さくら・GMO・SB・KDDI</b>が基盤整備を加速（25-26年）</li>
+          <li>一方で<b>株価調整・社債不安</b>も表面化（25年秋）</li>
+        </ul>
+      </div>
+      <div class="card soft"><h3>想定される変化（分析・予測）<span class="tag t-pred">予測</span></h3>
+        <ul class="clean small">
+          <li><b>次世代GPU（Blackwell/B200・GB200）</b>への移行が本格化</li>
+          <li><b>電力確保</b>が最大の競争軸に。立地・再エネが差別化</li>
+          <li><b>ソブリン（主権型）</b>需要が日本・欧州で拡大</li>
+          <li>乱立したプレイヤーの<b>淘汰・再編</b>、価格競争が進む</li>
+        </ul>
+      </div>
+    </div>
+    <div class="road" style="margin-top:14px;">
+      <div class="ph p1"><div class="hd">〜2026末</div><div class="bd">GPU需要は逼迫継続。国産勢が整備完了し本格商用化。バブル論と実需が綱引き。</div></div>
+      <div class="ph p2"><div class="hd">2027〜2028</div><div class="bd">次世代GPU・電力効率が主戦場に。採算の出ない事業者の淘汰・再編が進行。</div></div>
+      <div class="ph p3"><div class="hd">2029〜</div><div class="bd">生き残った事業者がハイパースケーラーと本格競合。主権型・業種特化が定着。</div></div>
+    </div>
+    <div class="src"><b>出典：</b>Synergy／Gartner／各社決算に基づく。右側「予測」はレポートの分析であり確定情報ではない。市場には強気・弱気の両論が存在。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">18 / 20</div>
+</section>
+
+<!-- 19 OUR BUSINESS -->
+<section class="slide" id="s19">
+  <div class="kicker">Action ①</div>
+  <h1>自社への活用提案・事業化の可能性</h1>
+  <div class="subtitle">「ネオクラウドを売る」のではなく「AIの土台を理解したプロ」として提案力に変える</div>
+  <div class="body">
+    <div class="grid g3" style="gap:14px;">
+      <div class="card"><h3>A. 社内業務への活用</h3>
+        <ul class="clean small">
+          <li>自社AIツール・DI-MCPの<b>計算コスト構造を把握</b>し採算・料金設計に反映</li>
+          <li>大量の画像・動画生成案件で<b>GPU調達先の目利き</b>を内製化</li>
+          <li>AI基盤トレンドを<b>社内勉強会で共有</b>し提案品質を底上げ</li>
+        </ul></div>
+      <div class="card"><h3>B. 顧客提案・案件化</h3>
+        <ul class="clean small">
+          <li>顧客のAI投資判断に<b>「基盤選定・データ主権」の助言</b></li>
+          <li>LLMO／AIO提案に<b>“AIの仕組み”の説得力</b>を上乗せ</li>
+          <li>KPI例：AIコスト最適化率、データ主権遵守、開発期間</li>
+        </ul></div>
+      <div class="card"><h3>C. 新規サービス・事業</h3>
+        <ul class="clean small">
+          <li><b>「AI活用の土台」診断</b>サービス（基盤・コスト・主権の棚卸し）</li>
+          <li>国産ネオクラウド事業者との<b>パートナー連携</b>で業種特化AI案件</li>
+          <li>差別化：マーケ知見×AI基盤理解×実装支援の統合</li>
+        </ul></div>
+    </div>
+    <div class="prio" style="margin-top:14px;">
+      <div class="q hot"><h4>最優先（高効果×低難度）</h4><p>自社AI運用のコスト構造を可視化し、本レポートを核に「AIの土台」営業資料化。</p></div>
+      <div class="q"><h4>先行投資（高効果×高難度）</h4><p>「AI活用の土台」診断サービスのパッケージ化。人材育成・パートナー開拓が前提。</p></div>
+      <div class="q"><h4>足場固め（中効果×低難度）</h4><p>既存のLLMO/AIO提案に「AIインフラ理解」を加え、説得力と単価を向上。</p></div>
+      <div class="q"><h4>見極め（要検証）</h4><p>国産ネオクラウドとの代理店・紹介連携。需要・採算・体制を要検証。バブルリスクも注視。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>P15・P18の分析に基づくレポートの提言。優先度は実現性×事業価値の相対評価。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート</div>
+  <div class="pnum">19 / 20</div>
+</section>
+
+<!-- 20 SUMMARY + SOURCES -->
+<section class="slide" id="s20">
+  <div class="kicker">Conclusion</div>
+  <h1>総括・優先アクション・参考資料</h1>
+  <div class="subtitle">「技術を知る」から「ビジネス判断に活かす」へ</div>
+  <div class="body">
+    <div class="grid g2" style="gap:18px;align-items:start;">
+      <div>
+        <div class="card soft" style="margin-bottom:12px;"><h3>総括（3行）</h3><p class="small">① ネオクラウド＝<b>AI専用のGPU特化型クラウド</b>。生成AIの「計算力」を支える“土台”で、クラウド市場で最速成長（25年Q4 +223%）。<br>② 海外はCoreWeave・Nebius等、国内はさくら・GMO・SB・KDDIが<b>データ主権と政府補助</b>を追い風に参入。<br>③ ただし<b>バブル・循環取引・債務</b>のリスクも同居。当社は<b>「AIの土台を理解したプロ」として提案力に転用</b>すべき。</p></div>
+        <div class="card" style="border-color:#B5E3E0;background:#E9F7F6;"><h3 style="color:#0E7F79;">次の30日の優先アクション</h3>
+          <ul class="clean small">
+            <li>自社AI運用の<b>コスト構造を可視化</b>し採算・料金に反映</li>
+            <li>本レポートを<b>「AIの土台」営業資料</b>として社内展開</li>
+            <li>顧客1社で<b>「AI基盤・データ主権」の助言</b>を試行</li>
+          </ul></div>
+      </div>
+      <div class="card">
+        <h3>主要参考資料（出典URL）</h3>
+        <ul class="clean small" style="line-height:1.4;">
+          <li>Synergy Research「ネオクラウド市場」— @IT(2026-06)・srgresearch.com</li>
+          <li>TechInsights「$180B by 2030」／Gartner「20% of $267B by 2030」</li>
+          <li>CoreWeave 2025年Q3決算 — investors.coreweave.com</li>
+          <li>Nebius 2025年Q3決算 — businesswire.com</li>
+          <li>さくらインターネット「さくらONE」— @IT(2025-10)</li>
+          <li>ソフトバンク／KDDI／GMO 各社リリース（2025-26）</li>
+          <li>Business Insider日本版／Fortune・Axios「循環取引・AIバブル」</li>
+        </ul>
+      </div>
+    </div>
+    <div class="src"><b>注記：</b>本レポートは2026年12月時点のWeb公開情報に基づく。<b>事実</b>（出典明記）／<b>分析</b>（本レポートの解釈）／<b>予測</b>（将来見通し）を区別して記載。市場規模は調査機関で数値に幅があり、将来予測には強気・弱気の両論が存在する。マーケ活用は各社公式の用途ではなく当社の転用分析。「要確認」と記した数値は一次ソース未突合。四半期推移の一部は概算イメージ。</div>
+  </div>
+  <div class="ptag">ネオクラウド徹底解説レポート｜Digital Identity Inc.</div>
+  <div class="pnum">20 / 20</div>
+</section>
+
+</div>
+
+<div id="nav">
+  <button onclick="go(-1)" aria-label="前へ">‹</button>
+  <span class="ind" id="ind">1 / 20</span>
+  <button onclick="go(1)" aria-label="次へ">›</button>
+  <select id="jump" onchange="jump(this.value)">
+    <option value="1">1. 表紙</option>
+    <option value="2">2. サマリー</option>
+    <option value="3">3. なぜ今か</option>
+    <option value="4">4. 基本解説</option>
+    <option value="5">5. 仕組み</option>
+    <option value="6">6. 従来技術との違い</option>
+    <option value="7">7. 関連技術・エコシステム</option>
+    <option value="8">8. 市場規模・成長</option>
+    <option value="9">9. 海外プレイヤー</option>
+    <option value="10">10. 海外競合比較</option>
+    <option value="11">11. 国内事例</option>
+    <option value="12">12. 国内比較・政策</option>
+    <option value="13">13. 業界親和性</option>
+    <option value="14">14. 案件適用例</option>
+    <option value="15">15. マーケ活用</option>
+    <option value="16">16. 業務の変化</option>
+    <option value="17">17. メリット/リスク</option>
+    <option value="18">18. 今後1年・3年</option>
+    <option value="19">19. 自社活用提案</option>
+    <option value="20">20. 総括/出典</option>
+  </select>
+</div>
+
+<script>
+var total=20, cur=1;
+var slides=[];
+for(var i=1;i<=total;i++){slides.push(document.getElementById('s'+i));}
+function show(n){
+  cur=Math.max(1,Math.min(total,n));
+  slides[cur-1].scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('ind').textContent=cur+' / '+total;
+  document.getElementById('jump').value=cur;
+}
+function go(d){show(cur+d);}
+function jump(v){show(parseInt(v,10));}
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(1);}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(-1);}
+});
+var obs=new IntersectionObserver(function(ents){
+  ents.forEach(function(en){
+    if(en.isIntersecting){
+      var id=parseInt(en.target.id.replace('s',''),10);
+      cur=id;document.getElementById('ind').textContent=cur+' / '+total;document.getElementById('jump').value=cur;
+    }
+  });
+},{threshold:0.5});
+slides.forEach(function(s){obs.observe(s);});
+</script>
+</body>
+</html>

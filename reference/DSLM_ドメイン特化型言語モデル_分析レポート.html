@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSLM（ドメイン特化型言語モデル）徹底解説レポート｜「広く浅い汎用AI」から「狭く深い専門AI」へ</title>
+<style>
+:root{
+  --navy:#16263A; --navy2:#223247; --muted:#5B6B7E; --accent:#ff8a3d; --accent2:#ff6a3d;
+  --line:#D4DCE6; --bg:#FAFCFE; --card:#ffffff; --soft:#F2F6FA; --soft2:#EAF1F8;
+  --green:#2E9E6B; --red:#D9534F; --blue:#2F6FB0; --purple:#6C5CE7; --amber:#E0A800;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:#0f1722;font-family:"Noto Sans JP",ui-sans-serif,system-ui,sans-serif;color:var(--navy);-webkit-font-smoothing:antialiased;}
+.deck{max-width:1280px;margin:0 auto;}
+.slide{
+  position:relative;width:1280px;height:720px;background:var(--bg);margin:26px auto;overflow:hidden;
+  box-shadow:0 18px 50px rgba(0,0,0,.35);border-radius:6px;
+  padding:52px 64px 64px;display:flex;flex-direction:column;
+}
+.slide .kicker{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.4px;margin:0 0 6px;}
+.slide .kicker::before{content:"";width:26px;height:3px;background:var(--accent);border-radius:2px;}
+.slide h1{font-size:33px;font-weight:700;line-height:1.25;margin:0 0 4px;color:var(--navy);letter-spacing:.3px;}
+.slide h1 .em{color:var(--accent);}
+.subtitle{font-size:18px;color:var(--muted);font-weight:500;margin:2px 0 0;}
+.pnum{position:absolute;right:28px;bottom:20px;font-size:13px;color:#9AA8B6;font-weight:600;}
+.ptag{position:absolute;left:64px;bottom:20px;font-size:12.5px;color:#9AA8B6;font-weight:600;letter-spacing:.3px;}
+.body{flex:1;min-height:0;margin-top:18px;}
+.lead{font-size:18px;line-height:1.6;color:var(--navy2);}
+.muted{color:var(--muted);}
+.small{font-size:13px;}
+.src{font-size:12px;color:#8A98A6;margin-top:10px;line-height:1.5;}
+.src b{color:var(--muted);font-weight:700;}
+
+.grid{display:grid;gap:18px;}
+.g2{grid-template-columns:1fr 1fr;}
+.g3{grid-template-columns:1fr 1fr 1fr;}
+.g4{grid-template-columns:repeat(4,1fr);}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;}
+.card.soft{background:var(--soft);}
+.card h3{margin:0 0 8px;font-size:17px;color:var(--navy);font-weight:700;}
+.card p{margin:0;font-size:14.5px;line-height:1.6;color:var(--navy2);}
+.card .big{font-size:30px;font-weight:700;color:var(--accent);line-height:1.15;}
+.card .lbl{font-size:13px;color:var(--muted);font-weight:600;margin-top:4px;}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;line-height:1.5;}
+th{background:var(--navy);color:#fff;font-weight:600;font-size:13px;}
+tbody tr:nth-child(even){background:var(--soft);}
+td .hi{color:var(--accent);font-weight:700;}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;}
+.t-hi{background:#FFEBDD;color:#C85A1B;}
+.t-md{background:#E7F0FA;color:#2F6FB0;}
+.t-lo{background:#EEF1F4;color:#7A8896;}
+.t-fact{background:#E2F3EB;color:#1F7A4D;}
+.t-ana{background:#E7F0FA;color:#2F6FB0;}
+.t-pred{background:#F3EEFC;color:#6C5CE7;}
+.t-risk{background:#FBE7E6;color:#B8403C;}
+
+ul.clean{list-style:none;margin:0;padding:0;}
+ul.clean li{position:relative;padding:5px 0 5px 24px;font-size:14.5px;line-height:1.55;color:var(--navy2);}
+ul.clean li::before{content:"";position:absolute;left:3px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--accent);}
+ul.chk li::before{content:"✓";background:none;color:var(--green);font-weight:800;top:4px;left:0;font-size:15px;}
+
+.flow{display:flex;align-items:stretch;gap:0;}
+.flow .step{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px;text-align:center;}
+.flow .arrow{display:flex;align-items:center;justify-content:center;width:30px;color:var(--accent);font-size:20px;font-weight:800;}
+.flow .step .t{font-weight:700;font-size:13.5px;color:var(--navy);}
+.flow .step .d{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4;}
+
+.badge{display:inline-block;background:var(--soft2);border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:600;color:var(--navy2);margin:3px 4px 3px 0;}
+
+.note{background:#FFF6EE;border:1px solid #FBD9BC;border-left:4px solid var(--accent);border-radius:10px;padding:13px 17px;font-size:14px;line-height:1.6;color:var(--navy2);}
+.note b{color:#C85A1B;}
+
+.cover{background:linear-gradient(135deg,#16263A 0%,#20344c 55%,#28415c 100%);color:#fff;justify-content:center;padding:70px 72px;}
+.cover .kicker{color:var(--accent);}
+.cover h1{color:#fff;font-size:48px;line-height:1.18;}
+.cover h1 .em{color:var(--accent);}
+.cover .sub{font-size:21px;color:#C7D3DF;margin-top:18px;font-weight:500;line-height:1.5;}
+.cover .meta{margin-top:34px;font-size:15px;color:#9FB0C0;line-height:1.9;border-top:1px solid rgba(255,255,255,.18);padding-top:22px;}
+.cover .chips{margin-top:24px;}
+.cover .chip{display:inline-block;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 16px;font-size:14px;color:#D8E2EC;margin:4px 8px 4px 0;}
+
+#nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;
+  background:rgba(22,38,58,.95);backdrop-filter:blur(6px);border-radius:999px;padding:7px 10px;display:flex;align-items:center;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+#nav button{background:transparent;border:none;color:#fff;font-size:17px;cursor:pointer;padding:6px 12px;border-radius:999px;font-weight:700;}
+#nav button:hover{background:rgba(255,255,255,.15);}
+#nav .ind{color:#CBD6E1;font-size:13px;font-weight:600;min-width:62px;text-align:center;letter-spacing:.4px;}
+#jump{background:#223247;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;font-size:12.5px;padding:5px 8px;max-width:190px;}
+
+.diagram-h{display:flex;flex-direction:column;gap:10px;}
+.layer{display:flex;align-items:center;border-radius:12px;padding:12px 18px;color:#fff;font-weight:700;font-size:15px;position:relative;}
+.layer .d{font-weight:500;font-size:12.5px;opacity:.92;margin-left:auto;max-width:62%;text-align:right;line-height:1.4;}
+.l1{background:#28415c;} .l2{background:#35618c;} .l3{background:#2F8F6B;} .l4{background:var(--accent);}
+
+.matrix td.y{background:#E2F3EB;color:#1F7A4D;font-weight:700;text-align:center;}
+.matrix td.m{background:#FFF3E3;color:#C85A1B;font-weight:700;text-align:center;}
+.matrix td.n{background:#F0F2F5;color:#8A98A6;font-weight:700;text-align:center;}
+
+.ba{display:grid;grid-template-columns:1fr 44px 1fr;gap:0;align-items:stretch;}
+.ba .col{border-radius:12px;padding:16px 18px;}
+.ba .before{background:#F0F2F5;border:1px solid var(--line);}
+.ba .after{background:#FFF6EE;border:1px solid #FBD9BC;}
+.ba .mid{display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:26px;font-weight:800;}
+.ba h4{margin:0 0 8px;font-size:14px;letter-spacing:.3px;}
+.ba .before h4{color:var(--muted);} .ba .after h4{color:#C85A1B;}
+.ba ul{margin:0;padding-left:18px;} .ba li{font-size:13px;line-height:1.55;margin-bottom:5px;color:var(--navy2);}
+
+.road{display:flex;gap:16px;}
+.road .ph{flex:1;border-radius:14px;border:1px solid var(--line);overflow:hidden;}
+.road .ph .hd{padding:11px 14px;color:#fff;font-weight:700;font-size:15px;}
+.road .ph .bd{padding:14px 16px;font-size:13px;line-height:1.55;color:var(--navy2);}
+.road .ph.p1 .hd{background:#35618c;} .road .ph.p2 .hd{background:#2F8F6B;} .road .ph.p3 .hd{background:var(--accent);}
+
+.chart{display:flex;align-items:flex-end;gap:26px;height:240px;padding:0 20px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);position:relative;}
+.chart .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+.chart .bar .b{width:60%;background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:7px 7px 0 0;position:relative;}
+.chart .bar .b.alt{background:linear-gradient(180deg,#35618c,#28415c);}
+.chart .bar .v{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px;}
+.chart .bar .x{font-size:12.5px;color:var(--muted);margin-top:8px;font-weight:600;text-align:center;}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px;text-align:center;}
+.stat .n{font-size:30px;font-weight:800;color:var(--accent);line-height:1.1;}
+.stat .n small{font-size:16px;}
+.stat .l{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.45;font-weight:600;}
+.stat.t .n{color:#35618c;} .stat.g .n{color:#2E9E6B;} .stat.p .n{color:#6C5CE7;}
+
+.prio{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:12px;}
+.prio .q{border-radius:12px;padding:14px 16px;border:1px solid var(--line);position:relative;}
+.prio .q h4{margin:0 0 6px;font-size:14px;}
+.prio .q p{margin:0;font-size:12.5px;line-height:1.5;color:var(--navy2);}
+.prio .q.hot{background:#FFF6EE;border-color:#FBD9BC;}
+.prio .q.hot h4{color:#C85A1B;}
+
+@media print{
+  @page{size:1280px 720px;margin:0;}
+  html,body{background:#fff;}
+  #nav{display:none;}
+  .slide{margin:0;box-shadow:none;border-radius:0;page-break-after:always;break-after:page;}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1 COVER -->
+<section class="slide cover" id="s1">
+  <div class="kicker">AI技術・ビジネス活用分析レポート</div>
+  <h1>DSLM<br><span class="em">ドメイン特化型言語モデル</span></h1>
+  <div class="sub">「広く浅い汎用AI」の時代が一巡――<br>金融・医療・法務…“業界の言葉で考えるAI”がビジネスをどう変えるか</div>
+  <div class="chips">
+    <span class="chip">DSLM / Domain-Specific Language Model</span>
+    <span class="chip">継続事前学習・蒸留・小型化</span>
+    <span class="chip">RAG×特化モデル</span>
+    <span class="chip">国産LLM・ソブリンAI</span>
+  </div>
+  <div class="meta">
+    調査時点：2026年12月（市場・事例・数値は各出典の公開時期に準拠）<br>
+    作成：Digital Identity Inc. ／ AI推進室 ・ 全20ページ
+  </div>
+  <div class="pnum">1 / 20</div>
+</section>
+
+<!-- 2 EXEC SUMMARY -->
+<section class="slide" id="s2">
+  <div class="kicker">Executive Summary</div>
+  <h1>エグゼクティブサマリー</h1>
+  <div class="subtitle">競争軸は「汎用モデルの性能」から「自社ドメインでの正確さ・安さ・統制」へ</div>
+  <div class="body">
+    <div class="grid g2" style="gap:14px;">
+      <div class="card soft"><h3>① 何者か</h3><p>DSLM（Domain-Specific Language Model＝ドメイン特化型言語モデル）は、<b>金融・医療・法務など特定分野の用語・文体・業務手順・評価基準に合わせて作り込んだAI</b>。汎用LLMが「広く浅い」のに対し、対象領域を<b>狭く深く</b>学び、専門タスクで高い正確性と一貫性を狙う。</p></div>
+      <div class="card soft"><h3>② なぜ今か</h3><p>汎用モデルは専門業務で<b>精度・一貫性・コスト・情報漏えい</b>の壁に直面。Gartnerは<b>2026年以降を形づくる10のトレンド</b>の一つにDSLMを挙げ、<b>2027年までに企業が使う生成AIの50%超が業界/業務特化になる</b>（2023年は約1%）と予測（事実：Gartner見解）。</p></div>
+      <div class="card soft"><h3>③ 市場の勢い</h3><p>ドメイン特化型LLMプラットフォーム市場は<b>2025年 約18.3億ドル→2033年 約155.4億ドル、年平均+30.3%</b>の見通し（Grand View Research）。BFSI（金融）が最大、<b>医療・ライフサイエンスが最速（CAGR +33%超）</b>、アジア太平洋が最速地域。</p></div>
+      <div class="card soft"><h3>④ 日本の動き</h3><p>デジタル庁「ガバメントAI」が<b>NTT「tsuzumi 2」・PFN「PLaMo 2.0」等の国産LLMを選定</b>（2026-03公表）。法務の<b>LegalOn</b>、業務特化の<b>Stockmark</b>、富士通「<b>Takane</b>」など、国内でも分野特化が本格化。</p></div>
+    </div>
+    <div class="note" style="margin-top:14px;"><b>本レポートの結論：</b>DSLMは「巨大モデルを一つ持つ」話ではなく、<b>“自社ドメインのデータと業務を、小さく賢いモデル＋RAGで動かす”</b>設計思想。当社（デジタルマーケ企業）にとっては、<b>マーケ/広告/SEO・LLMOに特化した言語資産の構築と、顧客別の特化AI提供</b>という新規事業の芽になる（詳細 P14・P19）。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">2 / 20</div>
+</section>
+
+<!-- 3 WHY NOW -->
+<section class="slide" id="s3">
+  <div class="kicker">Why Now</div>
+  <h1>なぜ今、DSLM（ドメイン特化型言語モデル）なのか</h1>
+  <div class="subtitle">「とにかく大きく・賢く」から「自社の現場で、正確に・安く・安全に」へ</div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card"><div class="big">50%超</div><div class="lbl">2027年に特化型が占める割合（予測）</div><p style="margin-top:8px;">Gartnerは<b>2027年までに企業利用の生成AIの過半が業界/業務特化型</b>になると予測（2023年は約1%）。<span class="tag t-pred">予測</span></p></div>
+      <div class="card"><div class="big">精度の壁</div><div class="lbl">汎用モデルの限界</div><p style="margin-top:8px;">汎用LLMは専門語・業務ルールで<b>誤答やハルシネーション</b>が出やすく、「それっぽいが使えない」状態に。特化で精度と<b>一貫性</b>を引き上げる。<span class="tag t-ana">分析</span></p></div>
+      <div class="card"><div class="big">コスト</div><div class="lbl">小型×特化で運用費を圧縮</div><p style="margin-top:8px;">特定タスクなら<b>小型モデル（SLM）でも巨大汎用モデルに匹敵/凌駕</b>しうる。推論コスト・レイテンシ・オンプレ運用で優位（研究事例）。<span class="tag t-ana">分析</span></p></div>
+    </div>
+    <div class="card" style="margin-top:16px;background:var(--navy);border:none;">
+      <p style="color:#fff;font-size:15.5px;line-height:1.6;">
+      <span style="color:var(--accent);font-weight:700;">3つの追い風：</span>
+      ①<b style="color:#fff;">データ主権・情報漏えい対策</b>（自社データを外部汎用APIに出せない規制産業の需要）、②<b style="color:#fff;">オープンモデルの成熟</b>（Llama等を土台に継続学習できる）、③<b style="color:#fff;">小型化・蒸留の進歩</b>（安価に特化モデルを量産可能）。この3つが重なり、特化型が「研究」から「実装」の段階へ移った。
+      <span class="tag t-ana" style="margin-left:6px;">分析</span></p>
+    </div>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>ただし現実は：</b>現時点の導入現場では<b>「汎用モデル＋RAG」が依然として主流</b>。DSLMはRAGを置き換えるのではなく、<b>RAGと組み合わせて精度の天井を上げる</b>位置づけで普及が進む（ITmedia／Gartner）。</div>
+    <div class="src"><b>出典：</b>ITmedia AI＋「2026年注目の“ドメイン特化型モデル”動向」(2026-01-30)／Gartner予測の同記事引用。右上の論調・分析はレポートによる解釈。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">3 / 20</div>
+</section>
+
+<!-- 4 BASICS: What is DSLM -->
+<section class="slide" id="s4">
+  <div class="kicker">Basics ①</div>
+  <h1>専門用語・技術の基本解説｜DSLMとは何か</h1>
+  <div class="subtitle">「その業界の言葉・常識・ルールを体に染み込ませたAI」</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>正式名称と呼称</h3>
+        <ul class="clean small">
+          <li><b>DSLM</b>＝Domain-Specific Language Model（ドメイン特化型言語モデル）</li>
+          <li>別称：ドメイン特化型モデル（DSM）／バーティカルAI（Vertical AI）／業務特化型LLM</li>
+          <li>「ドメイン」＝対象の専門分野（金融・医療・法務・製造・マーケ等）を指す</li>
+        </ul>
+      </div>
+      <div class="card"><h3>ひとことで言うと</h3>
+        <p class="small">汎用LLMが<b>百科事典的に広く浅く</b>知っているのに対し、DSLMは<b>特定分野の専門書を読み込んだ専門家</b>。業界用語・略語・定型文書・判断基準を正確に扱い、「それっぽい回答」ではなく<b>現場で使える回答</b>を出すことを目指す。</p>
+      </div>
+    </div>
+    <div class="grid g3" style="margin-top:14px;">
+      <div class="card soft"><h3>何を解決するために生まれたか</h3><p class="small">汎用AIの<b>①専門精度の不足、②ハルシネーション、③機密データを外部に出せない、④巨大モデルの高コスト</b>という4つの壁。これを「特化」で同時に突破する発想。</p></div>
+      <div class="card soft"><h3>具体的に何ができるか</h3><p class="small">専門文書の要約・ドラフト作成、審査・リスク判定、専門QA、コード/契約/診療記録の生成支援など。<b>分野固有の評価基準</b>での自動チェックも。</p></div>
+      <div class="card soft"><h3>利用場面の例</h3><p class="small">銀行の与信・開示文書、病院の診療サマリ、法律事務所の契約レビュー、製造の保全ナレッジ、広告代理店のコピー/レポート生成など。</p></div>
+    </div>
+    <div class="note" style="margin-top:12px;"><b>要点：</b>DSLMは<b>「モデルそのものを特化させる」アプローチの総称</b>。後述のとおり、作り方は一つではなく、継続事前学習・ファインチューニング・RAG・蒸留/小型化を<b>組み合わせる</b>のが実務の標準（P5）。</div>
+    <div class="src"><b>出典：</b>ITmedia AI＋(2026-01-30)／Grand View Research「Domain-Specific LLM Platforms Market」。平易化はレポートによる。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">4 / 20</div>
+</section>
+
+<!-- 5 HOW IT WORKS -->
+<section class="slide" id="s5">
+  <div class="kicker">Basics ②</div>
+  <h1>技術の仕組みと動作イメージ｜4つの「特化のさせ方」</h1>
+  <div class="subtitle">DSLMは単一技術ではなく、目的・予算に応じて手法を組み合わせる</div>
+  <div class="body">
+    <div class="flow">
+      <div class="step"><div class="t">① 継続事前学習</div><div class="d">汎用モデルに分野の大量テキストを追加学習（CPT/DAPT）。基礎知識を入れ替える</div></div>
+      <div class="arrow">＋</div>
+      <div class="step"><div class="t">② ファインチューニング</div><div class="d">正解付きの業務データで微調整。文体・出力形式・判断基準を合わせる</div></div>
+      <div class="arrow">＋</div>
+      <div class="step"><div class="t">③ RAG（外部参照）</div><div class="d">社内文書・最新情報を検索して回答に接地。鮮度と根拠を担保</div></div>
+      <div class="arrow">＋</div>
+      <div class="step"><div class="t">④ 蒸留・小型化</div><div class="d">大モデルの知識を小モデルへ圧縮（SLM）。安く速く、オンプレ運用も可能に</div></div>
+    </div>
+    <div class="grid g3" style="margin-top:18px;">
+      <div class="card soft"><h3>“学習で中身を変える”系</h3><p class="small">①継続事前学習・②ファインチューニングは<b>モデルの重み（知識）そのもの</b>を分野に寄せる。精度は高いが<b>学習コストと専門人材</b>が必要。</p></div>
+      <div class="card soft"><h3>“外から足す”系</h3><p class="small">③RAGは<b>モデルは触らず、検索で知識を外付け</b>。安価・更新が容易で、現状の企業導入では最も一般的。根拠提示に強い。</p></div>
+      <div class="card soft"><h3>“軽くする”系</h3><p class="small">④蒸留・量子化で<b>小型モデル（SLM）化</b>。特定タスクなら小型でも巨大汎用に匹敵する例も。コスト・速度・データ主権で有利。</p></div>
+    </div>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>実務の型：</b>「オープンモデルを土台に継続事前学習＋ファインチューニングで“専門家の脳”を作り、RAGで最新・社内情報を接地し、蒸留で安く運用する」――この組み合わせが王道（分析）。</div>
+    <div class="src"><b>出典：</b>arXiv「Don't Stop Pretraining（DAPT）」(2020)／「Domain-Adaptive Continued Pre-Training of Small LMs」(2025)／「ixi-GEN」(EMNLP 2025)。図はレポートによる模式化。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">5 / 20</div>
+</section>
+
+<!-- 6 VS TRADITIONAL -->
+<section class="slide" id="s6">
+  <div class="kicker">Basics ③</div>
+  <h1>従来技術との違い・比較</h1>
+  <div class="subtitle">「汎用LLM」「RAGだけ」「素のファインチューニング」と何が違うのか</div>
+  <div class="body">
+    <table>
+      <thead><tr><th style="width:16%;">手法</th><th style="width:28%;">何をするか</th><th style="width:28%;">強み</th><th>弱み・留意点</th></tr></thead>
+      <tbody>
+        <tr><td><b>汎用LLM</b><br>（GPT/Gemini/Claude）</td><td>広範な知識で何でも答える</td><td>導入が速い・汎用性が高い</td><td>専門精度不足・<b>機密データを外部送信</b>・大規模ゆえ高コスト</td></tr>
+        <tr><td><b>汎用LLM＋RAG</b><br>（現状の主流）</td><td>検索で社内/最新情報を接地</td><td>安価・更新容易・<b>根拠提示</b>が可能</td><td>検索の質に依存・専門“推論”自体は汎用のまま</td></tr>
+        <tr><td><b>DSLM（特化型）</b><br>継続学習＋FT</td><td>モデル自体を分野に作り替える</td><td><b>専門精度・一貫性・文体</b>が高い／小型で安く運用</td><td>学習コスト・専門人材・<b>陳腐化</b>（再学習が必要）</td></tr>
+        <tr><td><b>DSLM＋RAG</b><br>（理想形）</td><td>特化モデルに最新情報を外付け</td><td>精度と鮮度を両立・<b>説明責任</b>にも対応</td><td>構成が複雑・設計運用の難度が上がる</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:14px;"><b>一言でいうと：</b>汎用LLM＝<b>物知りな新人</b>／RAG＝<b>手元の資料を見ながら答える新人</b>／DSLM＝<b>その分野で修行を積んだ専門家</b>。実務では「専門家（DSLM）＋資料（RAG）」の併用が最も強い。RAGとDSLMは<b>対立でなく補完</b>。</div>
+    <div class="src"><b>出典：</b>ITmedia AI＋(2026-01-30)／aibuzz「Fine-Tuning vs RAG vs DSLMs」ほか比較記事。整理はレポートによる（ベンダー寄り記事を含むため相対評価）。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">6 / 20</div>
+</section>
+
+<!-- 7 RELATED TECH -->
+<section class="slide" id="s7">
+  <div class="kicker">Basics ④</div>
+  <h1>関連技術・ツールとの関係性</h1>
+  <div class="subtitle">DSLMは「周辺技術の束」の中心にいる――単独では完成しない</div>
+  <div class="body">
+    <div class="diagram-h">
+      <div class="layer l4">DSLM（ドメイン特化モデル）<span class="d">分野の知識・文体・判断基準を内在化した“頭脳”</span></div>
+      <div class="layer l3">RAG ／ ナレッジ基盤<span class="d">社内文書・最新情報を検索し、回答を事実に接地</span></div>
+      <div class="layer l2">AIエージェント ／ ツール連携<span class="d">特化モデルが業務システムを操作し“実行”まで担う</span></div>
+      <div class="layer l1">基盤モデル ／ 学習インフラ（オープンモデル・GPU・MLOps）<span class="d">Llama等の土台＋継続学習・蒸留の環境</span></div>
+    </div>
+    <div class="grid g3" style="margin-top:16px;">
+      <div class="card soft"><h3>SLM（小型言語モデル）</h3><p class="small">DSLMの多くは<b>小型モデルで実装</b>される。特定タスクに絞れば小型でも十分な精度が出せ、コスト・速度・オンプレ適性で有利。</p></div>
+      <div class="card soft"><h3>ベンチマーク／評価</h3><p class="small">分野特化は<b>専用評価</b>が不可欠。例：法務の<b>LegalRikai</b>（日本の法規制でLLMの法的タスク遂行を評価）など、ドメイン固有の“ものさし”が整備されつつある。</p></div>
+      <div class="card soft"><h3>ソブリンAI／国産LLM</h3><p class="small">データ主権・言語特性から<b>国産・自国語特化</b>の需要が拡大。日本では政府調達（ガバメントAI）が国産DSLMの普及を後押し。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>PR TIMES「LegalOn LegalRikai」／Grand View Research／ITmedia。図はレポートによる構造化（上ほど利用者に近い層）。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">7 / 20</div>
+</section>
+
+<!-- 8 PLAYERS -->
+<section class="slide" id="s8">
+  <div class="kicker">Market ①</div>
+  <h1>主要企業・プレイヤーの動向</h1>
+  <div class="subtitle">「基盤を提供する側」「分野特化アプリで勝つ側」「自国語で守る側」の三層</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>① プラットフォーマー（特化を“作れる場”を提供）</h3>
+        <div style="margin-top:6px;"><span class="badge">Microsoft</span><span class="badge">Google</span><span class="badge">AWS</span><span class="badge">IBM</span><span class="badge">NVIDIA</span><span class="badge">Databricks</span><span class="badge">Cohere</span></div>
+        <p style="margin-top:8px;" class="small">継続学習・RAG・蒸留の<b>基盤とツール</b>を提供。Grand View Researchが主要プレイヤーに挙げる顔ぶれ。企業の自前特化を支える“武器商人”。</p>
+      </div>
+      <div class="card"><h3>② 分野特化のパイオニア／垂直SaaS</h3>
+        <div style="margin-top:6px;"><span class="badge">Bloomberg（金融）</span><span class="badge">Google Med-PaLM（医療）</span><span class="badge">Harvey（法務）</span><span class="badge">OpenAI/Anthropic（基盤＋特化支援）</span></div>
+        <p style="margin-top:8px;" class="small">特定業界で<b>深い製品</b>を作り込む勢力。Harveyは法務AIで急成長し評価額が大きく上昇（P12）。</p>
+      </div>
+      <div class="card"><h3>③ 国産・自国語特化（日本）</h3>
+        <div style="margin-top:6px;"><span class="badge">NTT（tsuzumi）</span><span class="badge">PFN（PLaMo）</span><span class="badge">ELYZA</span><span class="badge">富士通（Takane）</span><span class="badge">NEC（cotomi）</span><span class="badge">Stockmark</span><span class="badge">LegalOn</span></div>
+        <p style="margin-top:8px;" class="small">日本語・業務特化で<b>ソブリンAI需要</b>を取りにいく。政府調達が追い風（P11）。</p>
+      </div>
+      <div class="card"><h3>④ 構図の読み方 <span class="tag t-ana">分析</span></h3>
+        <p class="small">「巨大汎用1強」ではなく<b>“基盤は共有、価値は分野データと業務設計で差がつく”</b>構図へ。<b>自社ドメインのデータを持つ企業ほど有利</b>。マーケ領域も例外ではない。</p>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>Grand View Research（主要プレイヤー）／各社公開情報。③の国産勢は P11 の一次情報に基づく。④はレポートの分析。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">8 / 20</div>
+</section>
+
+<!-- 9 COMPETITIVE COMPARE -->
+<section class="slide" id="s9">
+  <div class="kicker">Market ②</div>
+  <h1>競合各社の製品・サービス比較</h1>
+  <div class="subtitle">「どの分野を」「どの作り方で」特化しているかで棲み分かれる</div>
+  <div class="body">
+    <table>
+      <thead><tr><th style="width:16%;">モデル/製品</th><th style="width:12%;">分野</th><th style="width:30%;">特徴・差別化</th><th>留意点</th></tr></thead>
+      <tbody>
+        <tr><td><b>BloombergGPT</b><br>（Bloomberg）</td><td>金融</td><td>500億パラメータ。<b>40年超の独自金融データ</b>で学習したDSLMの先駆（2023-03）</td><td>自社内利用中心。後続の業界的トレンドは限定的（ITmedia）</td></tr>
+        <tr><td><b>Med-PaLM / MedLM / Med-Gemini</b><br>（Google）</td><td>医療</td><td>医療QAで高精度。MedLMは<b>商用提供</b>（2023-12〜）、Med-Geminiで強化</td><td>臨床利用は規制・検証が前提。責任範囲に注意</td></tr>
+        <tr><td><b>Harvey</b></td><td>法務</td><td>法律事務所・企業法務向けAI。<b>基盤モデル上に法務特化</b>のプロダクトを構築</td><td>自前巨大モデルより<b>“アプリ層で勝つ”</b>戦略。精度検証は継続課題</td></tr>
+        <tr><td><b>tsuzumi 2 / PLaMo 2.0</b><br>（NTT／PFN）</td><td>日本語・公共</td><td><b>デジタル庁ガバメントAIに選定</b>。日本語・軽量・オンプレ適性</td><td>用途別の実力は評価途上。領域特化は追加学習が前提</td></tr>
+        <tr><td><b>LegalOn Cloud</b><br>（LegalOn）</td><td>法務</td><td>日本法に対応。<b>LegalRikai</b>で評価基盤も整備。大和証券・住信SBI等が採用</td><td>SaaS主体。モデルは自社＋外部（OpenAI連携）の組合せ</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>見極めの軸：</b>①<b>分野</b>（金融/医療/法務/日本語…）、②<b>作り方</b>（独自学習かアプリ特化か）、③<b>提供形態</b>（自社利用/SaaS/基盤）。「巨大な自前モデル」より<b>「分野データ×業務設計×評価基盤」</b>を持つ側が実利を得やすい（分析）。</div>
+    <div class="src"><b>出典：</b>Bloomberg発表(2023-03)／Google Research Med-PaLM／Fortune・Legaltech報道（Harvey）／Impress Watch(ガバメントAI)／PR TIMES(LegalOn)。比較軸はレポートによる。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">9 / 20</div>
+</section>
+
+<!-- 10 MARKET SIZE -->
+<section class="slide" id="s10">
+  <div class="kicker">Market ③</div>
+  <h1>市場規模と成長性</h1>
+  <div class="subtitle">特化型LLMプラットフォーム市場は8年で約8.5倍の見通し</div>
+  <div class="body">
+    <div class="stats" style="margin-bottom:16px;">
+      <div class="stat"><div class="n">$18.3<small>億</small></div><div class="l">2025年 市場規模<span class="tag t-fact" style="margin-top:4px;">推計</span></div></div>
+      <div class="stat t"><div class="n">$155<small>億</small></div><div class="l">2033年 予測規模<span class="tag t-pred" style="margin-top:4px;">予測</span></div></div>
+      <div class="stat g"><div class="n">+30.3<small>%</small></div><div class="l">年平均成長率<br>（2026–2033 CAGR）<span class="tag t-pred" style="margin-top:4px;">予測</span></div></div>
+      <div class="stat p"><div class="n">+34<small>%超</small></div><div class="l">アジア太平洋の成長率<br>（最速地域）<span class="tag t-pred" style="margin-top:4px;">予測</span></div></div>
+    </div>
+    <div class="grid g2" style="gap:24px;align-items:start;">
+      <div>
+        <p class="small muted" style="margin:0 0 6px;font-weight:700;">市場規模の推移（単位：億ドル／Grand View Research推計・予測）</p>
+        <div class="chart" style="height:200px;">
+          <div class="bar"><span class="v">18.3</span><div class="b alt" style="height:12%;"></div><span class="x">2025</span></div>
+          <div class="bar"><span class="v">24.4</span><div class="b alt" style="height:16%;"></div><span class="x">2026</span></div>
+          <div class="bar"><span class="v">約66</span><div class="b" style="height:43%;opacity:.65;"></div><span class="x">2029<br>(概算)</span></div>
+          <div class="bar"><span class="v">155.4</span><div class="b" style="height:100%;"></div><span class="x">2033<br>(予測)</span></div>
+        </div>
+        <p class="src" style="margin-top:8px;">※2025=$18.3億・2026=$24.4億・2033=$155.4億は出典の値。2029は+30.3%で補間した<b>概算イメージ</b>。</p>
+      </div>
+      <div class="card"><h3>市場の内訳（2025年時点）</h3>
+        <ul class="clean small">
+          <li>構成比：<b>ソフトウェアが70%超</b>（サービスは+27%超で成長）</li>
+          <li>提供形態：<b>クラウドが最大</b>、ハイブリッドが最速成長</li>
+          <li>業種：<b>BFSI（金融）が最大</b>、医療・ライフサイエンスが最速（CAGR +33%超）</li>
+          <li>地域：<b>北米が最大（35%超、米国が北米の70%超）</b>、APACが最速（+34%超）</li>
+        </ul>
+        <div class="note small" style="margin-top:10px;"><b>示唆：</b>金融が現在の主戦場、医療とアジアが次の成長源。<b>日本（APAC）は追い風側</b>にいる（分析）。</div>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>Grand View Research「Domain-Specific LLM Platforms Market Size Report, 2033」。市場調査会社の推計・予測であり、定義や前提により各社で数値は異なる（他社レポートでは別の値も存在）。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">10 / 20</div>
+</section>
+
+<!-- 11 DOMESTIC CASES -->
+<section class="slide" id="s11">
+  <div class="kicker">Case ① 国内</div>
+  <h1>国内企業の導入・活用事例</h1>
+  <div class="subtitle">政府調達が号砲――国産×分野特化LLMが「実装フェーズ」へ</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>デジタル庁｜ガバメントAI（国産LLM選定）</h3><p class="small">政府の生成AI基盤「ガバメントAI」で、<b>NTT「tsuzumi 2」・PFN「PLaMo 2.0」など複数の国産LLMを選定</b>（2026-03公表）。日本語性能・軽量性・<b>データ主権</b>が評価軸。公共のお墨付きが国産DSLM普及の起点に（事実）。</p></div>
+      <div class="card"><h3>LegalOn Technologies｜法務特化</h3><p class="small">日本法に対応した法務AI「LegalOn Cloud」。<b>大和証券グループ・住信SBIネット銀行</b>などが採用。日本法でのLLMの法的タスク遂行を測る<b>評価基盤「LegalRikai」</b>を開発。OpenAI連携と約71億円の資金調達で事業拡大（事実）。</p></div>
+      <div class="card"><h3>Stockmark／ELYZA／富士通 Takane</h3><p class="small"><b>Stockmark</b>はビジネス・製造領域に強い日本語LLMを開発。<b>ELYZA</b>（KDDI傘下）は日本語特化で企業導入を拡大。富士通「<b>Takane</b>」は日本語特化LLMとして業種知見と組み合わせ提供（事実／各社公表）。</p></div>
+      <div class="card"><h3>共通する狙い <span class="tag t-ana">分析</span></h3><p class="small">①<b>機密データを国内・自社内で扱う</b>（規制・情報漏えい対策）、②<b>日本語・業界語の精度</b>、③<b>オンプレ/軽量で運用コストを抑える</b>。大企業・公共・規制産業が先行し、中堅へ波及していく構図。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>Impress Watch「デジタル庁、ガバメントAI用国産LLMを選定」／デジタル庁 公募結果(2026-03-06)／PR TIMES・Forbes JAPAN(LegalOn)／各社公表。個別の契約規模・性能は一次ソースでの確認を推奨。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">11 / 20</div>
+</section>
+
+<!-- 12 OVERSEAS CASES -->
+<section class="slide" id="s12">
+  <div class="kicker">Case ② 海外</div>
+  <h1>海外企業の導入・活用事例</h1>
+  <div class="subtitle">金融が先鞭、医療が本命、法務が“最速で稼ぐ”領域に</div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card"><h3>金融｜BloombergGPT</h3>
+        <ul class="clean small">
+          <li>2023-03発表、<b>500億パラメータ</b>の金融特化LLM</li>
+          <li><b>40年超の独自金融データ</b>＋一般データで学習</li>
+          <li>金融タスクで当時の汎用を上回る性能とされる</li>
+          <li>DSLMの<b>先駆け</b>。ただし後続の“業界トレンド化”は限定的</li>
+        </ul></div>
+      <div class="card"><h3>医療｜Google Med-PaLM系</h3>
+        <ul class="clean small">
+          <li>医療QAで高精度の<b>Med-PaLM / Med-PaLM 2</b></li>
+          <li><b>MedLM</b>として商用提供（2023-12〜）</li>
+          <li>マルチモーダルの<b>Med-Gemini</b>で画像等へ拡張</li>
+          <li>Metaなども医療向けモデルを発表、競争が本格化</li>
+        </ul></div>
+      <div class="card"><h3>法務｜Harvey</h3>
+        <ul class="clean small">
+          <li>法律事務所・企業法務向けの<b>法務特化AI</b></li>
+          <li>2025年に評価額<b>50億ドル</b>規模へ、その後さらに上昇</li>
+          <li>ARRは<b>7,500万→1.5億ドル</b>へ急伸（報道）</li>
+          <li><b>自前巨大モデルより“アプリ層で勝つ”</b>戦略を鮮明に</li>
+        </ul></div>
+    </div>
+    <div class="note" style="margin-top:16px;"><b>3事例からの学び：</b>勝ち筋は「巨大モデルを一から作る」ことではなく、<b>①独自データ（Bloomberg）、②評価と検証（医療）、③業務に刺さる製品設計（Harvey）</b>。この3点は、当社がマーケ領域で特化AIを作る際の設計図になる（分析）。</div>
+    <div class="src"><b>出典：</b>Bloomberg(2023-03)／Google Research・ITmedia(MedLM)／Fortune・Legaltechnology・Sacra(Harvey, 2025)。評価額・ARRは報道ベースで変動する。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">12 / 20</div>
+</section>
+
+<!-- 13 INDUSTRY AFFINITY -->
+<section class="slide" id="s13">
+  <div class="kicker">Fit ①</div>
+  <h1>業界・業種別の親和性分析</h1>
+  <div class="subtitle">「専門語が重い・機密性が高い・判断基準が明確」な業界ほど相性が良い</div>
+  <div class="body">
+    <table class="matrix">
+      <thead><tr><th style="width:14%;">業界</th><th style="width:9%;">親和性</th><th style="width:40%;">解決できる業務課題</th><th>想定KPI</th></tr></thead>
+      <tbody>
+        <tr><td><b>金融・保険</b></td><td class="y">高</td><td>与信・開示文書作成・リスク/不正の判定・コンプラ照合（市場最大セグメント）</td><td>処理時間、審査精度、照合漏れ率、監査対応工数</td></tr>
+        <tr><td><b>医療・ライフサイエンス</b></td><td class="y">高</td><td>診療サマリ・文献検索・治験文書・専門QA（最速成長セグメント）</td><td>文書作成時間、検索精度、専門医評価スコア</td></tr>
+        <tr><td><b>法務・知財</b></td><td class="y">高</td><td>契約レビュー・条文照合・リサーチ・ドラフト（Harvey/LegalOnが先行）</td><td>レビュー時間、指摘網羅率、差戻し率</td></tr>
+        <tr><td><b>製造・エネルギー</b></td><td class="m">中〜高</td><td>保全ナレッジ・技術文書QA・不具合分析・設計支援</td><td>解決時間、ナレッジ再利用率、停止時間</td></tr>
+        <tr><td><b>広告・マーケ／Web</b></td><td class="m">中</td><td>ブランド文体のコピー生成・レポート・SEO/LLMO・顧客インサイト</td><td>制作時間、CV/CTR、LLMO露出、記事生産量（P14で詳述）</td></tr>
+        <tr><td><b>小売・一般事務</b></td><td class="n">低〜中</td><td>単体業務は汎用LLM＋RAGで十分なことが多い。特化は大規模・機密要件時</td><td>問い合わせ解決率、対応時間</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>当社視点：</b>金融・医療・法務は<b>専業プレイヤーが強い</b>領域。当社の勝ち筋は、専門語と判断基準が存在しつつ専業特化が手薄な<b>「マーケ/広告/Web」ドメイン</b>を自ら特化資産化すること（P14・P19）。</div>
+    <div class="src"><b>出典：</b>Grand View Research（業種別構成）／P11–12の事例に基づくレポートの分析。親和性評価は定性的な相対評価。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">13 / 20</div>
+</section>
+
+<!-- 14 MARKETING -->
+<section class="slide" id="s14">
+  <div class="kicker">Marketing</div>
+  <h1>マーケティング・広告・Web領域での活用可能性</h1>
+  <div class="subtitle">「汎用AIで誰でもできる」から「当社ドメインに特化して差別化する」へ</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>① 既存業務の高度化（効率化の先へ）</h3>
+        <ul class="clean small">
+          <li><b>市場・競合調査</b>：業界特化モデルで一次情報の要約・比較を高精度化</li>
+          <li><b>広告クリエイティブ</b>：ブランド文体・レギュレーションを学習したコピー/バナー生成</li>
+          <li><b>SEO・AIO・LLMO</b>：検索＆<b>生成AIの回答に載る</b>ための構造化・エンティティ最適化</li>
+          <li><b>コンテンツ制作</b>：業界別の記事を“らしさ”を保って量産</li>
+          <li><b>解析・レポート</b>：媒体横断データの読み取りと示唆出しを定型化</li>
+        </ul>
+      </div>
+      <div class="card"><h3>② これまで提供できなかった新サービスの芽 <span class="tag t-ana">分析</span></h3>
+        <ul class="clean small">
+          <li><b>顧客別ブランド特化AI</b>：クライアントの商品・文体・NG表現を学習した専用モデルを構築・運用代行</li>
+          <li><b>LLMO特化モデル/診断</b>：生成AIがブランドをどう語るかを測定・改善する特化サービス</li>
+          <li><b>業界別マーケ特化LLM</b>：不動産・医療・BtoB SaaS等、縦割りの専用モデルを横展開</li>
+          <li><b>統制されたAI運用基盤</b>：権限・監査付きで安全に生成AIを使わせる仕組みの提供</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:16px;"><b>要点：</b>汎用AIのコピー生成は<b>コモディティ化</b>し価格競争に陥る。差別化は「<b>誰の・どの業界の・どんなデータで特化したか</b>」に宿る。当社が持つ<b>運用型広告×解析×SEO/LLMOのデータと知見</b>は、そのまま特化AIの“燃料”になる。</div>
+    <div class="src"><b>出典：</b>Grand View Research／本レポートの分析。マーケ活用シナリオは当社の解釈であり、特定製品の公式用途ではない。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">14 / 20</div>
+</section>
+
+<!-- 15 PROJECT SCENARIOS -->
+<section class="slide" id="s15">
+  <div class="kicker">Fit ②</div>
+  <h1>具体的な案件・プロジェクトへの適用例</h1>
+  <div class="subtitle">「どんな案件になるか」を3つのシナリオで具体化</div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card"><h3>A. 金融クライアント｜開示/コンプラ文書支援</h3>
+        <ul class="clean small"><li>課題：専門文書の作成・照合が属人的で時間がかかる</li><li>施策：社内規程・過去文書で特化＋RAG。承認フロー付きでドラフト自動生成</li><li>KPI：作成時間、照合漏れ率、差戻し回数</li></ul></div>
+      <div class="card"><h3>B. BtoB SaaS｜業界特化コンテンツ×LLMO</h3>
+        <ul class="clean small"><li>課題：汎用AI記事では差別化できず、生成AIの回答にも載らない</li><li>施策：業界特化モデルで記事量産＋エンティティ/構造化でLLMO最適化</li><li>KPI：自然流入、LLMO露出、商談化率</li></ul></div>
+      <div class="card"><h3>C. 大手ブランド｜専用ブランドAIの運用代行</h3>
+        <ul class="clean small"><li>課題：複数部門・代理店で表現がぶれ、レギュレーション順守も負担</li><li>施策：ブランド文体・NG表現を学習した専用AI＋統制基盤を構築・運用</li><li>KPI：制作リードタイム、表現逸脱率、CV/CTR</li></ul></div>
+    </div>
+    <div class="note" style="margin-top:18px;"><b>提案のコツ：</b>いきなり自前モデルを作らず、<b>「汎用＋RAGで即効果 → データが貯まったら特化（FT/継続学習）→ 蒸留で安く運用」</b>と段階設計する。顧客の<b>固有データと評価基準</b>を預かる立場になることが、継続契約と差別化の鍵。</div>
+    <div class="src"><b>出典：</b>P5・P11–14の事例・手法に基づくレポートの案件設計（想定シナリオ）。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">15 / 20</div>
+</section>
+
+<!-- 16 BEFORE AFTER -->
+<section class="slide" id="s16">
+  <div class="kicker">Impact</div>
+  <h1>業務プロセスの変化・自動化の可能性</h1>
+  <div class="subtitle">汎用AI止まりの職場と、ドメイン特化を使いこなす職場の違い</div>
+  <div class="body">
+    <div class="ba">
+      <div class="col before">
+        <h4>BEFORE ── 汎用AIを“便利ツール”止まりで使う</h4>
+        <ul>
+          <li>専門語・業界ルールで誤答が出て、結局人が全部手直し</li>
+          <li>機密データは怖くて外部AIに入れられず、適用範囲が狭い</li>
+          <li>毎回同じプロンプトを手打ち。ノウハウが個人に属人化</li>
+          <li>汎用コピーは他社と似通い、価格競争に陥る</li>
+          <li>生成AIの回答に自社/顧客ブランドが載らない</li>
+        </ul>
+      </div>
+      <div class="mid">▶</div>
+      <div class="col after">
+        <h4>AFTER ── ドメイン特化AIが“現場の専門家”になる</h4>
+        <ul>
+          <li>業界語・判断基準を理解し、<b>そのまま使える出力</b>を返す</li>
+          <li>特化小型モデルを<b>自社内/オンプレ</b>で動かし機密も扱える</li>
+          <li>業務知識がモデルと評価基盤に蓄積され<b>再現性が上がる</b></li>
+          <li><b>顧客別の特化AI</b>で表現が差別化され高単価化</li>
+          <li>LLMO最適化で<b>生成AIの回答に露出</b>し新規接点を獲得</li>
+        </ul>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>P3・P5・P14の分析に基づく代表像。効果は業務・実装により差があり、全ケースで同じ結果を保証するものではない。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">16 / 20</div>
+</section>
+
+<!-- 17 MERIT RISK -->
+<section class="slide" id="s17">
+  <div class="kicker">Decision</div>
+  <h1>導入メリット・課題・リスク</h1>
+  <div class="subtitle">「特化の強さ」と「特化ゆえの負担」を正直に並べて判断する</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card" style="border-color:#BFE3CF;"><h3 style="color:#1F7A4D;">✓ 導入メリット</h3>
+        <ul class="clean chk small">
+          <li><b>専門精度と一貫性</b>：業界語・判断基準で“使える”出力</li>
+          <li><b>コスト効率</b>：小型・特化で推論費とレイテンシを圧縮</li>
+          <li><b>データ主権・機密保持</b>：自社内/オンプレで運用可能</li>
+          <li><b>差別化</b>：独自データが競争優位の源泉になる</li>
+          <li><b>評価可能性</b>：分野特化のベンチで品質を測れる</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#F3C9C7;"><h3 style="color:#B8403C;">⚠ 課題・リスク</h3>
+        <ul class="clean small" style="--accent:#D9534F;">
+          <li><b>構築コスト・人材</b>：学習データ整備とMLOpsに専門性が必要</li>
+          <li><b>陳腐化</b>：分野知識が変わると<b>再学習</b>が必要（RAGで緩和）</li>
+          <li><b>過度な特化</b>：汎用タスクが苦手になる/適用範囲が狭まる</li>
+          <li><b>品質保証・責任</b>：医療・法務・金融は<b>誤答の影響が重大</b></li>
+          <li><b>セキュリティ</b>：学習データへの機密混入・情報漏えい管理</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px;font-size:13px;"><b>鉄則：</b>まず<b>汎用＋RAGで効果を出し</b>、必要性とデータが揃った業務だけを特化する。規制産業では<b>人による最終確認と監査ログ</b>を必ず設計に組み込む。「作って終わり」ではなく<b>再学習・評価の運用設計</b>まで含めて提案する。</div>
+    <div class="src"><b>出典：</b>ITmedia／arXiv（DAPT・sLLM研究）／各社事例に基づくレポートのリスク整理。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">17 / 20</div>
+</section>
+
+<!-- 18 OUTLOOK -->
+<section class="slide" id="s18">
+  <div class="kicker">Outlook</div>
+  <h1>今後1年・3年の技術・市場展望</h1>
+  <div class="subtitle">「モデルの大きさ」競争から「ドメインの深さ」競争へ</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card soft"><h3>確認できる動向（事実ベース）</h3>
+        <ul class="clean small">
+          <li>Gartnerが<b>DSLMを2026年以降の主要トレンド</b>に選定</li>
+          <li>市場は<b>2025→2033で約8.5倍、CAGR+30.3%</b>（GVR）</li>
+          <li>日本で<b>政府がガバメントAIに国産LLMを採用</b>（2026-03）</li>
+          <li>法務Harveyの急成長など<b>垂直特化SaaSに資金が集中</b></li>
+        </ul>
+      </div>
+      <div class="card soft"><h3>想定される変化（分析・予測）<span class="tag t-pred">予測</span></h3>
+        <ul class="clean small">
+          <li>評価軸が「汎用ベンチ」から<b>「分野別ベンチ×業務成果」</b>へ</li>
+          <li><b>DSLM＋RAG＋エージェント</b>が企業AIの標準構成に</li>
+          <li>小型化・蒸留で<b>“一社一モデル／一顧客一モデル”</b>が現実的に</li>
+          <li>日本は<b>日本語×業界特化×オンプレ</b>の需要が拡大</li>
+        </ul>
+      </div>
+    </div>
+    <div class="road" style="margin-top:16px;">
+      <div class="ph p1"><div class="hd">〜2026末（今後1年）</div><div class="bd">金融・医療・法務・公共で特化導入が先行。多くは汎用＋RAGで着手し、特化は一部業務から。</div></div>
+      <div class="ph p2"><div class="hd">2027〜2028</div><div class="bd">特化型が企業生成AIの過半に（Gartner予測）。評価基盤と再学習運用が要件化。顧客別特化が一般化。</div></div>
+      <div class="ph p3"><div class="hd">2029〜（今後3年先）</div><div class="bd">「独自データを特化資産に変えた企業」がAI活用で優位を確立。コモディティな汎用利用との差が広がる。</div></div>
+    </div>
+    <div class="src"><b>出典：</b>Gartner（ITmedia引用）／Grand View Research／デジタル庁・各社公表。右側「予測」はレポートの分析であり確定情報ではない。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">18 / 20</div>
+</section>
+
+<!-- 19 OUR BUSINESS -->
+<section class="slide" id="s19">
+  <div class="kicker">Action ①</div>
+  <h1>自社への活用提案・事業化の可能性</h1>
+  <div class="subtitle">「汎用AIの代行」ではなく「当社ドメインに特化した言語資産」で勝つ</div>
+  <div class="body">
+    <div class="grid g3" style="gap:14px;">
+      <div class="card"><h3>A. 社内業務への活用</h3>
+        <ul class="clean small">
+          <li>広告運用・解析・SEO/LLMOの<b>社内ナレッジを特化モデル化</b>（まずはRAGから）</li>
+          <li>レポート作成・入稿チェックを<b>承認付きで自動化</b>（DI-MCP等と連携）</li>
+          <li>「月次レポート自動生成」から小さく実証し事例化</li>
+        </ul></div>
+      <div class="card"><h3>B. 顧客提案・案件化</h3>
+        <ul class="clean small">
+          <li><b>顧客別ブランド特化AI</b>の構築・運用代行</li>
+          <li><b>LLMO特化の診断・最適化</b>サービス</li>
+          <li>KPI例：制作リードタイム、CV/CTR、LLMO露出、商談化率</li>
+        </ul></div>
+      <div class="card"><h3>C. 新規サービス・事業</h3>
+        <ul class="clean small">
+          <li><b>業界別マーケ特化LLM</b>を縦割りで開発し横展開</li>
+          <li>データを預かる<b>継続課金</b>モデルで高LTV化</li>
+          <li>差別化：運用型広告×解析×SEO/LLMOのデータ統合</li>
+        </ul></div>
+    </div>
+    <div class="prio" style="margin-top:16px;">
+      <div class="q hot"><h4>最優先（高効果×低難度）</h4><p>自社の広告レポート/入稿チェックを汎用＋RAGで特化運用し、顧客提案の実例に転用。</p></div>
+      <div class="q"><h4>先行投資（高効果×高難度）</h4><p>顧客別ブランド特化AI＋運用代行のパッケージ化。データ整備と評価設計が前提。</p></div>
+      <div class="q"><h4>足場固め（中効果×低難度）</h4><p>「DSLM×マーケ」の啓発資料・LLMO診断メニューを整備し既存顧客へ提案。</p></div>
+      <div class="q"><h4>見極め（要検証）</h4><p>自前の業界特化LLM開発。需要規模・学習コスト・人材・採算を要検証。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>P14・P15・P18の分析に基づくレポートの提言。優先度は実現性×事業価値の相対評価。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート</div>
+  <div class="pnum">19 / 20</div>
+</section>
+
+<!-- 20 SUMMARY + SOURCES -->
+<section class="slide" id="s20">
+  <div class="kicker">Conclusion</div>
+  <h1>総括・優先アクション・参考資料</h1>
+  <div class="subtitle">「大きいAIを借りる」から「自社ドメインのAIを持つ」へ</div>
+  <div class="body">
+    <div class="grid g2" style="gap:18px;align-items:start;">
+      <div>
+        <div class="card soft" style="margin-bottom:12px;"><h3>総括（3行）</h3><p class="small">① DSLM＝特定分野の言葉・業務・判断基準に作り込んだ<b>「狭く深い専門AI」</b>。作り方は継続学習・FT・RAG・蒸留の<b>組み合わせ</b>。<br>② 市場は<b>2025→2033で約8.5倍（CAGR+30.3%）</b>。金融が主戦場、医療とアジアが次、日本は政府調達が追い風。<br>③ 当社は巨大モデル開発でなく、<b>「マーケ/広告/Webドメインの特化資産化」＋「顧客別特化AIの提供」</b>で差別化すべき。</p></div>
+        <div class="card" style="border-color:#FBD9BC;background:#FFF6EE;"><h3 style="color:#C85A1B;">次の30日の優先アクション</h3>
+          <ul class="clean small">
+            <li>自社の<b>広告レポート/入稿チェック</b>を汎用＋RAGで特化運用し実証</li>
+            <li>「<b>DSLM×マーケ</b>」の営業資料・<b>LLMO診断メニュー</b>を整備</li>
+            <li>既存顧客1社で<b>ブランド特化AI</b>のPoCを提案・試作</li>
+          </ul></div>
+      </div>
+      <div class="card">
+        <h3>主要参考資料（出典URL）</h3>
+        <ul class="clean small" style="line-height:1.4;">
+          <li>ITmedia AI＋「2026年注目の“ドメイン特化型モデル”動向」(2026-01-30) — itmedia.co.jp</li>
+          <li>Grand View Research「Domain-Specific LLM Platforms Market, 2033」— grandviewresearch.com</li>
+          <li>Bloomberg「BloombergGPT（50B）」(2023-03) — bloomberg.com</li>
+          <li>Google Research「Med-PaLM」／ITmedia「MedLM」— research.google・itmedia.co.jp</li>
+          <li>Fortune・Legaltechnology・Sacra「Harvey」(2025) — fortune.com 他</li>
+          <li>Impress Watch／デジタル庁「ガバメントAI 国産LLM選定」(2026-03) — digital.go.jp</li>
+          <li>PR TIMES・Forbes JAPAN「LegalOn / LegalRikai」— prtimes.jp 他</li>
+          <li>arXiv「Don't Stop Pretraining(DAPT)」「ixi-GEN」「Small LM 継続事前学習」</li>
+        </ul>
+      </div>
+    </div>
+    <div class="src"><b>注記：</b>本レポートは2026年12月時点のWeb公開情報に基づく。<b>事実/推計</b>（出典明記）／<b>分析</b>（本レポートの解釈）／<b>予測</b>（将来見通し）を区別して記載。市場規模は調査会社の推計で定義・前提により各社で異なる。マーケ活用シナリオは当社の転用分析であり特定製品の公式用途ではない。企業の評価額・ARR・契約規模は報道・各社公表ベースで変動しうる。</div>
+  </div>
+  <div class="ptag">DSLM 徹底解説レポート｜Digital Identity Inc.</div>
+  <div class="pnum">20 / 20</div>
+</section>
+
+</div>
+
+<div id="nav">
+  <button onclick="go(-1)" aria-label="前へ">‹</button>
+  <span class="ind" id="ind">1 / 20</span>
+  <button onclick="go(1)" aria-label="次へ">›</button>
+  <select id="jump" onchange="jump(this.value)">
+    <option value="1">1. 表紙</option>
+    <option value="2">2. サマリー</option>
+    <option value="3">3. なぜ今か</option>
+    <option value="4">4. DSLMとは</option>
+    <option value="5">5. 仕組み（4手法）</option>
+    <option value="6">6. 従来技術との違い</option>
+    <option value="7">7. 関連技術の関係</option>
+    <option value="8">8. 主要プレイヤー</option>
+    <option value="9">9. 競合比較</option>
+    <option value="10">10. 市場規模</option>
+    <option value="11">11. 国内事例</option>
+    <option value="12">12. 海外事例</option>
+    <option value="13">13. 業界親和性</option>
+    <option value="14">14. マーケ活用</option>
+    <option value="15">15. 案件適用例</option>
+    <option value="16">16. 業務の変化</option>
+    <option value="17">17. メリット/リスク</option>
+    <option value="18">18. 今後1年・3年</option>
+    <option value="19">19. 自社活用提案</option>
+    <option value="20">20. 総括/出典</option>
+  </select>
+</div>
+
+<script>
+var total=20, cur=1;
+var slides=[];
+for(var i=1;i<=total;i++){slides.push(document.getElementById('s'+i));}
+function show(n){
+  cur=Math.max(1,Math.min(total,n));
+  slides[cur-1].scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('ind').textContent=cur+' / '+total;
+  document.getElementById('jump').value=cur;
+}
+function go(d){show(cur+d);}
+function jump(v){show(parseInt(v,10));}
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(1);}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(-1);}
+});
+var obs=new IntersectionObserver(function(ents){
+  ents.forEach(function(en){
+    if(en.isIntersecting){
+      var id=parseInt(en.target.id.replace('s',''),10);
+      cur=id;document.getElementById('ind').textContent=cur+' / '+total;document.getElementById('jump').value=cur;
+    }
+  });
+},{threshold:0.5});
+slides.forEach(function(s){obs.observe(s);});
+</script>
+</body>
+</html>

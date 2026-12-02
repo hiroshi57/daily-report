@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCaaS 徹底解説 ― 量子コンピューティング・クラウド・サービスの市場とビジネス機会</title>
+<style>
+  :root{
+    --bg:#0e1626; --bg2:#132033; --ink:#1a2233; --paper:#ffffff;
+    --accent:#6a4df6; --accent2:#19c3d6; --accent3:#f5a623; --danger:#e2563b;
+    --muted:#6b7890; --line:#dfe5ee; --soft:#f3f6fb; --soft2:#eaf0fb; --good:#1f9d6b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{background:#060a12;font-family:"Helvetica Neue","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;}
+  .deck{width:100%;}
+  .slide{position:relative;width:1280px;height:720px;margin:26px auto;background:var(--paper);border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45);display:flex;flex-direction:column;}
+  .s-head{padding:30px 56px 14px 56px;position:relative;}
+  .s-kicker{display:inline-block;font-size:13px;letter-spacing:.14em;font-weight:700;color:var(--accent);text-transform:uppercase;margin-bottom:8px;}
+  .s-title{font-size:33px;font-weight:800;line-height:1.22;color:var(--ink);letter-spacing:.01em;}
+  .s-sub{font-size:15.5px;color:var(--muted);margin-top:8px;font-weight:500;line-height:1.5;}
+  .s-body{flex:1;padding:6px 56px 20px 56px;overflow:hidden;}
+  .s-foot{position:absolute;bottom:0;left:0;right:0;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 56px;font-size:11.5px;color:#9aa6ba;border-top:1px solid var(--line);background:#fbfcfe;}
+  .s-foot .brand{font-weight:700;color:var(--accent);letter-spacing:.04em;}
+  .accentbar{position:absolute;top:0;left:0;width:8px;height:100%;background:linear-gradient(180deg,var(--accent),var(--accent2));}
+  .s-title-wrap{padding-left:14px;}
+
+  .cover{background:radial-gradient(1200px 600px at 78% -10%,rgba(106,77,246,.40),transparent 60%),radial-gradient(900px 500px at 10% 120%,rgba(25,195,214,.30),transparent 55%),linear-gradient(135deg,#0e1626,#15263f);color:#fff;justify-content:center;}
+  .cover .in{padding:0 70px;}
+  .cover .eyebrow{font-size:14px;letter-spacing:.24em;color:#b2a5ff;font-weight:700;margin-bottom:22px;}
+  .cover h1{font-size:54px;line-height:1.15;font-weight:800;letter-spacing:.01em;}
+  .cover h1 .hl{color:#5fe3d8;}
+  .cover .lead{font-size:19px;color:#c7d3e6;margin-top:26px;max-width:880px;line-height:1.6;font-weight:500;}
+  .cover .meta{margin-top:46px;display:flex;gap:40px;font-size:14px;color:#9fb0cc;}
+  .cover .meta b{color:#fff;display:block;font-size:16px;margin-top:3px;font-weight:700;}
+  .cover .chips{position:absolute;right:70px;bottom:64px;text-align:right;}
+  .cover .chip{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#dbe6fa;font-size:12.5px;padding:7px 14px;border-radius:999px;margin:4px 0 4px 8px;backdrop-filter:blur(4px);}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;height:100%;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .card{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:20px 22px;}
+  .card h3{font-size:17px;color:var(--ink);margin-bottom:10px;display:flex;align-items:center;gap:9px;}
+  .card p,.card li{font-size:14px;line-height:1.62;color:#39465c;}
+  .card ul{padding-left:18px;}
+  .card li{margin:5px 0;}
+  .ic{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;flex:0 0 auto;}
+  .ic.b{background:var(--accent);} .ic.g{background:var(--accent2);} .ic.o{background:var(--accent3);} .ic.r{background:var(--danger);} .ic.p{background:#7a5cf0;} .ic.d{background:#2f3b52;}
+
+  table.tbl{width:100%;border-collapse:collapse;font-size:13.2px;}
+  table.tbl th{background:var(--ink);color:#fff;padding:10px 12px;text-align:left;font-weight:700;font-size:12.8px;}
+  table.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);color:#39465c;vertical-align:top;line-height:1.5;}
+  table.tbl tr:nth-child(even) td{background:#f8fafd;}
+  table.tbl td.hl{font-weight:700;color:var(--ink);}
+  .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;}
+  .tag.hi{background:#e3f3ec;color:var(--good);} .tag.mid{background:#fdf1dd;color:#b9791a;} .tag.lo{background:#fbe3dd;color:var(--danger);} .tag.b{background:#e7e2fe;color:var(--accent);}
+
+  .kpis{display:flex;gap:18px;margin:4px 0 2px;}
+  .kpi{flex:1;background:linear-gradient(160deg,#fff,#f4f3ff);border:1px solid var(--line);border-radius:12px;padding:18px 20px;}
+  .kpi .n{font-size:32px;font-weight:800;color:var(--accent);line-height:1.05;}
+  .kpi .n.g{color:var(--accent2);} .kpi .n.o{color:var(--accent3);} .kpi .n.r{color:var(--danger);}
+  .kpi .l{font-size:12.6px;color:var(--muted);margin-top:8px;line-height:1.45;font-weight:600;}
+
+  .lead-msg{background:linear-gradient(135deg,#efecff,#e8fbfc);border:1px solid #ddd6fb;border-left:5px solid var(--accent);border-radius:10px;padding:16px 22px;font-size:15px;color:#263247;line-height:1.6;font-weight:600;}
+  .note{font-size:11.5px;color:#9aa6ba;margin-top:8px;line-height:1.5;}
+  .src{font-size:10.8px;color:#aab4c6;margin-top:7px;line-height:1.45;}
+
+  .flow{display:flex;align-items:stretch;gap:0;margin-top:6px;}
+  .flow .step{flex:1;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;position:relative;}
+  .flow .arrow{display:flex;align-items:center;justify-content:center;width:40px;color:var(--accent);font-size:26px;font-weight:800;}
+  .flow .step .t{font-weight:800;font-size:15px;color:var(--ink);margin-bottom:6px;}
+  .flow .step .d{font-size:12.3px;color:#55617a;line-height:1.5;}
+  .flow .step .badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:2px 11px;border-radius:999px;white-space:nowrap;}
+
+  .bars{display:flex;flex-direction:column;gap:14px;margin-top:8px;}
+  .bar-row{display:flex;align-items:center;gap:14px;}
+  .bar-lab{width:200px;font-size:13px;color:#39465c;font-weight:600;text-align:right;flex:0 0 auto;}
+  .bar-track{flex:1;background:#eef2f8;border-radius:7px;height:28px;position:relative;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:7px;display:flex;align-items:center;justify-content:flex-end;padding-right:9px;color:#fff;font-size:12px;font-weight:700;}
+
+  .tl{position:relative;margin-top:10px;padding-left:6px;}
+  .tl .row{display:flex;gap:16px;margin-bottom:12px;}
+  .tl .yr{width:92px;flex:0 0 auto;font-weight:800;color:var(--accent);font-size:14px;text-align:right;padding-top:2px;}
+  .tl .dot{width:14px;flex:0 0 auto;display:flex;justify-content:center;position:relative;}
+  .tl .dot::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--accent);margin-top:4px;z-index:2;}
+  .tl .dot::after{content:"";position:absolute;top:10px;width:2px;height:100%;background:var(--line);}
+  .tl .row:last-child .dot::after{display:none;}
+  .tl .txt{font-size:13.3px;color:#39465c;line-height:1.5;padding-bottom:2px;}
+  .tl .txt b{color:var(--ink);}
+
+  .mx{width:100%;border-collapse:collapse;font-size:12.6px;}
+  .mx th{padding:8px 6px;font-size:12px;color:var(--ink);font-weight:700;text-align:center;border-bottom:2px solid var(--ink);}
+  .mx th.rowh{text-align:left;}
+  .mx td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line);}
+  .mx td.rowh{text-align:left;font-weight:700;color:var(--ink);font-size:12.6px;}
+  .cell{display:inline-block;width:46px;height:24px;line-height:24px;border-radius:6px;font-weight:700;font-size:11.5px;color:#fff;}
+  .c5{background:#15803d;} .c4{background:#4daf63;} .c3{background:#f5a623;} .c2{background:#e08a4b;} .c1{background:#d2583c;}
+
+  .ba{display:grid;grid-template-columns:1fr 54px 1fr;gap:0;align-items:stretch;}
+  .ba .col{border-radius:12px;padding:18px 20px;}
+  .ba .before{background:#fbeeec;border:1px solid #f1cfc7;}
+  .ba .after{background:#e9f6f0;border:1px solid #c6e8d7;}
+  .ba .col h4{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .ba .before h4{color:var(--danger);} .ba .after h4{color:var(--good);}
+  .ba .col li{font-size:13px;line-height:1.55;color:#445066;margin:6px 0;}
+  .ba .col ul{padding-left:17px;}
+  .ba .mid{display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--accent);font-weight:800;}
+
+  .pmap{position:relative;height:430px;background:linear-gradient(90deg,#f7f6fe,#eef5ff);border:1px solid var(--line);border-radius:12px;margin-top:6px;}
+  .pmap .axis-x{position:absolute;bottom:-22px;width:100%;text-align:center;font-size:12px;color:var(--muted);font-weight:700;}
+  .pmap .axis-y{position:absolute;left:-30px;top:50%;transform:rotate(-90deg);font-size:12px;color:var(--muted);font-weight:700;}
+  .dotp{position:absolute;transform:translate(-50%,-50%);background:#fff;border:2px solid var(--accent);border-radius:10px;padding:7px 11px;font-size:11.8px;font-weight:700;color:var(--ink);box-shadow:0 4px 12px rgba(20,40,80,.12);max-width:180px;line-height:1.3;text-align:center;}
+  .dotp.g{border-color:var(--accent2);} .dotp.o{border-color:var(--accent3);} .dotp.r{border-color:var(--danger);}
+  .pmap .divx{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#d6deea;}
+  .pmap .divy{position:absolute;top:50%;left:0;right:0;height:1px;background:#d6deea;}
+  .pmap .ql{font-size:11px;color:#b3bccb;position:absolute;font-weight:700;}
+
+  .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+  .pill{background:#efecfb;border:1px solid #ddd6f6;color:#4a3a9a;font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:999px;}
+
+  .navbar{position:fixed;top:0;left:0;right:0;height:46px;background:rgba(10,16,28,.92);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:100;border-bottom:1px solid rgba(255,255,255,.08);}
+  .navbar .nb-title{color:#cdd8ec;font-size:13px;font-weight:700;letter-spacing:.03em;}
+  .navbar .nb-right{display:flex;align-items:center;gap:10px;}
+  .navbar button{background:#241d42;color:#dce6f7;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:6px 12px;font-size:12.5px;cursor:pointer;font-weight:600;}
+  .navbar button:hover{background:#322a5a;}
+  .navbar .pg{color:#8fa0bd;font-size:12.5px;min-width:70px;text-align:center;font-variant-numeric:tabular-nums;}
+  .navbar select{background:#241d42;color:#dce6f7;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:6px 8px;font-size:12px;max-width:260px;}
+  body{padding-top:46px;}
+
+  pre.code{background:#0e1626;color:#d7e3fb;border-radius:8px;padding:11px 13px;font-size:12px;line-height:1.7;overflow:auto;font-family:Menlo,Consolas,monospace;}
+
+  @media print{
+    body{padding-top:0;background:#fff;}
+    .navbar{display:none;}
+    .slide{margin:0;border-radius:0;box-shadow:none;page-break-after:always;width:100%;height:100vh;}
+  }
+  @media screen and (max-width:1320px){.slide{transform-origin:top center;}}
+</style>
+</head>
+<body>
+<div class="navbar">
+  <span class="nb-title">QCaaS 徹底解説 ― 量子コンピューティング・クラウド・サービス</span>
+  <div class="nb-right">
+    <select id="jump" onchange="goTo(this.value)"></select>
+    <button onclick="prev()">◀ 前へ</button>
+    <span class="pg" id="pg">1 / 21</span>
+    <button onclick="next()">次へ ▶</button>
+    <button onclick="window.print()">🖨 PDF</button>
+  </div>
+</div>
+<div class="deck" id="deck">
+
+<!-- 01 COVER -->
+<section class="slide cover" data-nav="表紙">
+  <div class="in">
+    <div class="eyebrow">AI・先端技術 市場動向調査レポート｜Digital Identity Inc.</div>
+    <h1>QCaaS 徹底解説<br><span class="hl">量子コンピューティング</span>をクラウドで</h1>
+    <p class="lead">「買う」ものだった量子コンピュータが、月10分無料・1分96ドルから「使う」ものへ。IBM・AWS・Google・Microsoft・富士通が競う QCaaS（Quantum Computing as a Service）は、いま何ができて、どの業界に効き、マーケティング企業にとってどんな事業機会になるのか ―― 技術の本質からビジネス活用までを読み解く。</p>
+    <div class="meta">
+      <div>調査テーマ<b>QCaaS と量子クラウド市場</b></div>
+      <div>調査時点<b>2026年12月</b></div>
+      <div>対象読者<b>経営層・マーケ責任者・営業</b></div>
+    </div>
+  </div>
+  <div class="chips">
+    <span class="chip">量子ビット</span><br>
+    <span class="chip">クラウド従量課金</span>
+    <span class="chip">最適化・創薬・金融</span><br>
+    <span class="chip">ポスト量子暗号(PQC)</span>
+  </div>
+</section>
+
+<!-- 02 EXEC SUMMARY -->
+<section class="slide" data-nav="エグゼクティブサマリー">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Executive Summary</span>
+  <div class="s-title">結論：QCaaSは「量子をクラウドで切り売り」する基盤。<br>自社の直接利用より“情報の翻訳者・最適化の案内人”に機会がある</div></div></div>
+  <div class="s-body">
+    <div class="kpis">
+      <div class="kpi"><div class="n">$66.8億</div><div class="l">QCaaS 世界市場規模（2026年予測）。前年比CAGR 49.1%で急拡大</div></div>
+      <div class="kpi"><div class="n g">$261.8億</div><div class="l">2030年の市場規模予測（2026→30年 CAGR 40.7%）</div></div>
+      <div class="kpi"><div class="n o">$96/分〜</div><div class="l">IBM従量課金の実勢価格。月10分は無料枠。参入障壁は大きく低下</div></div>
+      <div class="kpi"><div class="n r">~2029</div><div class="l">IBMが掲げる大規模フォールトトレラント機（Starling）の目標年</div></div>
+    </div>
+    <div style="margin-top:16px" class="grid2">
+      <div class="card"><h3><span class="ic b">A</span>何が起きているか</h3>
+        <ul>
+          <li>量子コンピュータを所有せず、<b>クラウドのAPIで“秒・ショット単位”で借りる</b>形が主流に。IBM・AWS・Google・Microsoft・富士通が参入。</li>
+          <li>2025〜26年に「検証可能な量子優位性」の主張が相次ぐ（Google Quantum Echoes、IBM Nighthawk）。実用はなお一部領域に限定。</li>
+        </ul>
+      </div>
+      <div class="card"><h3><span class="ic g">B</span>自社にとっての含意</h3>
+        <ul>
+          <li>広告・マーケ業務との<b>直接親和性は現時点で低い</b>。量子が“今”効くのは最適化・分子計算・金融リスクなど限られた領域。</li>
+          <li>一方、<b>「量子インスパイアド最適化」は今日クラウドで使え</b>、広告予算配分・物流などに転用余地。加えて<b>PQC（暗号移行）</b>は全顧客に関わる確実な需要。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="lead-msg" style="margin-top:14px">最重要メッセージ：量子“そのもの”を導入するのではなく、<b>①顧客への啓発・翻訳、②今日使える量子インスパイアド最適化の提案、③PQCセキュリティ移行支援</b>の3点に、マーケ・コンサル企業としての現実的な事業機会がある。</div>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>QCaaS Report｜エグゼクティブサマリー</span><span>02 / 21</span></div>
+</section>
+
+<!-- 03 WHY NOW -->
+<section class="slide" data-nav="なぜ今注目か">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Why Now</span>
+  <div class="s-title">なぜ今、量子コンピューティングが「クラウドで」注目されるのか</div>
+  <div class="s-sub">数億円のマシンが、クレジットカードで使える“時間貸し”になったから</div></div></div>
+  <div class="s-body">
+    <div class="flow" style="margin-top:14px">
+      <div class="step"><div class="badge">背景①</div><div class="t">ハードが進展</div><div class="d">100超の量子ビット機が実機で稼働。誤り訂正にも前進。</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="badge">背景②</div><div class="t">クラウド化</div><div class="d">所有せずAPIで利用。月10分無料〜分課金で誰でも試せる。</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="badge">背景③</div><div class="t">優位性の主張</div><div class="d">2025〜26年に「古典機を超えた」実証の報告が相次ぐ。</div></div>
+      <div class="arrow">→</div>
+      <div class="step" style="border-color:var(--accent2);background:#eafbfc"><div class="badge" style="background:var(--accent2)">転換</div><div class="t">企業が“試す”段階へ</div><div class="d">PoC（概念実証）が金融・化学・物流で本格化。</div></div>
+    </div>
+    <div class="grid3" style="margin-top:20px">
+      <div class="card"><h3><span class="ic o">◎</span>象徴的な出来事</h3><p>Googleが2024年末にWillow（105量子ビット）で誤り訂正の「閾値以下」を実証、2025年10月に「検証可能な量子優位性（Quantum Echoes）」を主張。量子の実力が第三者に示せる形に近づいた。</p></div>
+      <div class="card"><h3><span class="ic p">$</span>資金と市場の集中</h3><p>QCaaS市場は2025年の約<b>$44.8億</b>から2026年<b>$66.8億</b>へ（CAGR 49.1%）。IBM・AWS・MSに加えIonQ・Quantinuum等の専業が巨額を調達。</p></div>
+      <div class="card"><h3><span class="ic b">☁</span>国の後押し</h3><p>日本では富士通・理研・大阪大が<b>国産超伝導機をクラウド提供</b>、基盤ソフト「OQTOPUS」をOSS公開。米DOEも2028年末の論理量子ビット100個を目標に掲げる。</p></div>
+    </div>
+    <p class="src">出典：The Business Research Company「QCaaS Global Market Report」(2026-09)／Google Quantum AI／IBM Quantum／大阪大学ResOU(2025-03-24)。詳細は各該当ページ・巻末参照。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>なぜ今注目されるのか</span><span>03 / 21</span></div>
+</section>
+
+<!-- 04 BASICS -->
+<section class="slide" data-nav="基本解説">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Basics｜①基本解説</span>
+  <div class="s-title">QCaaS とは：量子コンピュータを「所有」せず「クラウドで借りる」</div>
+  <div class="s-sub">AWS や Azure で量子マシンを時間貸し／ショット貸しする“量子版クラウド”</div></div></div>
+  <div class="s-body">
+    <div class="grid2" style="height:auto">
+      <div>
+        <table class="tbl">
+          <tr><th style="width:130px">項目</th><th>内容</th></tr>
+          <tr><td class="hl">正式名称</td><td>Quantum Computing as a Service（QCaaS）／ Quantum as a Service（QaaS）とも</td></tr>
+          <tr><td class="hl">一般的な呼称</td><td>量子クラウド、クラウド量子コンピューティング</td></tr>
+          <tr><td class="hl">正体</td><td>量子コンピュータの計算能力を、クラウド経由のAPI・SDKで提供するサービス形態</td></tr>
+          <tr><td class="hl">なぜ生まれたか</td><td>量子機は<b>超低温・高額・運用困難</b>。各社が所有するのは非現実的 → 「共有して時間貸し」が合理的</td></tr>
+          <tr><td class="hl">提供物</td><td>実機QPU、量子シミュレータ、開発SDK（Qiskit等）、ハイブリッド実行環境、最適化ソルバー</td></tr>
+          <tr><td class="hl">課金</td><td><b>ショット単位・QPU時間（分）単位・予約（時間）・月額サブスク</b>など（詳細は後述）</td></tr>
+        </table>
+        <p class="src">出典：AWS Braket／IBM Quantum／Azure Quantum 各公式。Wikipedia「Cloud-based quantum computing」。</p>
+      </div>
+      <div class="card" style="background:linear-gradient(160deg,#efecff,#e8fbfc)">
+        <h3><span class="ic g">💡</span>ひとことで言うと</h3>
+        <p style="margin-bottom:10px"><b>「量子コンピュータの“時間貸しレンタル”」</b>。電気を自家発電せず電力会社から買うように、量子計算も自前で持たず必要なときだけ借りる。</p>
+        <p style="margin-bottom:10px"><b>クラウド（SaaS/IaaS）との違い：</b>普通のクラウドはCPU/GPUを貸す。QCaaSは<b>量子特有のハード（超伝導・イオン・中性原子）</b>を貸す。結果が確率的で、1回の計算を何千回も繰り返す（＝ショット）点が独特。</p>
+        <p><b>何に向くか：</b>総当たりだと手に負えない<b>組合せ最適化・分子シミュレーション・金融リスク計算</b>など、“古典コンピュータが苦手な特定問題”の加速。</p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>①専門用語・技術の基本解説</span><span>04 / 21</span></div>
+</section>
+
+<!-- 05 HOW IT WORKS -->
+<section class="slide" data-nav="仕組みと動作イメージ">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Basics｜しくみ</span>
+  <div class="s-title">動作イメージ：手元でプログラム → クラウドの量子実機で実行 → 結果を回収</div>
+  <div class="s-sub">量子ビット・重ね合わせ・もつれという3つの言葉さえ押さえれば像がつかめる</div></div></div>
+  <div class="s-body">
+    <div class="flow" style="margin-top:14px">
+      <div class="step"><div class="badge" style="background:var(--accent3)">手元PC</div><div class="t">① 回路を書く</div><div class="d">SDK（Qiskit等）で量子回路をプログラム。無料シミュレータで検証</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="badge" style="background:var(--accent3)">クラウド送信</div><div class="t">② ジョブ投入</div><div class="d">APIで量子実機（QPU）に送る。順番待ちキューに並ぶ</div></div>
+      <div class="arrow">→</div>
+      <div class="step" style="border-color:var(--accent);background:#efecff"><div class="badge">量子実機</div><div class="t">③ 多数回実行</div><div class="d">同じ回路を数千〜数万回（ショット）実行。結果は確率分布</div></div>
+      <div class="arrow">→</div>
+      <div class="step" style="border-color:var(--good);background:#eafaf2"><div class="badge" style="background:var(--good)">結果回収</div><div class="t">④ 集計・解釈</div><div class="d">最も多く出た答えを採用。古典計算と組み合わせて活用</div></div>
+    </div>
+    <div class="grid3" style="margin-top:22px">
+      <div class="card"><h3><span class="ic b">①</span>量子ビット</h3><p>0と1に加え、<b>「0でも1でもある中間状態（重ね合わせ）」</b>を取れる計算単位。n個で2のn乗通りを同時に扱える可能性。</p></div>
+      <div class="card"><h3><span class="ic g">②</span>量子もつれ</h3><p>複数の量子ビットが<b>連動（量子もつれ）</b>し、片方を測るともう片方も決まる。これが並列性・高速化の源。</p></div>
+      <div class="card"><h3><span class="ic o">③</span>ノイズと誤り</h3><p>現状は<b>NISQ（ノイズあり中規模）</b>世代。計算が乱れやすく、誤り訂正が最大の課題。だから何千回も繰り返す。</p></div>
+    </div>
+    <p class="src">出典：IBM Quantum／AWS Braket 開発者ドキュメント。NISQ＝Noisy Intermediate-Scale Quantum。用語は一般的定義に基づく平易化。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>技術の仕組みと動作イメージ</span><span>05 / 21</span></div>
+</section>
+
+<!-- 06 PRICING MODELS -->
+<section class="slide" data-nav="提供形態と課金モデル">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Basics｜提供形態</span>
+  <div class="s-title">提供形態と課金モデル：秒・ショット・分・月額で“量子を切り売り”</div>
+  <div class="s-sub">参入障壁を一気に下げた「使った分だけ」モデル（価格は調査時点の公開実勢値）</div></div></div>
+  <div class="s-body">
+    <table class="tbl" style="margin-top:4px;font-size:12.5px">
+      <tr><th style="width:150px">提供元</th><th>代表プラン</th><th>課金方式</th><th>実勢価格（2026）</th></tr>
+      <tr><td class="hl">IBM Quantum</td><td>Open／Pay-As-You-Go／Flex／Premium</td><td>QPU時間（分）</td><td>無料枠10分/月、従量<b>$96/分</b>、Flex $72/分、Premium $48/分</td></tr>
+      <tr><td class="hl">AWS Braket</td><td>オンデマンド（IonQ/Rigetti/IQM/QuEra等）</td><td>タスク+ショット</td><td>タスク$0.30 ＋ ショット<b>$0.000425〜$0.08</b>。専有予約 $2,500〜$7,000/時</td></tr>
+      <tr><td class="hl">Azure Quantum</td><td>IonQ／Rigetti／Quantinuum／Pasqal</td><td>プログラム/時間/月額</td><td>Rigetti $120/分、Pasqal €3,000/時、Quantinuum H2 <b>$125,000〜$175,000/月</b></td></tr>
+      <tr><td class="hl">D-Wave（量子アニーリング）</td><td>Leap</td><td>時間/年額</td><td>無料トライアル後、商用は見積り制（AWS経由の年額例あり）</td></tr>
+      <tr><td class="hl">Google Quantum AI</td><td>Willow（研究者向け）</td><td>選考制</td><td>一般向け商用価格は非公開（研究提携ベース）</td></tr>
+    </table>
+    <div class="grid3" style="margin-top:16px">
+      <div class="card" style="background:#efecff"><h3><span class="ic b">◆</span>読み解き①</h3><p>IBMの<b>月10分無料・$96/分</b>という価格は、量子が「数億円の装置」から「試せる道具」に変わった象徴。小さなPoCなら数万円規模から着手できる。</p></div>
+      <div class="card"><h3><span class="ic g">◆</span>読み解き②</h3><p>AWS/Azureは<b>複数ベンダーのマシンを“横断”</b>して提供する“量子のマーケットプレイス”型。1社に縛られず方式を比較できる。</p></div>
+      <div class="card" style="background:#fdf6ea"><h3><span class="ic o">⚠</span>注意</h3><p>価格は頻繁に改定され、本番規模の計算は<b>依然高額</b>（例：1万ショットでIonQ Forteは約$800）。「安く試せる」と「安く実用」は別物。</p></div>
+    </div>
+    <p class="src">出典：quantumcomputingcost.com（2026年公開価格の集計）／各社公式価格ページ。価格は調査時点の実勢値であり、最新は各公式で要確認。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>提供形態と課金モデル</span><span>06 / 21</span></div>
+</section>
+
+<!-- 07 VS CLASSICAL -->
+<section class="slide" data-nav="従来技術との違い">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Basics｜比較</span>
+  <div class="s-title">従来（古典）コンピュータとの違い：万能の後継ではなく“特定問題の加速器”</div></div></div>
+  <div class="s-body">
+    <table class="tbl" style="margin-top:6px">
+      <tr><th style="width:170px">観点</th><th>古典コンピュータ（従来）</th><th>量子コンピュータ（QCaaS）</th></tr>
+      <tr><td class="hl">計算の単位</td><td>ビット（0か1）</td><td class="hl">量子ビット（0と1の<b>重ね合わせ</b>）</td></tr>
+      <tr><td class="hl">得意分野</td><td>日常のほぼ全業務・事務・AI学習・Web</td><td class="hl">組合せ最適化・分子/材料計算・暗号・一部の機械学習</td></tr>
+      <tr><td class="hl">苦手・不向き</td><td>総当たり的な膨大な組合せ探索</td><td>文書作成・会計・一般的なWeb処理など<b>日常業務には不向き</b></td></tr>
+      <tr><td class="hl">結果の性質</td><td>決定的（毎回同じ）</td><td>確率的（多数回実行して統計で判断）</td></tr>
+      <tr><td class="hl">現状の信頼性</td><td>成熟・安定</td><td class="hl">ノイズが多く誤り訂正が発展途上（NISQ世代）</td></tr>
+      <tr><td class="hl">位置づけ</td><td>汎用の主役</td><td class="hl"><b>古典を置き換えず、特定問題で“協働”する補助エンジン</b></td></tr>
+    </table>
+    <div class="grid2" style="margin-top:16px;height:auto">
+      <div class="card" style="background:#efecff"><h3><span class="ic b">◆</span>最大の誤解を正す</h3><p>量子コンピュータは「速いパソコン」ではない。<b>ExcelもWebサイトもAIチャットも、量子では速くならない</b>。効くのは“古典だと組合せ爆発する一部の難問”に限られる。</p></div>
+      <div class="card" style="background:#fdf6ea"><h3><span class="ic o">⚠</span>“量子優位性”の正しい読み方</h3><p>2025〜26年の「古典機を超えた」主張は、多くが<b>人工的なベンチマーク課題</b>。実務で明確に古典を上回った事例はまだ限定的、と理解するのが誠実。</p></div>
+    </div>
+    <p class="src">出典：Google Quantum AI（Willow/Quantum Echoes）／各社技術ブログ／Wikipedia。優位性の実用性には専門家からの留保も併存。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>従来技術との違い・比較</span><span>07 / 21</span></div>
+</section>
+
+<!-- 08 RELATED TECH -->
+<section class="slide" data-nav="関連技術・ツール">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Basics｜関連技術</span>
+  <div class="s-title">関連技術・ツールとの関係性：量子“本体”の周りに広がるエコシステム</div></div></div>
+  <div class="s-body">
+    <table class="tbl" style="margin-top:4px">
+      <tr><th style="width:170px">区分</th><th style="width:210px">名称・例</th><th>位置づけ・QCaaSとの関係</th></tr>
+      <tr><td class="hl">方式（ハード）</td><td>超伝導／イオントラップ／中性原子／光／量子アニーリング</td><td>QCaaSが貸す“中身”の違い。ゲート型（汎用）とアニーリング型（最適化特化）に大別</td></tr>
+      <tr><td class="hl">開発SDK</td><td>Qiskit（IBM）／Braket SDK（AWS）／Cirq（Google）</td><td>量子回路を書くためのプログラミング環境。QCaaS利用の入口</td></tr>
+      <tr><td class="hl">基盤ソフト</td><td>OQTOPUS（大阪大）／QURI Parts（QunaSys）</td><td>クラウドで量子機を運用・公開するためのOSS。国産の要</td></tr>
+      <tr><td class="hl" style="color:var(--good)">量子インスパイアド<br>（今すぐ使える）</td><td>富士通デジタルアニーラ／東芝SQBM+</td><td><b>古典ハードで量子的発想の最適化</b>を実行。量子機を待たず実務投入可能</td></tr>
+      <tr><td class="hl">ハイブリッド/AI連携</td><td>量子機械学習（QML）／量子+HPC+生成AI</td><td>量子と古典・AIを組み合わせて実用に寄せる潮流</td></tr>
+      <tr><td class="hl" style="color:var(--danger)">ポスト量子暗号(PQC)</td><td>NIST標準（ML-KEM等）</td><td><b>量子で破られる暗号への防御</b>。全企業に関わる“守り”の必須領域</td></tr>
+    </table>
+    <div class="lead-msg" style="margin-top:14px">理解のコツ：量子“本体”は未成熟でも、その周辺に<b>「今日から使えるもの（量子インスパイアド最適化）」と「今日から備えるべきもの（PQC）」</b>が既に存在する。マーケ企業の現実的な接点は、むしろこの周辺にある。</div>
+    <p class="src">出典：富士通／東芝 各公式、NIST PQC標準（2024確定）、大阪大学OQTOPUS。方式分類は一般的整理に基づく。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>関連技術・ツールとの関係性</span><span>08 / 21</span></div>
+</section>
+
+<!-- 09 PLAYERS -->
+<section class="slide" data-nav="主要プレイヤー動向">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Players｜②競合・主要プレイヤー</span>
+  <div class="s-title">主要プレイヤーの動向：ビッグテック・専業ユニコーン・国産勢が三つ巴</div></div></div>
+  <div class="s-body">
+    <div class="grid3" style="margin-top:6px">
+      <div class="card"><h3><span class="ic b">☁</span>クラウド大手（場を握る）</h3>
+        <ul><li><b>IBM</b>：自社機＋Qiskit。ロードマップで先行</li><li><b>AWS Braket</b>：複数ベンダー横断の“量子市場”</li><li><b>Microsoft Azure Quantum</b>：同上＋独自研究</li><li><b>Google</b>：Willowで誤り訂正を先導</li></ul></div>
+      <div class="card"><h3><span class="ic p">$</span>専業（ハードで勝負）</h3>
+        <ul><li><b>IonQ</b>：イオントラップ、AWS/Azureに供給</li><li><b>Quantinuum</b>：高精度、月額サブスク提供</li><li><b>Rigetti／IQM／QuEra／Pasqal</b>：各方式で台頭</li><li><b>D-Wave</b>：アニーリングで最適化に実績</li></ul></div>
+      <div class="card"><h3><span class="ic g">◇</span>国産・国内勢</h3>
+        <ul><li><b>富士通＋理研</b>：国産超伝導機をクラウド提供</li><li><b>大阪大QIQB</b>：基盤ソフトOQTOPUSをOSS公開</li><li><b>NTT／NEC</b>：光量子・アニーリング研究</li><li><b>QunaSys</b>：量子化学ソフト</li></ul></div>
+    </div>
+    <table class="tbl" style="margin-top:16px">
+      <tr><th>プレイヤー</th><th>狙い</th><th>直近の動き（〜2026）</th></tr>
+      <tr><td class="hl">IBM</td><td>フォールトトレラント量子の本命化</td><td>Nighthawk r2（120量子ビット）投入、2029年にStarlingで大規模誤り訂正を目標。39件の顧客案件が進行（IBM発表）</td></tr>
+      <tr><td class="hl">Google</td><td>誤り訂正と優位性実証</td><td>Willow（105量子ビット、2024/12）で閾値以下を実証、2025/10「検証可能な量子優位性」主張</td></tr>
+      <tr><td class="hl">富士通・理研・大阪大</td><td>国産量子クラウドの確立</td><td>国産3号機をクラウド運用、OQTOPUSをOSS公開（2025/3）。富士通が共同研究先へ展開</td></tr>
+    </table>
+    <p class="src">出典：IBM Quantum Blog（QDC 2026）／Google Quantum AI／富士通・大阪大プレスリリース。数値は各社の発表・目標値を含む。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>主要企業・プレイヤーの動向</span><span>09 / 21</span></div>
+</section>
+
+<!-- 10 COMPETITOR COMPARE -->
+<section class="slide" data-nav="競合各社比較">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Players｜製品比較</span>
+  <div class="s-title">競合各社の製品・サービス比較</div></div></div>
+  <div class="s-body">
+    <table class="tbl" style="margin-top:4px;font-size:12.4px">
+      <tr><th>企業 / サービス</th><th>方式</th><th>特徴</th><th>課金</th><th>マルチ<br>ベンダー</th><th>差別化要因</th></tr>
+      <tr><td class="hl">IBM Quantum</td><td>超伝導（ゲート型）</td><td>Qiskit中心、明確なロードマップ、無料枠が充実</td><td>分課金</td><td><span class="tag lo">自社機</span></td><td>開発者層の厚さ、誤り訂正ロードマップ</td></tr>
+      <tr><td class="hl">AWS Braket</td><td>複数（横断）</td><td>IonQ/Rigetti/IQM/QuEra等を1つのAPIで</td><td>タスク+ショット</td><td><span class="tag hi">横断</span></td><td>AWS統合、方式を比較検証できる</td></tr>
+      <tr><td class="hl">Azure Quantum</td><td>複数（横断）</td><td>IonQ/Quantinuum/Rigetti/Pasqal等</td><td>多様（月額含む）</td><td><span class="tag hi">横断</span></td><td>MS企業基盤、ハイブリッド統合</td></tr>
+      <tr><td class="hl">Google Quantum AI</td><td>超伝導（ゲート型）</td><td>誤り訂正研究で先端。商用一般提供は限定</td><td>選考制</td><td><span class="tag lo">自社機</span></td><td>基礎研究の先進性</td></tr>
+      <tr><td class="hl">D-Wave</td><td>量子アニーリング</td><td>最適化特化。実業務PoCの実績が豊富</td><td>時間/年額</td><td><span class="tag lo">自社機</span></td><td>最適化で“今使える”実用性</td></tr>
+      <tr><td class="hl">富士通/理研/大阪大</td><td>超伝導＋OSS基盤</td><td>国産機＋OQTOPUS。国内データ主権・共同研究</td><td>共同研究等</td><td><span class="tag mid">国産</span></td><td>国産・安全保障、産学連携</td></tr>
+    </table>
+    <div class="note" style="margin-top:12px">※「量子優位性」「誤り訂正の達成」等は各社の主張・目標を含み、実用レベルでの第三者検証状況は領域により異なる。方式（超伝導/イオン/中性原子/アニーリング）で得意分野・精度・拡張性が異なる点に留意。</div>
+    <p class="src">出典：各社公式、quantumzeitgeist.com／itechguides.com の2026年比較記事。比較は調査時点(2026-12)の公開情報に基づく定性整理。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>競合各社の製品・サービス比較</span><span>10 / 21</span></div>
+</section>
+
+<!-- 11 OVERSEAS CASES -->
+<section class="slide" data-nav="海外活用事例">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Cases｜海外</span>
+  <div class="s-title">海外企業の活用事例：金融・自動車・製薬が“PoCの最前線”</div>
+  <div class="s-sub">多くは実証（PoC）段階だが、効く領域が具体的に見え始めている</div></div></div>
+  <div class="s-body">
+    <table class="tbl" style="margin-top:4px">
+      <tr><th style="width:170px">業界・企業例</th><th>用途</th><th>狙い・ビジネス上の意味</th></tr>
+      <tr><td class="hl">金融（JPMorgan等）</td><td>ポートフォリオ最適化、モンテカルロ法によるリスク/デリバティブ計算</td><td>膨大なシナリオ計算の高速化。リスク評価の精度・速度向上</td></tr>
+      <tr><td class="hl">自動車（Mercedes/BMW等）</td><td>EV電池材料の量子化学シミュレーション</td><td>新素材探索の試行回数を削減し開発を短縮</td></tr>
+      <tr><td class="hl">製薬・化学</td><td>分子の挙動シミュレーション、創薬候補の絞り込み</td><td>実験前に有望候補を計算で選別し、研究コストを圧縮</td></tr>
+      <tr><td class="hl">物流・製造</td><td>配送ルート・生産スケジュールの組合せ最適化（アニーリング）</td><td>“今使える”領域。輸送コスト・待ち時間の削減</td></tr>
+      <tr><td class="hl">エネルギー</td><td>送電網の最適化、触媒・水素の材料計算</td><td>効率改善と脱炭素技術の加速</td></tr>
+    </table>
+    <div class="grid2" style="margin-top:16px;height:auto">
+      <div class="card" style="background:#efecff"><h3><span class="ic b">◎</span>共通パターン</h3><p>いずれも<b>「組合せ爆発」か「分子の量子的性質」</b>が入口。既存の古典計算では近似・時間切れになる課題を、量子（または量子インスパイアド）で攻める構図。</p></div>
+      <div class="card" style="background:#fdf6ea"><h3><span class="ic o">⚠</span>誠実な現状</h3><p>大半は<b>研究・PoC段階</b>で、「量子でなければ不可能」な商用成果が確立したわけではない。過度な期待（ハイプ）と実力を切り分けて語ることが信頼につながる。</p></div>
+    </div>
+    <p class="src">出典：各社・業界の公開情報、量子コンピューティング用途調査（entangledfuture等）。個別企業の成果は研究段階の報告を含み、定量効果は非公開/未確立のものが多い。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>海外企業の導入・活用事例</span><span>11 / 21</span></div>
+</section>
+
+<!-- 12 JAPAN CASES -->
+<section class="slide" data-nav="国内活用事例">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Cases｜国内</span>
+  <div class="s-title">国内の動向：国産クラウドが稼働、大手は“二本立て”でPoC</div></div></div>
+  <div class="s-body">
+    <div class="grid2" style="height:auto">
+      <div class="card"><h3><span class="ic b">◎</span>基盤・インフラ側</h3>
+        <ul>
+          <li><b>富士通・理研</b>：国産超伝導量子コンピュータを開発。大阪大設置の<b>国産3号機をクラウド提供</b>（2023/12運用開始）</li>
+          <li><b>大阪大QIQB＋富士通・セック・TIS・QunaSys</b>：量子クラウド基盤ソフト<b>「OQTOPUS」をOSS公開</b>（2025/3）。富士通が共同研究先へ展開予定</li>
+          <li>2025年には「純国産」量子コンピュータの稼働も発表</li>
+        </ul>
+      </div>
+      <div class="card"><h3><span class="ic g">◎</span>ユーザー企業側（PoC）</h3>
+        <ul>
+          <li><b>三菱ケミカル</b>：2018年からIBM Q Network＠慶應に参加。半導体・有機EL・リチウム電池など材料の量子化学計算。生成AIと量子を組み合わせた材料開発基盤を構築中</li>
+          <li><b>MUFG</b>：量子生成モデルによる金利指標の生成、量子AIでのカード不正検知を研究</li>
+          <li>両社とも<b>NISQ活用とFTQC向けアルゴリズムの“二本立て”</b>。産業応用の本格化は2035年頃と想定</li>
+        </ul>
+      </div>
+    </div>
+    <div class="lead-msg" style="margin-top:16px">含意：国内は<b>「インフラは国産で整備が進み、ユーザー企業は研究・PoC段階」</b>。多くの企業は“自社で量子を扱う”より、<b>「何に効くのか・いつ備えるべきか」を翻訳してくれる案内役</b>を必要としている。ここにマーケ・コンサル企業の入口がある。</div>
+    <p class="src">出典：富士通プレスリリース(2023-12-20)／大阪大学ResOU(2025-03-24, 2025-07-28)／三菱商事「三菱ケミカルとMUFG」記事(2025-07)。産業応用の時期は各社の見解。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>国内企業の導入・活用事例</span><span>12 / 21</span></div>
+</section>
+
+<!-- 13 AFFINITY MATRIX -->
+<section class="slide" data-nav="業界別親和性">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Fit｜③業界親和性</span>
+  <div class="s-title">業界・業種別の親和性分析</div>
+  <div class="s-sub">「組合せ爆発 or 分子計算 × 高い計算価値」の領域ほど親和性が高い（5=最高）</div></div></div>
+  <div class="s-body">
+    <table class="mx" style="margin-top:8px">
+      <tr><th class="rowh">業界</th><th>組合せ最適化<br>ニーズ</th><th>分子・材料<br>計算ニーズ</th><th>計算価値の<br>大きさ</th><th>データ/<br>人材準備</th><th>総合<br>親和性</th></tr>
+      <tr><td class="rowh">金融・保険（リスク/運用）</td><td><span class="cell c5">5</span></td><td><span class="cell c1">1</span></td><td><span class="cell c5">5</span></td><td><span class="cell c4">4</span></td><td><span class="cell c5">高</span></td></tr>
+      <tr><td class="rowh">製薬・化学・素材</td><td><span class="cell c3">3</span></td><td><span class="cell c5">5</span></td><td><span class="cell c5">5</span></td><td><span class="cell c3">3</span></td><td><span class="cell c5">高</span></td></tr>
+      <tr><td class="rowh">製造・物流・モビリティ</td><td><span class="cell c5">5</span></td><td><span class="cell c2">2</span></td><td><span class="cell c4">4</span></td><td><span class="cell c4">4</span></td><td><span class="cell c4">中〜高</span></td></tr>
+      <tr><td class="rowh">エネルギー・インフラ</td><td><span class="cell c4">4</span></td><td><span class="cell c4">4</span></td><td><span class="cell c4">4</span></td><td><span class="cell c3">3</span></td><td><span class="cell c4">中〜高</span></td></tr>
+      <tr><td class="rowh">IT・セキュリティ（PQC）</td><td><span class="cell c2">2</span></td><td><span class="cell c1">1</span></td><td><span class="cell c5">5</span></td><td><span class="cell c5">5</span></td><td><span class="cell c4">中〜高</span></td></tr>
+      <tr><td class="rowh">広告・マーケティング・Web</td><td><span class="cell c3">3</span></td><td><span class="cell c1">1</span></td><td><span class="cell c2">2</span></td><td><span class="cell c4">4</span></td><td><span class="cell c2">低〜中</span></td></tr>
+      <tr><td class="rowh">小売・一般事業会社</td><td><span class="cell c3">3</span></td><td><span class="cell c1">1</span></td><td><span class="cell c2">2</span></td><td><span class="cell c3">3</span></td><td><span class="cell c2">低</span></td></tr>
+    </table>
+    <div class="lead-msg" style="margin-top:14px"><b>自社（マーケ）への示唆：</b>広告・マーケ業務そのものの親和性は正直「低〜中」。量子が直接効く計算が少ないため。ただし<b>最適化ニーズ（予算配分・配信）は“量子インスパイアド”で今日から扱え</b>、PQCは全業種に効く。勝ち筋は「量子機を使う」より「親和性の高い業界の顧客に翻訳・提案する」こと。</div>
+    <p class="note">※本マトリクスは公開情報に基づく定性評価（架空の統計値ではない）。評価軸と配点は分析上の仮説であり、個別案件で再検証が必要。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>業界・業種別の親和性分析</span><span>13 / 21</span></div>
+</section>
+
+<!-- 14 PROJECT SCENARIOS -->
+<section class="slide" data-nav="案件適用例">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Fit｜案件シナリオ</span>
+  <div class="s-title">具体的な案件・プロジェクトへの適用例</div></div></div>
+  <div class="s-body">
+    <table class="tbl" style="margin-top:4px;font-size:12.7px">
+      <tr><th style="width:190px">想定案件</th><th>課題</th><th>量子/量子インスパイアドの役割</th><th>効果KPI例</th></tr>
+      <tr><td class="hl">小売・EC：配送/在庫最適化</td><td>拠点・ルート・在庫の組合せが膨大で最適解が出せない</td><td>アニーリング/量子インスパイアドで最適配置を探索</td><td>配送コスト、欠品率、積載効率</td></tr>
+      <tr><td class="hl">広告：予算配分の最適化</td><td>媒体×ターゲット×期間の配分が勘と経験頼み</td><td>QUBO問題として定式化し最適配分を算出（まず量子インスパイアド）</td><td>CPA、ROAS、配分改善率</td></tr>
+      <tr><td class="hl">製造：生産スケジューリング</td><td>設備・人員・納期の制約で計画が組み切れない</td><td>制約付き最適化で実行可能な計画を高速生成</td><td>稼働率、納期遵守率、段取り時間</td></tr>
+      <tr><td class="hl">化学・素材：材料探索</td><td>候補が無限で実験の試行回数が膨大</td><td>量子化学計算で有望候補を事前選別</td><td>開発リードタイム、実験回数</td></tr>
+      <tr><td class="hl">全業種：暗号移行（PQC）</td><td>将来の量子で現行暗号が破られるリスク</td><td>“今”の暗号資産を棚卸し、耐量子暗号へ移行計画</td><td>移行完了率、監査指摘件数</td></tr>
+    </table>
+    <div class="grid2" style="margin-top:14px;height:auto">
+      <div class="card" style="background:#efecff"><h3><span class="ic b">◎</span>“今すぐ提案できる”のは最適化とPQC</h3><p>純粋な量子実機を待たずとも、<b>量子インスパイアド最適化</b>と<b>PQC移行支援</b>は現時点で案件化しやすい。顧客に「量子が来る前の準備」として提案できる。</p></div>
+      <div class="card" style="background:#fdf6ea"><h3><span class="ic o">⚠</span>自社単独の限界</h3><p>量子実機の実装は高度な専門性が必要。自社だけで担うのは非現実的。<b>専門ベンダー・大学・OSS（OQTOPUS等）との連携前提</b>で、企画・要件定義・顧客折衝を担う座組が妥当。</p></div>
+    </div>
+    <p class="src">出典：用途は海外・国内のPoC事例を一般化。QUBO＝Quadratic Unconstrained Binary Optimization（最適化の定式化手法）。KPIは提案設計の例示で個別合意が必要。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>具体的な案件・プロジェクトへの適用例</span><span>14 / 21</span></div>
+</section>
+
+<!-- 15 MARKETING APPLICATION -->
+<section class="slide" data-nav="マーケ・広告・Web活用">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">④マーケ・広告・Web活用｜本レポートの核心</span>
+  <div class="s-title">マーケ・広告・Web領域での活用可能性</div>
+  <div class="s-sub">正直に言えば“量子で広告が速くなる”は当面来ない。効くのは別の3つの接点</div></div></div>
+  <div class="s-body">
+    <table class="tbl" style="margin-top:4px;font-size:12.5px">
+      <tr><th style="width:170px">業務領域</th><th>現時点の現実（誠実な評価）</th><th>狙える機会（近未来）</th><th>適合度</th></tr>
+      <tr><td class="hl">広告運用・予算配分</td><td>量子実機は不要・過剰。古典で十分</td><td><b>量子インスパイアド最適化</b>で媒体×ターゲット配分を高度化</td><td><span class="tag mid">中</span></td></tr>
+      <tr><td class="hl">市場・競合調査/分析</td><td>生成AIで十分、量子の出番は薄い</td><td>大規模シナリオ/リスク計算が要る領域（金融顧客向け）で差別化</td><td><span class="tag lo">低</span></td></tr>
+      <tr><td class="hl">コンテンツ・SEO/LLMO</td><td>量子との直接関係はほぼ無い</td><td>「量子・PQC」を<b>専門テーマとして発信</b>し指名/権威性を獲得</td><td><span class="tag hi">高</span></td></tr>
+      <tr><td class="hl">CRM・顧客分析</td><td>量子MLは研究段階、実務効果は未確立</td><td>将来の量子ML動向を監視し、先回りで提案力を蓄積</td><td><span class="tag lo">低</span></td></tr>
+      <tr><td class="hl" style="color:var(--danger)">セキュリティ/信頼（PQC）</td><td><b>“今”備える必要がある確実な領域</b></td><td>顧客サイト/システムの<b>耐量子暗号移行の啓発・診断・支援</b></td><td><span class="tag hi">高</span></td></tr>
+    </table>
+    <div class="lead-msg" style="margin-top:14px"><b>核心：</b>量子はマーケ業務を直接速くしない。しかし ―― <b>①今日使える量子インスパイアド最適化（広告配分・物流）、②「量子/PQC」を切り口にしたオウンドメディア・LLMO的な権威性獲得、③全顧客に効くPQCセキュリティ啓発</b> ―― この3つは、マーケ企業が“今”動ける現実的な接点。</div>
+    <p class="note">※「量子でクリエイティブが生成できる」等の主張には根拠が乏しい。誇大な訴求は信頼を損なう。できること・できないことの線引きを顧客に正確に伝えることが最大の差別化になる。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>マーケティング・広告・Web領域での活用</span><span>15 / 21</span></div>
+</section>
+
+<!-- 16 BEFORE/AFTER -->
+<section class="slide" data-nav="業務プロセスの変化">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">⑤業務プロセスの変化</span>
+  <div class="s-title">業務プロセスの変化：「勘と総当たり」から「最適化を解く」へ</div></div></div>
+  <div class="s-body">
+    <div class="ba" style="margin-top:14px">
+      <div class="col before">
+        <h4>⛌ Before：古典的な計画・配分</h4>
+        <ul>
+          <li>配送ルート・広告配分・生産計画を<b>経験と勘、総当たり</b>で決定</li>
+          <li>組合せが増えると計算が破綻し“そこそこの案”で妥協</li>
+          <li>変化（需要・在庫・入札）への再計算が遅い</li>
+          <li>最適解との差（機会損失）が見えない</li>
+          <li>将来の暗号リスクは“未対応のまま放置”</li>
+        </ul>
+      </div>
+      <div class="mid">→</div>
+      <div class="col after">
+        <h4>✔ After：最適化を“解く”運用</h4>
+        <ul>
+          <li>課題をQUBO等に<b>定式化し、ソルバーで最適解を探索</b></li>
+          <li>量子インスパイアドなら<b>今日の古典ハードで実行可能</b></li>
+          <li>条件変化に対し高速に再最適化</li>
+          <li>改善幅をKPIで定量提示でき、投資判断が明確</li>
+          <li>PQC移行で“将来の情報漏えい”に先回りで備える</li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid3" style="margin-top:18px">
+      <div class="card"><h3><span class="ic b">◆</span>自動化・高度化されること</h3><p>膨大な組合せ探索、制約条件の同時考慮、条件変化への再計算。人の“勘”を数理最適化が補強。</p></div>
+      <div class="card"><h3><span class="ic g">◆</span>人に残る高度な仕事</h3><p><b>課題の定式化</b>（何を最適化するか）、制約の翻訳、結果の解釈とビジネス判断。ここが新たな付加価値。</p></div>
+      <div class="card"><h3><span class="ic o">◆</span>注意点</h3><p>「量子＝魔法」ではない。多くは古典/量子インスパイアドで十分。<b>真に量子実機が要る場面は限定的</b>と見極める目が要る。</p></div>
+    </div>
+    <p class="src">出典：量子アニーリング/量子インスパイアド最適化の一般的ユースケース（富士通・東芝・D-Wave等の公開事例）に基づく整理。将来像は分析上の予測を含む。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>業務プロセスの変化・自動化の可能性</span><span>16 / 21</span></div>
+</section>
+
+<!-- 17 MERITS/RISKS -->
+<section class="slide" data-nav="メリット・課題・リスク">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">⑤導入評価</span>
+  <div class="s-title">導入メリット・課題・リスク（必ず両面で見る）</div></div></div>
+  <div class="s-body">
+    <div class="grid3" style="margin-top:6px">
+      <div class="card" style="background:#eafaf2;border-color:#c6e8d7"><h3><span class="ic g">＋</span>メリット</h3>
+        <ul><li><b>所有不要</b>：高額・超低温の装置を持たずクラウドで利用</li><li><b>低い入口</b>：無料枠〜分課金で小さく試せる</li><li><b>特定問題の加速</b>：最適化・分子計算で将来の優位</li><li><b>先行者の学習</b>：早期PoCで知見と人脈を蓄積</li></ul></div>
+      <div class="card" style="background:#fdf6ea;border-color:#f1dcb4"><h3><span class="ic o">△</span>課題・コスト</h3>
+        <ul><li><b>本番は高額</b>：大規模ショットは数十万円規模にも</li><li><b>ノイズ/誤り</b>：NISQ世代は精度に限界</li><li><b>人材希少</b>：量子アルゴリズム人材が国内で特に不足</li><li><b>適用範囲が狭い</b>：日常業務の大半には不要</li></ul></div>
+      <div class="card" style="background:#fbeeec;border-color:#f1cfc7"><h3><span class="ic r">！</span>リスク・落とし穴</h3>
+        <ul><li><b>ハイプ過剰</b>：「何でも量子で解決」は誤り。失望を招く</li><li><b>セキュリティ(HNDL)</b>：“今盗んで後で復号”の脅威。PQC未対応は危険</li><li><b>ベンダー依存</b>：特定方式・クラウドへのロックイン</li><li><b>投資対効果</b>：PoC倒れ・コスト先行のリスク</li></ul></div>
+    </div>
+    <div class="lead-msg" style="margin-top:16px">提案時の鉄則：<b>「どこに効き、どこには効かないか」「今やるべきか、備えるだけか」を正確に線引き</b>して伝えること。ハイプに乗らず誠実に助言できる会社が、信頼で選ばれる。HNDL＝Harvest Now, Decrypt Later（今暗号文を収集し将来量子で復号する攻撃）。</div>
+    <p class="src">出典：各社技術ブログ／NIST PQC標準／量子セキュリティ関連の公開情報。コスト例は本レポート06ページの価格に基づく概算。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>導入メリット・課題・リスク</span><span>17 / 21</span></div>
+</section>
+
+<!-- 18 OUTLOOK 1YR -->
+<section class="slide" data-nav="今後1年の展望">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">⑤今後1年｜〜2027末</span>
+  <div class="s-title">今後1年の技術・市場動向</div></div></div>
+  <div class="s-body">
+    <div class="kpis" style="margin-top:4px">
+      <div class="kpi"><div class="n">$66.8億</div><div class="l">QCaaS市場規模 2026（CAGR 49.1%）</div></div>
+      <div class="kpi"><div class="n g">120→520</div><div class="l">IBM Nighthawk の量子ビット目標（r2→r3）</div></div>
+      <div class="kpi"><div class="n o">PQC標準</div><div class="l">NIST耐量子暗号の実装・移行が本格化</div></div>
+    </div>
+    <div class="grid2" style="margin-top:16px;height:auto">
+      <div class="card"><h3><span class="ic g">✓</span>確度：高</h3><p style="font-size:12px;color:var(--good);font-weight:700;margin-bottom:6px">確認できる計画・足元の事実</p>
+        <ul><li>クラウド各社が量子ビット数・スループットを継続強化（IBM Nighthawk系）</li><li>複数ベンダー横断（AWS/Azure）がさらに拡充</li><li>国産クラウド（富士通・OQTOPUS）が利用先を拡大</li><li>PQC移行が金融・公共で要件化し始める</li></ul></div>
+      <div class="card" style="background:#fdf6ea"><h3><span class="ic o">◆</span>予測</h3><p style="font-size:12px;color:#b9791a;font-weight:700;margin-bottom:6px">分析上の見通し</p>
+        <ul><li>「量子優位性」主張は続くが、実務での明確な商用勝利は限定的</li><li>量子インスパイアド最適化の企業導入が静かに増加</li><li>国内でもPoC・勉強会・問い合わせが増える</li><li>マーケ領域では“PQC/量子リテラシー”が提案テーマに浮上</li></ul></div>
+    </div>
+    <div class="lead-msg" style="margin-top:14px">自社アクション（1年）：<b>情報の翻訳者になる</b>。社内に量子/PQCの知見を貯め、既存顧客との会話で話題化し、最適化・暗号移行のニーズの芽を拾う。</div>
+    <p class="src">出典：IBM Quantum Blog（QDC 2026, Nighthawk r2/r3）／The Business Research Company 市場予測／NIST。市場規模は推計、ビット数は目標値。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>今後1年の技術・市場動向</span><span>18 / 21</span></div>
+</section>
+
+<!-- 19 OUTLOOK 3YR ROADMAP -->
+<section class="slide" data-nav="今後3年の展望">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">⑤今後3年｜〜2029</span>
+  <div class="s-title">今後3年の技術・市場展望とロードマップ</div></div></div>
+  <div class="s-body">
+    <div class="bars" style="margin-top:6px">
+      <div class="bar-row"><div class="bar-lab">QCaaS市場 2025（実績推計）</div><div class="bar-track"><div class="bar-fill" style="width:17%;background:var(--accent3)">$44.8億</div></div></div>
+      <div class="bar-row"><div class="bar-lab">QCaaS市場 2026（予測）</div><div class="bar-track"><div class="bar-fill" style="width:26%;background:var(--accent2)">$66.8億</div></div></div>
+      <div class="bar-row"><div class="bar-lab">QCaaS市場 2030（予測）</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--accent)">$261.8億</div></div></div>
+    </div>
+    <div class="note" style="margin-bottom:6px">QCaaS世界市場規模（単位：億USD）。2025→26 CAGR 49.1%、2026→30 CAGR 40.7%。出典：The Business Research Company(2026-09)。※他社調査では成長率に幅（30〜50%台）があり、推計であることに留意。</div>
+    <table class="tbl" style="margin-top:6px;font-size:12.6px">
+      <tr><th style="width:90px">時間軸</th><th>技術・市場で起こること（予測含む）</th><th>自社が取るべき動き</th></tr>
+      <tr><td class="hl">〜1年</td><td>量子ビット増・スループット向上。PQC移行が要件化。量子インスパイアドが普及</td><td><b>学ぶ・翻訳する</b>：知見蓄積、顧客との会話で話題化</td></tr>
+      <tr><td class="hl">1〜3年</td><td>誤り訂正が進展（IBM Starling等の論理量子ビット実証へ）。特定業界で商用PoCが成果化。AI×量子×HPCの融合</td><td><b>提案メニュー化</b>：最適化・PQC支援を商品化、専門ベンダーと提携</td></tr>
+      <tr><td class="hl">3年〜</td><td>（IBM目標）2029年に大規模フォールトトレラント機。本格的な実用領域が拡大</td><td><b>事業化</b>：「量子レディ」支援をサービス群として確立</td></tr>
+    </table>
+    <div class="grid2" style="margin-top:14px;height:auto">
+      <div class="card" style="background:#efecff"><h3><span class="ic b">◎</span>融合の方向</h3><p>量子・古典HPC・生成AIが連携するハイブリッドが標準に。企業は“量子単体”でなく<b>「AIと最適化の統合基盤」</b>として捉えるようになる。</p></div>
+      <div class="card"><h3><span class="ic g">◎</span>競争優位の源泉</h3><p>量子の実装力より、<b>「顧客の課題を最適化/暗号移行に翻訳し、導入まで運ぶ力」</b>。ここはマーケ・コンサル企業の土俵。</p></div>
+    </div>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>今後3年の技術・市場展望・ロードマップ</span><span>19 / 21</span></div>
+</section>
+
+<!-- 20 SELF APPLICATION -->
+<section class="slide" data-nav="自社活用・事業化">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">⑥自社への応用</span>
+  <div class="s-title">自社への活用提案・事業化の可能性</div></div></div>
+  <div class="s-body">
+    <div class="grid3" style="margin-top:6px">
+      <div class="card" style="background:#efecff"><h3><span class="ic b">A</span>社内業務への活用</h3>
+        <ul><li>量子/PQCの<b>社内ナレッジを整備</b>、最新動向の定点観測</li><li>広告配分・レポート配信の最適化を<b>量子インスパイアドで試験</b></li><li>準備：OSS/クラウド無料枠の試用、1件の小さなPoC</li></ul></div>
+      <div class="card" style="background:#eafaf2"><h3><span class="ic g">B</span>顧客提案・案件化</h3>
+        <ul><li>対象：<b>金融・製造・物流・化学</b>のDX推進部門</li><li>課題：最適化・材料探索・将来の暗号リスク</li><li>メニュー：量子リテラシー研修、最適化PoC、<b>PQC移行診断</b>、量子/PQCオウンドメディア</li><li>KPI：配分改善率、移行完了率、リード獲得数</li></ul></div>
+      <div class="card" style="background:#fdf6ea"><h3><span class="ic o">C</span>新規サービス・事業</h3>
+        <ul><li><b>「量子レディ・コンサル」</b>をブランド化</li><li>差別化：技術を“正確に翻訳”できる数少ないマーケ会社</li><li>収益化：研修＋診断＋PoC伴走＋継続顧問</li><li>必要資源：専門ベンダー/大学提携、人材育成、教育投資</li></ul></div>
+    </div>
+    <div class="pmap" style="margin-top:22px;height:250px">
+      <div class="divx"></div><div class="divy"></div>
+      <div class="axis-x">実現性（右ほど高い）→</div>
+      <div class="dotp g" style="left:80%;top:30%">PQC移行<br>啓発・診断</div>
+      <div class="dotp" style="left:72%;top:60%">量子リテラシー<br>研修・発信</div>
+      <div class="dotp o" style="left:46%;top:34%">量子インスパイアド<br>最適化PoC</div>
+      <div class="dotp r" style="left:20%;top:72%">量子実機の<br>自社実装（非推奨）</div>
+      <span class="ql" style="left:8px;top:6px">高事業価値 × 要投資</span>
+      <span class="ql" style="right:8px;top:6px">★最優先ゾーン</span>
+      <span class="ql" style="left:8px;bottom:6px">低価値 × 難</span>
+      <span class="ql" style="right:8px;bottom:6px">着手しやすい</span>
+    </div>
+    <p class="note" style="margin-top:4px">縦軸＝事業価値（上ほど高い）、横軸＝実現性（右ほど高い）。配置は分析上の優先順位仮説。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>自社への活用提案・事業化の可能性</span><span>20 / 21</span></div>
+</section>
+
+<!-- 21 SUMMARY & REFS -->
+<section class="slide" data-nav="総括・参考資料">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Conclusion｜総括</span>
+  <div class="s-title">総括・優先アクション・参考資料</div></div></div>
+  <div class="s-body">
+    <div class="grid2" style="height:auto">
+      <div>
+        <div class="card" style="background:linear-gradient(160deg,#efecff,#e8fbfc);margin-bottom:12px"><h3><span class="ic b">◎</span>3行まとめ</h3>
+          <ul><li>QCaaSは「量子をクラウドで切り売り」する基盤。市場は急拡大だが実用はなお特定領域に限定</li><li>マーケ業務の直接親和性は低いが、<b>最適化・PQC・リテラシー発信の3つは“今”動ける接点</b></li><li>勝ち筋は量子の実装でなく<b>“翻訳者・案内人”</b>になること</li></ul></div>
+        <div class="card"><h3><span class="ic o">★</span>優先アクション（90日）</h3>
+          <ol style="padding-left:18px;font-size:13px;line-height:1.6;color:#39465c">
+            <li><b>学習</b>：IBM無料枠/OQTOPUSで触り、量子・PQCの社内勉強会を1回開催</li>
+            <li><b>棚卸し</b>：既存顧客で最適化/暗号移行ニーズのある先をリスト化</li>
+            <li><b>提案化</b>：「量子リテラシー研修＋PQC診断」の提案を1本作成</li>
+            <li><b>連携</b>：量子/PQCの専門ベンダー・大学を数社リサーチ・接触</li>
+          </ol></div>
+      </div>
+      <div>
+        <div class="card"><h3><span class="ic g">🔗</span>主な参考資料（出典）</h3>
+          <ul style="font-size:11.4px;line-height:1.55">
+            <li>The Business Research Company「QCaaS Global Market Report」(2026-09) ― 市場規模・CAGR</li>
+            <li>IBM Quantum Blog「QDC 2026」/ 大規模FTQCロードマップ ― Nighthawk・Starling</li>
+            <li>Google Quantum AI / Wikipedia「Willow processor」― 誤り訂正・Quantum Echoes</li>
+            <li>quantumcomputingcost.com / 各社公式価格ページ ― 課金・実勢価格</li>
+            <li>AWS Braket / Azure Quantum / IBM Quantum 各公式ドキュメント</li>
+            <li>大阪大学 ResOU(2025-03-24, 2025-07-28)／富士通プレスリリース ― OQTOPUS・国産機</li>
+            <li>三菱商事「三菱ケミカルとMUFG」記事(2025-07) ― 国内PoC</li>
+            <li>NIST ポスト量子暗号(PQC)標準（2024確定）</li>
+            <li>quantumzeitgeist.com / itechguides.com ― 2026年 各社比較</li>
+          </ul>
+        </div>
+        <div class="note" style="margin-top:10px">調査時点：2026年12月。情報公開時期は各出典に記載。市場規模・将来予測は推計および分析上の予測を含み、事実と区別して記載した。価格・性能値は各社の公開値/目標値であり変動しうる。国内産業導入は確認できた範囲での記述で、非公開事例の存在は否定しない。</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>総括・優先アクション・参考資料</span><span>21 / 21</span></div>
+</section>
+
+</div>
+<script>
+  let slides=[],cur=0;
+  function render(){
+    slides=Array.from(document.querySelectorAll('.slide'));
+    const sel=document.getElementById('jump');
+    sel.innerHTML=slides.map((s,i)=>`<option value="${i}">${String(i+1).padStart(2,'0')}. ${s.dataset.nav||''}</option>`).join('');
+    show(0);
+  }
+  function show(i){
+    cur=Math.max(0,Math.min(i,slides.length-1));
+    slides[cur].scrollIntoView({behavior:'smooth',block:'center'});
+    document.getElementById('pg').textContent=(cur+1)+' / '+slides.length;
+    document.getElementById('jump').value=cur;
+  }
+  function next(){show(cur+1);} function prev(){show(cur-1);}
+  function goTo(v){show(parseInt(v));}
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();next();}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev();}
+  });
+  window.addEventListener('scroll',()=>{
+    let best=0,bd=1e9;const mid=window.scrollY+window.innerHeight/2;
+    slides.forEach((s,i)=>{const c=s.offsetTop+s.offsetHeight/2;const d=Math.abs(c-mid);if(d<bd){bd=d;best=i;}});
+    cur=best;document.getElementById('pg').textContent=(cur+1)+' / '+slides.length;document.getElementById('jump').value=cur;
+  },{passive:true});
+  window.addEventListener('DOMContentLoaded',render);
+</script>
+</body>
+</html>

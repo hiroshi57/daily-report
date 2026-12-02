@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>フロンティアAI 市場動向・ビジネス活用分析レポート</title>
+<style>
+  :root{
+    --navy:#0f2747; --navy2:#16365e; --blue:#1b4b8f; --blue-l:#4a79c4;
+    --accent:#e8873a; --accent-d:#c96d24; --teal:#1f8a7a;
+    --line:#dbe2ec; --bg:#eef1f6; --ink:#1a2332; --mut:#5a6b82;
+    --ok:#2e7d52; --warn:#c0392b; --soft:#f6f9fc;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{background:var(--bg);color:var(--ink);font-family:"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased;}
+  .deck{max-width:1180px;margin:0 auto;padding:22px 16px 110px;}
+  .slide{
+    position:relative; background:#fff; border-radius:14px; margin:0 auto 26px;
+    width:100%; aspect-ratio:16/9; box-shadow:0 6px 24px rgba(15,39,71,.10);
+    overflow:hidden; display:flex; flex-direction:column;
+  }
+  .pad{padding:40px 52px 56px;flex:1;display:flex;flex-direction:column;min-height:0;}
+  .slide .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent-d);text-transform:uppercase;margin-bottom:8px;}
+  .slide h2{font-size:27px;color:var(--navy);font-weight:800;line-height:1.3;margin-bottom:4px;}
+  .slide h2 .u{border-bottom:4px solid var(--accent);padding-bottom:3px;}
+  .lead{font-size:15px;color:var(--mut);margin:8px 0 18px;max-width:92%;}
+  .pageno{position:absolute;right:22px;bottom:14px;font-size:12px;color:#9aa8bc;font-variant-numeric:tabular-nums;}
+  .brandbar{position:absolute;left:0;top:0;height:6px;width:100%;background:linear-gradient(90deg,var(--navy),var(--blue),var(--accent));}
+  .foot{position:absolute;left:22px;bottom:14px;font-size:11px;color:#b3bdca;}
+
+  .cols{display:flex;gap:22px;flex:1;min-height:0;}
+  .col{flex:1;min-width:0;}
+  .card{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px 18px;}
+  .card h3{font-size:15px;color:var(--navy);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+  .chip{display:inline-block;background:var(--navy);color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:2px 11px;}
+  .chip.b{background:var(--blue);} .chip.o{background:var(--accent-d);} .chip.t{background:var(--teal);} .chip.g{background:#6b7b92;}
+  ul{list-style:none;}
+  ul.lst li{position:relative;padding:3px 0 3px 18px;font-size:13.5px;}
+  ul.lst li::before{content:"";position:absolute;left:2px;top:12px;width:6px;height:6px;border-radius:50%;background:var(--accent);}
+  ul.num{counter-reset:n;}
+  ul.num li{position:relative;padding:4px 0 4px 30px;font-size:13.5px;counter-increment:n;}
+  ul.num li::before{content:counter(n);position:absolute;left:0;top:4px;width:20px;height:20px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff;}
+  th{background:var(--navy);color:#fff;padding:8px 10px;text-align:left;font-weight:600;font-size:12px;}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tr:nth-child(even) td{background:#f8fafc;}
+  .hl{color:var(--accent-d);font-weight:700;}
+  .mut{color:var(--mut);} .sm{font-size:12px;} .xs{font-size:11px;}
+  .pill{display:inline-block;padding:1px 7px;border-radius:5px;font-size:11px;font-weight:700;}
+  .p-ok{background:#e4f3ea;color:var(--ok);} .p-mid{background:#fdf0dd;color:var(--accent-d);} .p-low{background:#fde8e6;color:var(--warn);}
+  .src{font-size:10.5px;color:#9aa8bc;margin-top:auto;padding-top:10px;}
+  .kpi{display:flex;gap:14px;flex-wrap:wrap;}
+  .kpi .box{flex:1;min-width:120px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:9px;padding:12px 14px;}
+  .kpi .box .n{font-size:22px;font-weight:800;color:var(--navy);}
+  .kpi .box .l{font-size:11.5px;color:var(--mut);}
+
+  .cover{background:radial-gradient(1200px 600px at 80% -10%,#1d4b8c 0%,#0f2747 55%,#0a1b33 100%);color:#fff;}
+  .cover .pad{justify-content:center;}
+  .cover .eyebrow{font-size:14px;letter-spacing:.22em;color:#9bc0f0;font-weight:700;margin-bottom:18px;}
+  .cover h1{font-size:46px;line-height:1.22;font-weight:800;margin-bottom:10px;}
+  .cover h1 em{font-style:normal;color:var(--accent);}
+  .cover .sub{font-size:17px;color:#cfe0f5;max-width:80%;margin-bottom:28px;}
+  .cover .metaline{font-size:13px;color:#9db6d6;border-top:1px solid rgba(255,255,255,.18);padding-top:16px;}
+  .cover .series{position:absolute;right:52px;top:40px;text-align:right;font-size:12px;color:#8fb0da;}
+
+  .flow{display:flex;align-items:stretch;gap:0;}
+  .flow .n{flex:1;background:#fff;border:1.5px solid var(--blue-l);border-radius:9px;padding:10px 8px;text-align:center;font-size:12px;font-weight:600;color:var(--navy);display:flex;flex-direction:column;justify-content:center;}
+  .flow .n small{display:block;font-weight:400;color:var(--mut);font-size:10.5px;margin-top:3px;}
+  .flow .ar{display:flex;align-items:center;color:var(--accent);font-weight:800;padding:0 7px;}
+  .stack{display:flex;flex-direction:column;gap:7px;}
+  .layer{border-radius:8px;padding:9px 13px;color:#fff;font-size:13px;font-weight:600;}
+  .barrow{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:12.5px;}
+  .barrow .lbl{width:150px;flex:none;color:var(--navy);font-weight:600;}
+  .barrow .track{flex:1;background:#eef2f7;border-radius:8px;overflow:hidden;}
+  .barrow .fill{height:15px;border-radius:8px;background:linear-gradient(90deg,var(--blue-l),var(--accent));}
+
+  .matrix td,.matrix th{text-align:center;}
+  .m5{background:#1f8a7a;color:#fff;font-weight:700;}
+  .m4{background:#49a58f;color:#fff;font-weight:700;}
+  .m3{background:#f0c674;color:#5a4a1a;font-weight:700;}
+  .m2{background:#eaa05a;color:#fff;font-weight:700;}
+  .m1{background:#d98b86;color:#fff;font-weight:700;}
+
+  .road{display:flex;gap:14px;}
+  .road .ph{flex:1;border-radius:10px;padding:14px;color:#fff;}
+  .road .ph h4{font-size:14px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.3);padding-bottom:6px;}
+  .road .ph ul li{font-size:12px;padding:2px 0 2px 14px;}
+  .road .ph ul li::before{background:#fff;}
+
+  .chart{display:flex;align-items:flex-end;gap:5px;height:190px;padding:10px 6px 0;}
+  .chart .colg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+  .chart .cbar{width:66%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--blue-l),var(--blue));}
+  .chart .cbar.acc{background:linear-gradient(180deg,#f0a862,var(--accent-d));}
+  .chart .cval{font-size:11px;font-weight:700;color:var(--navy);margin-bottom:4px;}
+  .chart .cx{font-size:11px;color:var(--mut);margin-top:6px;}
+
+  .navbar{position:fixed;left:0;right:0;bottom:0;background:rgba(15,39,71,.96);backdrop-filter:blur(6px);color:#fff;display:flex;align-items:center;gap:14px;padding:9px 18px;z-index:50;box-shadow:0 -2px 14px rgba(0,0,0,.2);}
+  .navbar .title{font-size:12.5px;font-weight:600;color:#cfe0f5;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .navbar button{background:var(--accent);color:#fff;border:none;border-radius:7px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;}
+  .navbar button:disabled{opacity:.4;cursor:default;}
+  .navbar .idx{font-size:12.5px;min-width:70px;text-align:center;font-variant-numeric:tabular-nums;}
+  .navbar select{background:#1b365e;color:#fff;border:1px solid #2f4d79;border-radius:7px;padding:6px 8px;font-size:12px;max-width:260px;}
+  .mode{background:#1b365e!important;}
+
+  @media print{
+    body{background:#fff;}
+    .deck{max-width:none;padding:0;}
+    .navbar{display:none;}
+    .slide{box-shadow:none;border:1px solid #ccc;border-radius:0;margin:0;page-break-after:always;width:100%;aspect-ratio:auto;height:100vh;}
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 COVER -->
+<section class="slide cover" data-title="表紙">
+  <span class="brandbar"></span>
+  <div class="series">AIバズワード解説シリーズ<br>Vol.18 ／ 2026-12-02</div>
+  <div class="pad">
+    <div class="eyebrow">AI TECHNOLOGY × BUSINESS INSIGHT</div>
+    <h1>フロンティアAI<br><em>Frontier AI</em></h1>
+    <div class="sub">AI開発の「最先端」に位置する最も高性能なモデル群。<br>各社が数十億ドル規模の投資で競う、AI業界の"主戦場"を読み解く。</div>
+    <div class="metaline">市場動向調査およびビジネス活用分析レポート ／ 全20ページ<br>調査時点：2026年12月2日 ／ 対象：経営層・マーケティング責任者・営業担当者</div>
+  </div>
+  <div class="foot">Digital Identity Inc. ／ AI推進室</div>
+</section>
+
+<!-- 2 EXEC SUMMARY -->
+<section class="slide" data-title="エグゼクティブサマリー">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Executive Summary</span>
+    <h2>結論：競争の主戦場は<span class="u">「最先端モデルそのもの」</span>にある</h2>
+    <div class="cols">
+      <div class="col" style="flex:1.15">
+        <div class="card" style="margin-bottom:12px;">
+          <h3><span class="chip o">要点</span>3行サマリー</h3>
+          <ul class="num">
+            <li><b>フロンティアAI</b>とは、AI開発の最先端にある、最も高性能で汎用的な基盤モデル群（およびそれを開発する企業・取り組み）の総称。GPT・Claude・Geminiなどが該当する。</li>
+            <li>開発は<b>巨額の計算資源と資本を要し、少数の"フロンティアラボ"に集中</b>。2025〜2026年は性能向上と価格競争が同時進行し、企業が使う"AIの土台"が急速に刷新された。</li>
+            <li>性能が社会影響力に直結するため、<b>安全性枠組み（Frontier Safety Framework）と規制（EU AI Act等）</b>が整備段階に。期待と同時にリスク管理が主要論点となっている。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span class="chip b">示唆</span>自社（デジタルマーケ企業）への含意</h3>
+          <ul class="lst">
+            <li>フロンティアAIは「自社で作るもの」ではなく「賢く選び・組み合わせ・使いこなす」対象。<b>モデル選定・最適化・乗り換え設計</b>が新たな付加価値になる。</li>
+            <li>最先端性能を前提に、調査・制作・運用など提供サービスの"できることの上限"が引き上がる。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="kpi" style="flex-direction:column;">
+          <div class="box"><div class="n">$312億</div><div class="l">基盤モデル市場規模（2026年・世界／Mordor Intelligence推計）</div></div>
+          <div class="box" style="border-top-color:var(--accent)"><div class="n">30.8%</div><div class="l">基盤モデル市場の年平均成長率（CAGR, 2026–2031予測／同社）</div></div>
+          <div class="box" style="border-top-color:var(--warn)"><div class="n">12社</div><div class="l">「フロンティアAI安全性枠組み」を公表した主要開発企業の数（2026/12時点・arXiv調査）</div></div>
+        </div>
+        <div class="card" style="margin-top:12px;">
+          <h3><span class="chip g">注意</span>前提</h3>
+          <p class="sm mut">「フロンティアAI」に単一の公式定義はなく、<b>性能の"最先端"は時間とともに移動する相対概念</b>。市場規模も定義（基盤モデル／AIソフト全体）で大きく異なる。出典と定義を明記して扱う。詳細はP20参照。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：Stanford HAI「What is a frontier model」, Mordor Intelligence「Foundation Model Market」(2026), arXiv:2512.01166。※詳細・URLはP20。</div>
+  </div>
+  <span class="pageno">2 / 20</span>
+</section>
+
+<!-- 3 WHY NOW -->
+<section class="slide" data-title="なぜ今注目されるのか">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Context</span>
+    <h2>なぜ今、<span class="u">「フロンティアAI」という括り</span>が重要なのか</h2>
+    <p class="lead">生成AIやエージェントなど"応用"の話題が先行する一方、それらすべての土台＝最先端モデルを誰がどう握るかが、AI業界の競争・投資・規制の中心軸になっている。</p>
+    <div class="cols">
+      <div class="col">
+        <div class="card">
+          <h3><span class="chip">背景①</span>応用の性能は"土台"で決まる</h3>
+          <ul class="lst">
+            <li>エージェント・RAG・自動化などの応用品質は、結局<b>基盤となるフロンティアモデルの賢さ</b>に強く依存する。</li>
+            <li>最先端モデルの進化が、提供サービスの上限を直接押し上げる。</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top:12px;">
+          <h3><span class="chip b">背景②</span>巨額投資と寡占の構図</h3>
+          <ul class="lst">
+            <li>開発には膨大な計算資源・データ・資金が必要で、担い手は少数の"フロンティアラボ"に集中。</li>
+            <li>2026年のAI関連投資は世界で1兆ドル超との試算もあり、経済・株式市場の焦点に。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3><span class="chip o">背景③</span>性能＝社会影響力＝規制対象</h3>
+          <ul class="lst">
+            <li>最先端モデルは便益も大きいが、悪用・制御不能・安全性のリスクも大きい。</li>
+            <li>EU AI Actの「システミックリスク」規定や各国枠組みが"フロンティア"を名指しで対象化。</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top:12px;background:#0f2747;color:#fff;border-color:#0f2747;">
+          <h3 style="color:#fff"><span class="chip o">だから</span>結論</h3>
+          <p class="sm" style="color:#d6e3f5">個別ツールを追うだけでなく、<b style="color:var(--accent)">"最先端モデルの地図"を把握して選び取る力</b>が、AI活用の巧拙を分ける。これがフロンティアAIを押さえるべき理由。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：Goldman Sachs「AI投資1兆ドル超」見通し(2026), EU AI Act 関連文書／分析：当社。</div>
+  </div>
+  <span class="pageno">3 / 20</span>
+</section>
+
+<!-- 4 DEFINITION -->
+<section class="slide" data-title="基本解説（定義）">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Basics</span>
+    <h2>基本解説：<span class="u">フロンティアAIとは</span></h2>
+    <div class="cols">
+      <div class="col" style="flex:1.1">
+        <div class="card">
+          <h3><span class="chip">定義</span>ひとことで</h3>
+          <p style="font-size:15px;"><b>AI開発の最先端（フロンティア）に位置する、最も高性能で汎用的な大規模AIモデル</b>。特定用途ではなく幅広いタスクをこなし、開発に巨大な計算資源とデータを要する。</p>
+          <p class="sm mut" style="margin-top:8px;">※「フロンティア（frontier）」＝最前線・開拓地。性能の"最前線"にあるモデル、の意。該当ラインは技術進化とともに前進する<b>相対的な概念</b>。</p>
+        </div>
+        <div class="card" style="margin-top:12px;">
+          <h3><span class="chip b">たとえ</span>「市販車」と「F1マシン」</h3>
+          <p class="sm">多くのAIが用途に最適化された<b>市販車</b>だとすれば、フロンティアAIは性能の限界に挑む<b>F1マシン</b>。最高速（能力）を競い、莫大な開発費がかかり、そこで生まれた技術が後から市販車（普及モデル）へ降りてくる。</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="height:100%;">
+          <h3><span class="chip o">3つの特徴</span>フロンティアと呼ぶ条件</h3>
+          <table style="margin-top:4px;">
+            <tr><th>特徴</th><th>内容</th></tr>
+            <tr><td><b>① 最先端の性能</b></td><td>その時点で到達可能な最高水準の能力を持つ</td></tr>
+            <tr><td><b>② 汎用・広範</b></td><td>特定タスク専用でなく、多様で複雑な課題に対応</td></tr>
+            <tr><td><b>③ 巨大な資源</b></td><td>学習に膨大な計算資源・データ・資金を要する</td></tr>
+          </table>
+          <p class="sm mut" style="margin-top:8px;">Stanford HAIは「AI開発の<b>先端にある、高性能で汎用的なモデル</b>」と定義。公式な単一基準はなく、コンピュート量（例：EU規制は学習計算量が閾値超のモデルを特別扱い）で線引きする動きもある。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：Stanford HAI「What is a frontier model」, Palo Alto Networks「What Is Frontier AI」, EU AI Act(GPAIモデル規定)。</div>
+  </div>
+  <span class="pageno">4 / 20</span>
+</section>
+
+<!-- 5 HOW IT WORKS -->
+<section class="slide" data-title="仕組みと動作イメージ">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">How it works</span>
+    <h2>仕組み：<span class="u">「大規模事前学習→調整→推論」でつくられる</span></h2>
+    <p class="lead">フロンティアモデルは、膨大なデータでの事前学習を土台に、人間の好みへの調整や推論能力の付与を重ねて"最先端"に到達する。近年は規模拡大だけでなく、学習・推論の工夫が性能を押し上げている。</p>
+    <div class="flow" style="margin-bottom:16px;">
+      <div class="n">① 大量データ収集<small>Web・書籍・コード等</small></div>
+      <div class="ar">→</div>
+      <div class="n">② 事前学習<small>巨大計算基盤で学習</small></div>
+      <div class="ar">→</div>
+      <div class="n">③ 調整(後学習)<small>人の好み・安全性に合わせる</small></div>
+      <div class="ar">→</div>
+      <div class="n">④ 推論強化<small>「考えてから答える」</small></div>
+      <div class="ar">→</div>
+      <div class="n" style="border-color:var(--accent);background:#fff6ee;">⑤ 提供<small>API・製品で利用</small></div>
+    </div>
+    <div class="cols">
+      <div class="col">
+        <div class="card">
+          <h3><span class="chip b">規模</span>スケーリング則</h3>
+          <p class="sm">「データ・計算量・モデルサイズを増やすほど賢くなる」という経験則が開発を牽引。だが近年は<b>規模一辺倒から、学習手法・推論の工夫へ</b>比重が移りつつある。</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3><span class="chip t">推論</span>考えてから答える</h3>
+          <p class="sm">答えを出す前に内部で<b>段階的に思考（reasoning）</b>するモデルが主流化。数学・コード・多段タスクの精度が向上し、エージェント用途を下支えする。</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3><span class="chip o">入出力</span>マルチモーダル</h3>
+          <p class="sm">テキストに加え<b>画像・音声・動画</b>を扱うモデルが標準化。長い文脈（数十万〜100万トークン級）を一度に処理できるものも増えた。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：各社技術文書・モデルカード(OpenAI/Anthropic/Google 2025–2026), Artificial Analysis「State of AI」(2025)／図解：当社整理。</div>
+  </div>
+  <span class="pageno">5 / 20</span>
+</section>
+
+<!-- 6 VS -->
+<section class="slide" data-title="従来・他モデルとの違い">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Comparison</span>
+    <h2>違い：<span class="u">フロンティア／汎用／小型・特化／オープンの位置づけ</span></h2>
+    <p class="lead">「AIモデル」と一口に言っても、狙う性能・コスト・用途は様々。フロンティアAIは<b>性能の最前線</b>を担うが、実務では必ずしも全業務に最適とは限らない。</p>
+    <table>
+      <tr><th style="width:17%">観点</th><th>フロンティアモデル</th><th>小型・軽量モデル</th><th>特化型モデル(DSLM等)</th><th>オープンウェイト</th></tr>
+      <tr><td><b>性能の狙い</b></td><td class="hl">最先端・最高性能</td><td>十分な性能を低コストで</td><td>特定領域で高精度</td><td>自由度・自社管理</td></tr>
+      <tr><td><b>コスト</b></td><td><span class="pill p-low">高い(高機能)</span></td><td><span class="pill p-ok">安い・速い</span></td><td><span class="pill p-mid">中</span></td><td><span class="pill p-mid">自社運用次第</span></td></tr>
+      <tr><td><b>汎用性</b></td><td>非常に広い</td><td>やや限定</td><td>狭い(専門特化)</td><td>モデルによる</td></tr>
+      <tr><td><b>向く用途</b></td><td class="hl">難問・多段推論・複雑生成</td><td>大量・定型処理</td><td>医療・法務・金融等</td><td>機密・オンプレ・改造</td></tr>
+      <tr><td><b>提供形態</b></td><td>主にAPI・クラウド</td><td>API/端末内蔵</td><td>API・組込</td><td>重みを配布(自前運用可)</td></tr>
+    </table>
+    <p class="sm mut" style="margin-top:10px;">※排他ではなく<b>使い分け</b>が実務の要。難しい工程はフロンティア、量をこなす工程は小型、機密はオープンウェイト、専門領域は特化型——と"適材適所"で組むのが費用対効果に優れる。関連レポート「DSLM」「オープンウェイトモデル」参照。</p>
+    <div class="src">出典：DataCamp「Frontier models」, 各社モデル解説(2025–2026)／整理：当社。当プロジェクト既存レポート「DSLM」「オープンウェイトモデル」。</div>
+  </div>
+  <span class="pageno">6 / 20</span>
+</section>
+
+<!-- 7 RELATED -->
+<section class="slide" data-title="関連技術・概念">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Related tech</span>
+    <h2>関連技術・概念：<span class="u">フロンティアAIを取り巻く用語地図</span></h2>
+    <p class="lead">フロンティアAIは単独の技術ではなく、基盤モデル・LLM・推論・エージェント等が重なる"最上位の括り"。混同されやすい近接用語を整理する。</p>
+    <div class="cols">
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;">
+          <h3><span class="chip b">上位概念</span>基盤モデル／LLM</h3>
+          <ul class="lst sm">
+            <li><b>基盤モデル(Foundation Model)：</b>大量データで広く学習し、多用途に転用できるモデルの総称。</li>
+            <li><b>LLM(大規模言語モデル)：</b>言語を扱う基盤モデル。フロンティアモデルの多くがこれ。</li>
+            <li><b>フロンティアは「その中で最先端のもの」</b>という位置づけ。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span class="chip t">能力の付与</span>推論・マルチモーダル</h3>
+          <p class="sm"><b>推論モデル：</b>考えてから答え、難問に強い。<b>マルチモーダル：</b>画像・音声・動画も扱う。いずれもフロンティアモデルの標準装備になりつつある。</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;">
+          <h3><span class="chip o">応用層</span>エージェント／RAG</h3>
+          <ul class="lst sm">
+            <li><b>エージェンティックAI：</b>フロンティアモデルを"頭脳"に自律実行(既存レポートVol.17)。</li>
+            <li><b>RAG／コンテキスト設計：</b>社内知識を与えて精度を高める土台技術。</li>
+          </ul>
+        </div>
+        <div class="card" style="background:#fff6ee;border-color:#f2d2ae;">
+          <h3><span class="chip o">守り</span>安全性・規制の層</h3>
+          <p class="sm"><b>フロンティア安全性枠組み・AIガードレール・EU AI Act</b>など。最先端ゆえに"安全に扱う仕組み"がセットで議論される(既存レポート「AIガードレール」参照)。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：Cisco/Stanford HAI 用語解説(2025–2026)／整理：当社。当プロジェクト既存レポート「エージェンティックAI」「コンテキストエンジニアリング」「AIガードレール」。</div>
+  </div>
+  <span class="pageno">7 / 20</span>
+</section>
+
+<!-- 8 PLAYERS -->
+<section class="slide" data-title="主要プレイヤー動向">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Players</span>
+    <h2>主要プレイヤー：<span class="u">少数の"フロンティアラボ"＋資本・国産の三層</span></h2>
+    <p class="lead">開発を担うのは、巨大な計算資源を持つ一握りの企業。2026年は米大手数社（PitchBookが"Frontier Five"と呼ぶ構図）を軸に、クラウド・資本と、国産勢が周囲を固める（各社公表情報による）。</p>
+    <div class="cols">
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;"><h3><span class="chip">フロンティアラボ</span>最先端モデルの開発元</h3>
+          <ul class="lst sm">
+            <li><b>OpenAI：</b>GPT系（GPT-5系）。対話・エージェント・開発者基盤を広く展開。</li>
+            <li><b>Anthropic：</b>Claude系（Opus/Sonnet/Haiku）。安全性と長時間タスクの安定性を重視。</li>
+            <li><b>Google DeepMind：</b>Gemini系（Gemini 3系）。超長文脈・マルチモーダル・Workspace統合。</li>
+            <li><b>xAI：</b>Grok系。X(旧Twitter)連携と高速な開発サイクル。</li>
+            <li><b>Meta：</b>Llama系。<b>オープンウェイト</b>戦略で普及を狙う。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;"><h3><span class="chip b">クラウド・資本</span>基盤と資金を供給</h3>
+          <ul class="lst sm">
+            <li><b>Microsoft：</b>OpenAIと提携、Azure上で提供。Copilotへ統合。</li>
+            <li><b>AWS／Google Cloud：</b>Bedrock/Vertexで各社モデルを供給。Amazonは自社Nova系も。</li>
+            <li><b>NVIDIA：</b>学習・推論を支えるGPUで事実上の"土台の土台"。</li>
+          </ul>
+        </div>
+        <div class="card"><h3><span class="chip o">国産・新興</span>日本と中国勢</h3>
+          <ul class="lst sm">
+            <li><b>国内：</b>NTT(tsuzumi)・ELYZA・Preferred Networks・Sakana AI等が日本語特化・独自路線。</li>
+            <li><b>中国勢：</b>DeepSeek等が高性能オープンモデルで台頭し、コスト競争を加速。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：PitchBook「Ranking the AI Giants / Frontier Five」(Q1 2026), 各社公式発表・製品ページ(2025–2026)。企業別比較はP9。※モデル版数は更新が速い。</div>
+  </div>
+  <span class="pageno">8 / 20</span>
+</section>
+
+<!-- 9 COMPARISON TABLE -->
+<section class="slide" data-title="競合各社モデル比較">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Vendor map</span>
+    <h2>競合比較：<span class="u">主要フロンティアモデル（調査時点）</span></h2>
+    <table>
+      <tr><th style="width:13%">開発元</th><th style="width:20%">主力モデル(系列)</th><th>特徴・強み</th><th style="width:18%">提供・戦略</th><th style="width:12%">ライセンス</th></tr>
+      <tr><td><b>OpenAI</b></td><td>GPT-5 系</td><td>汎用性能と開発者エコシステム、エージェント基盤</td><td>API/ChatGPT/Microsoft連携</td><td>クローズド</td></tr>
+      <tr><td><b>Anthropic</b></td><td>Claude（Opus/Sonnet/Haiku）</td><td>安全性・長時間タスクの安定、MCP提唱</td><td>API/クラウド各社/業務連携</td><td>クローズド</td></tr>
+      <tr><td><b>Google DeepMind</b></td><td>Gemini 3 系</td><td>超長文脈、音声・動画含むマルチモーダル</td><td>Vertex/Workspace統合</td><td>クローズド</td></tr>
+      <tr><td><b>xAI</b></td><td>Grok 4 系</td><td>高速開発、X連携、リアルタイム性</td><td>API/X内蔵</td><td>クローズド</td></tr>
+      <tr><td><b>Meta</b></td><td>Llama 系</td><td>自社運用・改造しやすいオープン戦略</td><td>重み配布(自前運用可)</td><td class="hl">オープンウェイト</td></tr>
+      <tr><td><b>DeepSeek(中)</b></td><td>DeepSeek 系</td><td>高性能×低コストで価格破壊を主導</td><td>重み配布/API</td><td class="hl">オープンウェイト</td></tr>
+      <tr><td><b>国内(NTT/ELYZA他)</b></td><td>tsuzumi / ELYZA 等</td><td>日本語・国内業務・軽量/オンプレ適性</td><td>国内向けAPI/オンプレ</td><td>各社による</td></tr>
+    </table>
+    <p class="sm mut" style="margin-top:10px;">※各社の公開情報に基づく定性整理。<b>モデルの版数・性能・価格は数週間単位で更新</b>されるため、採用時は必ず最新の公式情報・ベンチマーク(Artificial Analysis等)を確認。優劣ランキングではない。</p>
+    <div class="src">出典：各社公式(2025–2026), daily.dev「Frontier Model Comparison」(2026), Artificial Analysis。※個別の最新ベンチ・価格は未精査。</div>
+  </div>
+  <span class="pageno">9 / 20</span>
+</section>
+
+<!-- 10 DOMESTIC -->
+<section class="slide" data-title="国内の動向・事例">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Japan</span>
+    <h2>国内の動向：<span class="u">「海外フロンティア活用」＋「国産モデル育成」の二段構え</span></h2>
+    <p class="lead">日本企業の多くは海外フロンティアモデルをAPIで活用しつつ、主権・日本語・機密対応の観点から国産モデルの開発・導入も並行（各社・政府公表情報による）。</p>
+    <div class="cols">
+      <div class="col">
+        <div class="card">
+          <h3><span class="chip">活用側</span>海外モデルを業務へ</h3>
+          <ul class="lst sm">
+            <li>大手企業・金融・製造が、GPT/Claude/Geminiを社内業務・顧客対応に導入（各社公表）。</li>
+            <li>クラウド(Azure/AWS/Google Cloud)経由で、セキュリティ要件に配慮して利用する形が主流。</li>
+            <li>SIer各社(NTTデータ・富士通・日立・NEC等)が実装・運用支援を提供。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3><span class="chip b">開発側</span>国産フロンティアの模索</h3>
+          <ul class="lst sm">
+            <li><b>NTT「tsuzumi」</b>、<b>ELYZA</b>、<b>Preferred Networks</b>、<b>Sakana AI</b>等が独自モデルを展開。</li>
+            <li>経産省/NEDOの<b>GENIAC</b>等、計算資源・開発を支援する国策も進行。</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top:12px;background:#fff6ee;border-color:#f2d2ae;">
+          <h3><span class="chip o">示唆</span>国内の機会</h3>
+          <p class="sm">国内は<b>「最適なモデルを選び・安全に組み込む」支援</b>に受託機会が集まりやすい。純粋な開発競争は資本力で難しく、<b>活用・接続・ガバナンス層</b>が現実的な主戦場。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：NTT/ELYZA/PFN/Sakana AI 各社公式, 経産省・NEDO「GENIAC」関連(2024–2026)。※各社の導入規模・定量効果は未確認(確認できず)。</div>
+  </div>
+  <span class="pageno">10 / 20</span>
+</section>
+
+<!-- 11 GLOBAL -->
+<section class="slide" data-title="海外の動向・投資">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Global</span>
+    <h2>海外の動向：<span class="u">「性能競争」と「巨額インフラ投資」の加速</span></h2>
+    <div class="cols">
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;">
+          <h3><span class="chip">競争</span>数週間単位でトップが入れ替わる</h3>
+          <p class="sm">2025〜2026年は各社が相次いで新世代モデルを投入し、ベンチマーク上位が頻繁に交代。<b>「最先端」の座は固定されず、価格も急速に低下</b>。中国オープンモデルの台頭がコスト競争を一段と激化させた。</p>
+        </div>
+        <div class="card">
+          <h3><span class="chip b">安全性</span>枠組みの整備</h3>
+          <p class="sm">主要12社が<b>フロンティアAI安全性枠組み</b>を公表（Seoulサミット後）。<b>Frontier Model Forum</b>（Anthropic/Google/Microsoft/OpenAI設立）がリスク分類の共通化を進める。</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;">
+          <h3><span class="chip t">投資</span>インフラ投資の"スーパーサイクル"</h3>
+          <p class="sm">Goldman Sachsは<b>2026年のAI投資が世界で1兆ドルを超える</b>と予測。データセンター・GPU・電力への投資が急拡大し、"AIバブル"の議論も併発。</p>
+        </div>
+        <div class="card" style="background:#0f2747;color:#fff;border-color:#0f2747;">
+          <h3 style="color:#fff"><span class="chip o">論調</span>"過熱"と"持続性"の綱引き</h3>
+          <p class="sm" style="color:#d6e3f5">性能向上への期待と同時に、<b>巨額投資の回収可能性・電力制約・安全性</b>への懸念が強まる。熱狂と慎重論が同居する局面。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：Goldman Sachs(2026, AI投資見通し), BCG「Who Pays for AI Infrastructure」(2026), arXiv:2512.01166, Frontier Model Forum。※一部は二次情報・将来予測。</div>
+  </div>
+  <span class="pageno">11 / 20</span>
+</section>
+
+<!-- 12 INDUSTRY FIT -->
+<section class="slide" data-title="業界別親和性">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Industry fit</span>
+    <h2>業界・業種別の親和性<span class="mut sm" style="font-weight:400"> （定性評価：5＝高 〜 1＝低）</span></h2>
+    <p class="lead">"最先端性能"が効くのは、言語・知識・判断の難度が高い業務。逆に単純大量処理はコスト重視で小型モデルが有利——という"適材適所"が前提。</p>
+    <table class="matrix">
+      <tr><th style="width:22%;text-align:left">業界・業種</th><th>知的作業の比重</th><th>難度・非定型度</th><th>精度要求</th><th>親和性</th><th style="text-align:left;width:30%">主な使いどころ</th></tr>
+      <tr><td style="text-align:left"><b>デジタルマーケ／広告</b></td><td class="m5">5</td><td class="m4">4</td><td class="m4">4</td><td class="m5">5</td><td style="text-align:left">調査・企画・制作・分析の高度化</td></tr>
+      <tr><td style="text-align:left"><b>IT・ソフト開発</b></td><td class="m5">5</td><td class="m5">5</td><td class="m4">4</td><td class="m5">5</td><td style="text-align:left">設計・コーディング・レビュー支援</td></tr>
+      <tr><td style="text-align:left"><b>コンサル・専門サービス</b></td><td class="m5">5</td><td class="m5">5</td><td class="m4">4</td><td class="m5">5</td><td style="text-align:left">調査・資料作成・分析の生産性向上</td></tr>
+      <tr><td style="text-align:left"><b>金融・保険</b></td><td class="m4">4</td><td class="m4">4</td><td class="m5">5</td><td class="m4">4</td><td style="text-align:left">分析・文書・照会（要・強い統制）</td></tr>
+      <tr><td style="text-align:left"><b>医療・法務</b></td><td class="m5">5</td><td class="m5">5</td><td class="m5">5</td><td class="m4">4</td><td style="text-align:left">専門文書・要約（最終判断は人・特化型併用）</td></tr>
+      <tr><td style="text-align:left"><b>製造・物流</b></td><td class="m3">3</td><td class="m3">3</td><td class="m4">4</td><td class="m3">3</td><td style="text-align:left">文書・計画支援（現場制御は別技術）</td></tr>
+      <tr><td style="text-align:left"><b>単純大量処理中心</b></td><td class="m2">2</td><td class="m1">1</td><td class="m2">2</td><td class="m2">2</td><td style="text-align:left">コスト優先で小型モデルが有利</td></tr>
+    </table>
+    <div class="src">分析：当社による定性評価（公開事例の傾向からの推定）。確定的な市場データではない。</div>
+  </div>
+  <span class="pageno">12 / 20</span>
+</section>
+
+<!-- 13 PROJECT APPLICATION -->
+<section class="slide" data-title="案件への適用例">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Use cases</span>
+    <h2>具体的な案件・プロジェクトへの適用例</h2>
+    <p class="lead">フロンティアAIを前提にすると、「これまで人手でしかできなかった高度な知的作業」を受託メニュー化できる。デジタルマーケ領域で想定される案件と効果指標（KPI）。</p>
+    <table>
+      <tr><th style="width:24%">案件シナリオ</th><th style="width:30%">フロンティアAIで実現すること</th><th>想定KPI</th><th style="width:13%">難易度</th></tr>
+      <tr><td><b>高度リサーチ代行</b></td><td>大量情報の収集・読解・比較・示唆抽出を最先端モデルで高品質に</td><td>調査工数▲、網羅性・深度↑</td><td><span class="pill p-ok">低〜中</span></td></tr>
+      <tr><td><b>モデル選定・最適化コンサル</b></td><td>用途ごとに最適モデルを選定・評価し、コストと品質を両立する構成を設計</td><td>AI利用コスト▲、品質↑</td><td><span class="pill p-mid">中</span></td></tr>
+      <tr><td><b>高品質コンテンツ制作</b></td><td>企画〜長文・多言語・専門コンテンツを最先端モデルで量産・品質管理</td><td>制作リードタイム▲、本数↑</td><td><span class="pill p-ok">低〜中</span></td></tr>
+      <tr><td><b>社内ナレッジ活用基盤</b></td><td>フロンティアモデル＋RAGで社内文書を横断活用する問い合わせ基盤</td><td>検索・回答時間▲、活用率↑</td><td><span class="pill p-mid">中</span></td></tr>
+      <tr><td><b>マルチモーダル解析</b></td><td>画像・動画・音声を含む素材の解析・タグ付け・要約を自動化</td><td>処理工数▲、対応範囲↑</td><td><span class="pill p-low">中〜高</span></td></tr>
+    </table>
+    <p class="sm mut" style="margin-top:10px;">共通の成功条件：<b>①用途に対する"モデルの目利き"（最高性能＝最適とは限らない） ②コストと品質のバランス設計 ③機密データの扱い・出力の検証プロセス</b>。この"選定・最適化・検証"こそが受託価値の中核。</p>
+    <div class="src">分析：当社による想定シナリオ。KPIは一般的な期待値であり、保証値ではない。</div>
+  </div>
+  <span class="pageno">13 / 20</span>
+</section>
+
+<!-- 14 MARKETING -->
+<section class="slide" data-title="マーケ・広告・Web活用">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Marketing / Ad / Web</span>
+    <h2>マーケティング・広告・Web領域での活用</h2>
+    <p class="lead">当社の本業に直結。フロンティアAIの"性能"を前提にすると、既存業務の品質が上がるだけでなく、<b>これまで提供できなかった高度サービス</b>を商品化できる。</p>
+    <div class="cols">
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;">
+          <h3><span class="chip b">既存業務の高度化</span></h3>
+          <ul class="lst sm">
+            <li><b>市場・競合・インサイト調査：</b>最先端モデルで深い分析・示唆抽出まで。</li>
+            <li><b>広告クリエイティブ：</b>コピー・画像・動画の企画と量産、A/B案出し。</li>
+            <li><b>SEO・AIO・LLMO：</b>AI検索時代の最適化（AIに引用されるコンテンツ設計）。</li>
+            <li><b>Web制作・改善：</b>構成・原稿・コード生成で制作を高速化。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;">
+          <h3><span class="chip o">新サービス創出</span></h3>
+          <ul class="lst sm">
+            <li><b>AIモデル選定・活用コンサル：</b>顧客に最適なモデル構成と運用を設計・提供。</li>
+            <li><b>LLMO/AIO対策サービス：</b>生成AIの回答で自社が推奨される状態を作る新領域。</li>
+            <li><b>マルチモーダル解析サービス：</b>画像・動画素材の解析・分類・要約を受託。</li>
+          </ul>
+        </div>
+        <div class="card" style="background:#eef6f3;border-color:#bfe0d7;">
+          <h3><span class="chip t">キモ</span>"どのモデルを使うか"で差がつく</h3>
+          <p class="sm">同じ業務でも、<b>モデル選定・プロンプト設計・検証の質</b>で成果物の水準は大きく変わる。ここを体系化できる事業者が、提供価値で抜きん出る。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">分析：当社による活用仮説（プロジェクト指示④に基づく整理）。LLMO/AIOは当プロジェクト関連テーマ。</div>
+  </div>
+  <span class="pageno">14 / 20</span>
+</section>
+
+<!-- 15 BEFORE AFTER -->
+<section class="slide" data-title="業務プロセスの変化">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Before / After</span>
+    <h2>業務プロセスの変化：<span class="u">「自社開発」ではなく「選定・活用」が主語に</span></h2>
+    <div class="cols">
+      <div class="col">
+        <div class="card" style="height:100%;border-top:3px solid #b3bdca;">
+          <h3><span class="chip g">Before</span>単一ツール・場当たり活用</h3>
+          <ul class="lst sm">
+            <li>とりあえず1つの有名AIを全業務に使う。</li>
+            <li>性能・コストの違いを意識せず、高機能モデルを無駄に使う。</li>
+            <li>モデルが更新されても活用が旧態のまま。</li>
+            <li>難しい作業は結局人手、簡単な作業に高コスト。</li>
+            <li>どれが最適か判断できず、属人的に選定。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col" style="flex:0.2;display:flex;align-items:center;justify-content:center;">
+        <div style="font-size:30px;color:var(--accent);font-weight:800;">→</div>
+      </div>
+      <div class="col">
+        <div class="card" style="height:100%;border-top:3px solid var(--accent);background:#fff6ee;">
+          <h3><span class="chip o">After</span>適材適所の"モデル・ポートフォリオ"</h3>
+          <ul class="lst sm">
+            <li>難工程はフロンティア、量産は小型、機密はオープンと使い分け。</li>
+            <li>用途ごとにコストと品質を最適化。</li>
+            <li>新モデルが出れば評価して乗り換える仕組み。</li>
+            <li>高度な知的作業までAIが担い、人は戦略・判断へ。</li>
+            <li>選定・検証を体系化し、品質を安定・横展開。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="barrow" style="margin-top:14px;"><span class="lbl">活用高度化の射程(定性)</span><div class="track"><div class="fill" style="width:72%"></div></div><span class="sm mut">「使う」から「選び・組み・乗り換える」へ。この運用力が競争力を左右する</span></div>
+    <div class="src">分析：当社による整理。効果はタスク特性・体制に依存し、確定値ではない。</div>
+  </div>
+  <span class="pageno">15 / 20</span>
+</section>
+
+<!-- 16 MERIT / RISK -->
+<section class="slide" data-title="メリット・課題・リスク">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Pros &amp; Cons</span>
+    <h2>導入メリット・課題・リスク</h2>
+    <div class="cols">
+      <div class="col">
+        <div class="card" style="border-top:3px solid var(--ok);">
+          <h3><span class="chip t">メリット</span></h3>
+          <ul class="lst sm">
+            <li>最先端の<b>汎用性能</b>で高度な知的作業を支援。</li>
+            <li>自社開発不要、<b>API/クラウドですぐ使える</b>。</li>
+            <li>性能向上が続き、<b>サービス上限が上がり続ける</b>。</li>
+            <li>価格低下で<b>費用対効果が年々改善</b>。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="border-top:3px solid var(--accent);">
+          <h3><span class="chip o">課題・コスト</span></h3>
+          <ul class="lst sm">
+            <li><b>高機能モデルは高コスト：</b>多用すると費用が膨らむ。</li>
+            <li><b>ベンダーロックイン：</b>特定社依存のリスク。</li>
+            <li><b>更新が速い：</b>評価・乗り換えの運用負荷。</li>
+            <li>幻覚(誤情報)・出力品質のばらつき。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="border-top:3px solid var(--warn);">
+          <h3><span class="chip" style="background:var(--warn)">リスク</span></h3>
+          <ul class="lst sm">
+            <li><b>情報漏洩・データ主権：</b>機密の外部送信リスク。</li>
+            <li><b>規制対応：</b>EU AI Act等の"システミックリスク"義務。</li>
+            <li><b>安全性：</b>悪用・プロンプトインジェクション。</li>
+            <li>海外依存・地政学・供給(GPU/電力)の不確実性。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：arXiv:2512.01166(安全性枠組み評価), EU AI Act(GPAI/システミックリスク), 各種AIセキュリティ論点(2025–2026)／整理：当社。</div>
+  </div>
+  <span class="pageno">16 / 20</span>
+</section>
+
+<!-- 17 1YEAR -->
+<section class="slide" data-title="今後1年">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Outlook · 1 year</span>
+    <h2>今後1年の技術・市場動向<span class="mut sm" style="font-weight:400"> （〜2027年頃）</span></h2>
+    <div class="road">
+      <div class="ph" style="background:#1b4b8f;">
+        <h4>技術（一部は公表計画）</h4>
+        <ul class="lst">
+          <li>推論・エージェント能力の一段の向上</li>
+          <li>マルチモーダル(動画・音声)の標準化</li>
+          <li>小型高性能モデルの進化でコスト低下</li>
+        </ul>
+      </div>
+      <div class="ph" style="background:#1f8a7a;">
+        <h4>市場（分析上の予測）</h4>
+        <ul class="lst">
+          <li>価格競争が継続、オープンモデルが選択肢に</li>
+          <li>「賢さ」より「用途適合・コスト」で選ぶ動き</li>
+          <li>投資の持続性(ROI)への検証圧力が強まる</li>
+        </ul>
+      </div>
+      <div class="ph" style="background:#c96d24;">
+        <h4>企業への影響</h4>
+        <ul class="lst">
+          <li>モデル選定・乗り換え運用が常態化</li>
+          <li>規制対応(EU AI Act等)が実務課題に</li>
+          <li>「活用・最適化できる人材/事業者」の価値上昇</li>
+        </ul>
+      </div>
+    </div>
+    <p class="sm mut" style="margin-top:14px;">※各社の機能ロードマップ公表分は<b>確認できる計画</b>、市場動向は<b>分析上の予測</b>として区別。版数・時期は流動的。</p>
+    <div class="src">出典：各社ロードマップ公表分, Artificial Analysis「State of AI」(2025)／分析：当社。</div>
+  </div>
+  <span class="pageno">17 / 20</span>
+</section>
+
+<!-- 18 3YEAR -->
+<section class="slide" data-title="今後3年">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Outlook · 3 years</span>
+    <h2>今後3年の技術・市場展望<span class="mut sm" style="font-weight:400"> （〜2029年頃）</span></h2>
+    <div class="cols">
+      <div class="col" style="flex:0.95">
+        <div class="card" style="height:100%;">
+          <h3><span class="chip b">市場拡大の見通し</span>基盤モデル市場規模</h3>
+          <div style="font-weight:700;font-size:12px;color:var(--navy);margin:4px 0 2px;">基盤モデル市場規模（世界, 単位：億USD）</div>
+          <div class="chart">
+            <div class="colg"><div class="cval">217</div><div class="cbar" style="height:18%"></div><div class="cx">2025</div></div>
+            <div class="colg"><div class="cval">312</div><div class="cbar" style="height:26%"></div><div class="cx">2026</div></div>
+            <div class="colg"><div class="cval">—</div><div class="cbar" style="height:55%;opacity:.45"></div><div class="cx">…</div></div>
+            <div class="colg"><div class="cval">1193</div><div class="cbar acc" style="height:100%"></div><div class="cx">2031</div></div>
+          </div>
+          <p class="xs mut" style="margin-top:6px;">出典：Mordor Intelligence「Foundation Model Market」(2026)。2025年$21.72B→2026年$31.20B→2031年$119.29B、CAGR 30.76%(2026–2031・同社推計)。中間年は本文未記載のため点線。定義は「基盤モデル市場」。</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;">
+          <h3><span class="chip o">質的な変化（分析）</span></h3>
+          <ul class="lst sm">
+            <li>性能の"コモディティ化"が進み、<b>差は能力より「コスト・統合・信頼性」</b>へ。</li>
+            <li>オープンモデルと商用モデルの"二層構造"が定着する可能性。</li>
+            <li>規制・安全性枠組みが<b>導入の前提条件</b>になる見込み。</li>
+            <li>AGI的な超高性能の議論は続くが、企業実務は"使いこなし"が主題。</li>
+          </ul>
+        </div>
+        <div class="card" style="background:#0f2747;color:#fff;border-color:#0f2747;">
+          <h3 style="color:#fff"><span class="chip o">競争優位</span></h3>
+          <p class="sm" style="color:#d6e3f5">モデルを<b>作る側ではなく、賢く選び・組み・運用する側</b>のノウハウを資産化した事業者が、受託・サービスで優位に立つ可能性。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：Mordor Intelligence(2026)。※市場規模は調査会社により差が大きく、定義(基盤モデル/AIソフト全体)に注意。質的変化は分析上の予測。</div>
+  </div>
+  <span class="pageno">18 / 20</span>
+</section>
+
+<!-- 19 OUR BUSINESS -->
+<section class="slide" data-title="自社への活用提案">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">For Digital Identity</span>
+    <h2>自社への活用提案・事業化の可能性</h2>
+    <div class="cols">
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;border-left:4px solid var(--blue);">
+          <h3>A. 社内業務への活用</h3>
+          <ul class="lst sm">
+            <li>調査・制作・分析の各工程で、用途別に最適モデルを使い分ける"ポートフォリオ運用"を整備。</li>
+            <li>高機能モデルの"無駄使い"を見直し、コストと品質を両立。</li>
+            <li>新モデルを定期評価し、乗り換え可否を判断する社内プロセスを確立。</li>
+          </ul>
+        </div>
+        <div class="card" style="border-left:4px solid var(--teal);">
+          <h3>B. 顧客への提案・案件化</h3>
+          <ul class="lst sm">
+            <li>「AIモデル選定・活用設計」＝顧客に最適なモデル構成・運用・コスト最適化を提供。</li>
+            <li>高度リサーチ・コンテンツ制作・LLMO対策など、効果が見えやすい業務から提案。</li>
+            <li>提示KPI例：AI利用コスト削減、制作リードタイム、調査の深度・網羅性。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;border-left:4px solid var(--accent);">
+          <h3>C. 新規サービス・事業開発</h3>
+          <ul class="lst sm">
+            <li><b>AI活用コンサル(フロー)：</b>モデル選定・PoC・導入設計の初期構築。</li>
+            <li><b>運用・最適化保守(ストック)：</b>モデル評価・乗り換え・コスト監視を月額で継続受託。</li>
+            <li>収益化：初期構築(フロー)＋継続運用(ストック)の二層モデル。</li>
+          </ul>
+        </div>
+        <div class="card" style="background:#fff6ee;border:1px solid #f2d2ae;">
+          <h3><span class="chip o">優先順位</span>はじめの一歩</h3>
+          <p class="sm"><b>①自社業務で"モデル使い分け"を実践しノウハウ化→ ②選定・最適化を顧客向けメニュー化→ ③評価・乗り換えを含む月額運用へ</b>。既存の強み（マーケ×AI×運用）と地続きで実現性が高い。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">提案：当社によるもの。実現性・投資対効果・セキュリティ要件は個別検証が必要。</div>
+  </div>
+  <span class="pageno">19 / 20</span>
+</section>
+
+<!-- 20 WRAP -->
+<section class="slide" data-title="総括・参考資料">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Conclusion</span>
+    <h2>総括・優先アクション・参考資料</h2>
+    <div class="cols">
+      <div class="col" style="flex:1.1">
+        <div class="card" style="margin-bottom:10px;background:#0f2747;color:#fff;border-color:#0f2747;">
+          <h3 style="color:#fff"><span class="chip o">総括</span>一言で</h3>
+          <p class="sm" style="color:#d6e3f5">フロンティアAIは、あらゆるAI活用の<b style="color:var(--accent)">"土台"であり"性能の最前線"</b>。開発競争と巨額投資は加速する一方、多くの企業にとっての勝ち筋は"作る"ことではなく<b style="color:var(--accent)">"最適なモデルを選び・組み・運用する力"</b>。この運用力を体系化できる事業者に、内製改善と新規受託の双方で機会が開ける。</p>
+        </div>
+        <div class="card">
+          <h3><span class="chip">次の一手</span>優先アクション</h3>
+          <ul class="num">
+            <li>自社業務を棚卸しし、工程ごとに「フロンティア／小型／オープン」を使い分ける方針を定める。</li>
+            <li>主要モデルの評価基準（品質・コスト・安全性）を整備し、定期的な比較・乗り換えを仕組み化。</li>
+            <li>「AIモデル選定・活用コンサル」を顧客向けメニューとして設計し、既存クライアントで試験提案。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="height:100%;">
+          <h3><span class="chip g">参考資料</span>主な出典</h3>
+          <ul class="lst xs" style="line-height:1.45">
+            <li>Stanford HAI「What is a frontier model」(AI Definitions)</li>
+            <li>Palo Alto Networks「What Is Frontier AI」(Cyberpedia)</li>
+            <li>DataCamp「Frontier models」／ Cisco「What is a frontier model」</li>
+            <li>Mordor Intelligence「Foundation Model Market」(2026, $21.72B→$119.29B, CAGR30.76%)</li>
+            <li>PitchBook「Ranking the AI Giants / Frontier Five」(Q1 2026)</li>
+            <li>daily.dev「Frontier Model Comparison」(2026) ／ Artificial Analysis「State of AI」(2025)</li>
+            <li>arXiv:2512.01166「Evaluating AI Providers' Frontier AI Safety Frameworks」</li>
+            <li>Frontier Model Forum（リスク分類・閾値 技術報告 2025）</li>
+            <li>EU AI Act（GPAIモデル／システミックリスク規定・GPAI行動規範 2025）</li>
+            <li>Goldman Sachs「AI投資1兆ドル超」見通し ／ BCG「Who Pays for AI Infrastructure」(2026)</li>
+          </ul>
+          <p class="xs mut" style="margin-top:8px;">調査時点：2026-12-02。市場規模は定義・出典により差があり、二次情報を含む。モデル版数は更新が速く採用時は最新の公式情報を確認。</p>
+        </div>
+      </div>
+    </div>
+    <div class="foot" style="color:#9aa8bc">AIバズワード解説シリーズ Vol.18 ／ Digital Identity Inc. AI推進室</div>
+  </div>
+  <span class="pageno">20 / 20</span>
+</section>
+
+</div>
+
+<!-- NAV -->
+<div class="navbar">
+  <span class="title" id="navTitle">表紙</span>
+  <button class="mode" id="modeBtn" title="スクロール/1枚表示 切替">1枚表示</button>
+  <button id="prevBtn">◀ 前へ</button>
+  <span class="idx" id="idx">1 / 20</span>
+  <button id="nextBtn">次へ ▶</button>
+  <select id="jump"></select>
+</div>
+
+<script>
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length, cur = 0, single = false;
+  var idxEl=document.getElementById('idx'), titleEl=document.getElementById('navTitle'),
+      jump=document.getElementById('jump'), modeBtn=document.getElementById('modeBtn');
+  slides.forEach(function(s,i){
+    var o=document.createElement('option'); o.value=i;
+    o.textContent=(i+1)+'. '+(s.getAttribute('data-title')||''); jump.appendChild(o);
+  });
+  function render(){
+    idxEl.textContent=(cur+1)+' / '+total;
+    titleEl.textContent=slides[cur].getAttribute('data-title')||'';
+    jump.value=cur;
+    document.getElementById('prevBtn').disabled=(cur===0);
+    document.getElementById('nextBtn').disabled=(cur===total-1);
+    if(single){ slides.forEach(function(s,i){ s.style.display=(i===cur)?'flex':'none'; }); }
+  }
+  function go(n){ cur=Math.max(0,Math.min(total-1,n));
+    if(single){ render(); } else { slides[cur].scrollIntoView({behavior:'smooth',block:'center'}); render(); } }
+  document.getElementById('prevBtn').onclick=function(){go(cur-1);};
+  document.getElementById('nextBtn').onclick=function(){go(cur+1);};
+  jump.onchange=function(){go(parseInt(this.value,10));};
+  modeBtn.onclick=function(){
+    single=!single; modeBtn.textContent=single?'スクロール表示':'1枚表示';
+    if(single){ slides.forEach(function(s,i){ s.style.display=(i===cur)?'flex':'none'; }); }
+    else { slides.forEach(function(s){ s.style.display='flex'; }); slides[cur].scrollIntoView({block:'center'}); }
+    render();
+  };
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'){go(cur+1);}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){go(cur-1);}
+  });
+  if(!single){
+    var obs=new IntersectionObserver(function(es){
+      es.forEach(function(en){ if(en.isIntersecting){ cur=slides.indexOf(en.target); render(); } });
+    },{threshold:0.55});
+    slides.forEach(function(s){obs.observe(s);});
+  }
+  render();
+</script>
+</body>
+</html>

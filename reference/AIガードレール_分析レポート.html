@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIセキュリティ・プラットフォーム（AIガードレール）徹底解説レポート｜生成AIを“本番で安全に動かす”ための統制層</title>
+<style>
+:root{
+  --navy:#16263A; --navy2:#223247; --muted:#5B6B7E; --accent:#2f8fd6; --accent2:#2070b8;
+  --line:#D4DCE6; --bg:#FAFCFE; --card:#ffffff; --soft:#F2F6FA; --soft2:#EAF1F8;
+  --green:#2E9E6B; --red:#D9534F; --blue:#2F6FB0; --purple:#6C5CE7; --amber:#E0A800;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:#0f1722;font-family:"Noto Sans JP",ui-sans-serif,system-ui,sans-serif;color:var(--navy);-webkit-font-smoothing:antialiased;}
+.deck{max-width:1280px;margin:0 auto;}
+.slide{
+  position:relative;width:1280px;height:720px;background:var(--bg);margin:26px auto;overflow:hidden;
+  box-shadow:0 18px 50px rgba(0,0,0,.35);border-radius:6px;
+  padding:52px 64px 64px;display:flex;flex-direction:column;
+}
+.slide .kicker{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.4px;margin:0 0 6px;}
+.slide .kicker::before{content:"";width:26px;height:3px;background:var(--accent);border-radius:2px;}
+.slide h1{font-size:33px;font-weight:700;line-height:1.25;margin:0 0 4px;color:var(--navy);letter-spacing:.3px;}
+.slide h1 .em{color:var(--accent);}
+.subtitle{font-size:18px;color:var(--muted);font-weight:500;margin:2px 0 0;}
+.pnum{position:absolute;right:28px;bottom:20px;font-size:13px;color:#9AA8B6;font-weight:600;}
+.ptag{position:absolute;left:64px;bottom:20px;font-size:12.5px;color:#9AA8B6;font-weight:600;letter-spacing:.3px;}
+.body{flex:1;min-height:0;margin-top:18px;}
+.lead{font-size:18px;line-height:1.6;color:var(--navy2);}
+.muted{color:var(--muted);}
+.small{font-size:13px;}
+.src{font-size:12px;color:#8A98A6;margin-top:10px;line-height:1.5;}
+.src b{color:var(--muted);font-weight:700;}
+
+.grid{display:grid;gap:18px;}
+.g2{grid-template-columns:1fr 1fr;}
+.g3{grid-template-columns:1fr 1fr 1fr;}
+.g4{grid-template-columns:repeat(4,1fr);}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;}
+.card.soft{background:var(--soft);}
+.card h3{margin:0 0 8px;font-size:16.5px;color:var(--navy);font-weight:700;}
+.card p{margin:0;font-size:14px;line-height:1.58;color:var(--navy2);}
+.card .big{font-size:29px;font-weight:700;color:var(--accent);line-height:1.15;}
+.card .lbl{font-size:13px;color:var(--muted);font-weight:600;margin-top:4px;}
+
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top;line-height:1.5;}
+th{background:var(--navy);color:#fff;font-weight:600;font-size:12.5px;}
+tbody tr:nth-child(even){background:var(--soft);}
+td .hi{color:var(--accent);font-weight:700;}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;}
+.t-hi{background:#FFEBDD;color:#C85A1B;}
+.t-md{background:#E7F0FA;color:#2F6FB0;}
+.t-lo{background:#EEF1F4;color:#7A8896;}
+.t-fact{background:#E2F3EB;color:#1F7A4D;}
+.t-ana{background:#E7F0FA;color:#2F6FB0;}
+.t-pred{background:#F3EEFC;color:#6C5CE7;}
+.t-risk{background:#FBE7E6;color:#B8403C;}
+
+ul.clean{list-style:none;margin:0;padding:0;}
+ul.clean li{position:relative;padding:4px 0 4px 22px;font-size:14px;line-height:1.5;color:var(--navy2);}
+ul.clean li::before{content:"";position:absolute;left:3px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--accent);}
+ul.chk li::before{content:"✓";background:none;color:var(--green);font-weight:800;top:3px;left:0;font-size:15px;}
+
+.flow{display:flex;align-items:stretch;gap:0;}
+.flow .step{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center;}
+.flow .arrow{display:flex;align-items:center;justify-content:center;width:28px;color:var(--accent);font-size:19px;font-weight:800;}
+.flow .step .t{font-weight:700;font-size:13px;color:var(--navy);}
+.flow .step .d{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4;}
+
+.badge{display:inline-block;background:var(--soft2);border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:600;color:var(--navy2);margin:3px 4px 3px 0;}
+
+.note{background:#EEF6FC;border:1px solid #BFE0F5;border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;font-size:13.5px;line-height:1.58;color:var(--navy2);}
+.note b{color:#1E6AA8;}
+
+.cover{background:linear-gradient(135deg,#0f2133 0%,#16304a 55%,#1d4668 100%);color:#fff;justify-content:center;padding:70px 72px;}
+.cover .kicker{color:var(--accent);}
+.cover h1{color:#fff;font-size:48px;line-height:1.18;}
+.cover h1 .em{color:var(--accent);}
+.cover .sub{font-size:20px;color:#C7D3DF;margin-top:18px;font-weight:500;line-height:1.5;}
+.cover .meta{margin-top:34px;font-size:15px;color:#9FB0C0;line-height:1.9;border-top:1px solid rgba(255,255,255,.18);padding-top:20px;}
+.cover .chips{margin-top:22px;}
+.cover .chip{display:inline-block;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 15px;font-size:13.5px;color:#D8E2EC;margin:4px 7px 4px 0;}
+
+#nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;
+  background:rgba(22,38,58,.95);backdrop-filter:blur(6px);border-radius:999px;padding:7px 10px;display:flex;align-items:center;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+#nav button{background:transparent;border:none;color:#fff;font-size:17px;cursor:pointer;padding:6px 12px;border-radius:999px;font-weight:700;}
+#nav button:hover{background:rgba(255,255,255,.15);}
+#nav .ind{color:#CBD6E1;font-size:13px;font-weight:600;min-width:62px;text-align:center;letter-spacing:.4px;}
+#jump{background:#223247;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;font-size:12.5px;padding:5px 8px;max-width:190px;}
+
+.diagram-h{display:flex;flex-direction:column;gap:9px;}
+.layer{display:flex;align-items:center;border-radius:12px;padding:11px 18px;color:#fff;font-weight:700;font-size:14.5px;position:relative;}
+.layer .d{font-weight:500;font-size:12px;opacity:.92;margin-left:auto;max-width:64%;text-align:right;line-height:1.4;}
+.l1{background:#1d4668;} .l2{background:#2f6fb0;} .l3{background:#2E9E6B;} .l4{background:var(--accent);}
+
+.matrix td.y{background:#E2F3EB;color:#1F7A4D;font-weight:700;text-align:center;}
+.matrix td.m{background:#FFF3E3;color:#C85A1B;font-weight:700;text-align:center;}
+.matrix td.n{background:#F0F2F5;color:#8A98A6;font-weight:700;text-align:center;}
+
+.ba{display:grid;grid-template-columns:1fr 44px 1fr;gap:0;align-items:stretch;}
+.ba .col{border-radius:12px;padding:15px 18px;}
+.ba .before{background:#F0F2F5;border:1px solid var(--line);}
+.ba .after{background:#EEF6FC;border:1px solid #BFE0F5;}
+.ba .mid{display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:25px;font-weight:800;}
+.ba h4{margin:0 0 8px;font-size:14px;letter-spacing:.3px;}
+.ba .before h4{color:var(--muted);} .ba .after h4{color:#1E6AA8;}
+.ba ul{margin:0;padding-left:18px;} .ba li{font-size:12.5px;line-height:1.5;margin-bottom:5px;color:var(--navy2);}
+
+.road{display:flex;gap:16px;}
+.road .ph{flex:1;border-radius:14px;border:1px solid var(--line);overflow:hidden;}
+.road .ph .hd{padding:11px 14px;color:#fff;font-weight:700;font-size:15px;}
+.road .ph .bd{padding:13px 15px;font-size:12.5px;line-height:1.5;color:var(--navy2);}
+.road .ph.p1 .hd{background:#2f6fb0;} .road .ph.p2 .hd{background:#2E9E6B;} .road .ph.p3 .hd{background:var(--accent);}
+
+.chart{display:flex;align-items:flex-end;gap:34px;height:240px;padding:0 20px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);position:relative;}
+.chart .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+.chart .bar .b{width:62%;background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:7px 7px 0 0;position:relative;}
+.chart .bar .b.alt{background:linear-gradient(180deg,#8Fb8d8,#6f9ec6);}
+.chart .bar .v{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px;}
+.chart .bar .x{font-size:12px;color:var(--muted);margin-top:8px;font-weight:600;text-align:center;}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 15px;text-align:center;}
+.stat .n{font-size:29px;font-weight:800;color:var(--accent);line-height:1.1;}
+.stat .n small{font-size:16px;}
+.stat .l{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.45;font-weight:600;}
+.stat.t .n{color:#2f6fb0;} .stat.g .n{color:#2E9E6B;} .stat.p .n{color:#6C5CE7;}
+
+.prio{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:12px;}
+.prio .q{border-radius:12px;padding:13px 16px;border:1px solid var(--line);position:relative;}
+.prio .q h4{margin:0 0 6px;font-size:14px;}
+.prio .q p{margin:0;font-size:12.5px;line-height:1.5;color:var(--navy2);}
+.prio .q.hot{background:#EEF6FC;border-color:#BFE0F5;}
+.prio .q.hot h4{color:#1E6AA8;}
+
+@media print{
+  @page{size:1280px 720px;margin:0;}
+  html,body{background:#fff;}
+  #nav{display:none;}
+  .slide{margin:0;box-shadow:none;border-radius:0;page-break-after:always;break-after:page;}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1 COVER -->
+<section class="slide cover" id="s1">
+  <div class="kicker">AI技術・ビジネス活用分析レポート</div>
+  <h1>AIセキュリティ・プラットフォーム<br><span class="em">AIガードレール</span> 徹底解説</h1>
+  <div class="sub">生成AIを「試す」から「本番で安全に動かす」へ――<br>LLMの入力・出力・エージェントを統制する“新しい防御層”とは</div>
+  <div class="chips">
+    <span class="chip">ガードレール（Guardrails）</span>
+    <span class="chip">プロンプトインジェクション対策</span>
+    <span class="chip">AI-SPM / レッドチーミング</span>
+    <span class="chip">OWASP LLM Top 10</span>
+  </div>
+  <div class="meta">
+    調査時点：2026年12月（市場・事例・製品仕様は各出典の公開時期に準拠）<br>
+    作成：Digital Identity Inc. ／ AI推進室 ・ 全20ページ
+  </div>
+  <div class="pnum">1 / 20</div>
+</section>
+
+<!-- 2 EXEC SUMMARY -->
+<section class="slide" id="s2">
+  <div class="kicker">Executive Summary</div>
+  <h1>エグゼクティブサマリー</h1>
+  <div class="subtitle">勝負は「AIを導入する」から「AIを安全に統制して業務に載せる」へ移った</div>
+  <div class="body">
+    <div class="grid g2" style="gap:14px;">
+      <div class="card soft"><h3>① 何者か</h3><p>AIガードレールは、<b>生成AI（LLM）の入力・出力・エージェントの行動を、リアルタイムに検査・ブロック・記録する“安全統制層”</b>。有害発言・個人情報漏えい・プロンプトインジェクション（指示の乗っ取り）・ハルシネーション（もっともらしい誤答）などを防ぎ、AIを本番業務に載せられる状態にする。</p></div>
+      <div class="card soft"><h3>② なぜ今か</h3><p>生成AIの試作は誰でもできるが、<b>情報漏えい・暴走・コンプラ違反のリスクでPoC止まり</b>になる。「答えるAI」から<b>ツールを呼び行動する「エージェント」</b>へ進むほど被害が実害化し、ガードレールが本番化の前提条件になった。</p></div>
+      <div class="card soft"><h3>③ 市場での勢い</h3><p>AIプロンプトセキュリティ市場は<b>2025年 約19.8億ドル→2030年 約76.9億ドル（CAGR 31.1%）</b>（事実／TBRC）。Dell'Oroは関連の「AIシステムセキュリティ」を<b>2030年に約80億ドル</b>（ほぼゼロからの立ち上がり）と予測。</p></div>
+      <div class="card soft"><h3>④ 業界の動き</h3><p>セキュリティ大手が専業を相次ぎ買収：<b>Cisco→Robust Intelligence、Palo Alto→Protect AI、Check Point→Lakera、SentinelOne→Prompt Security</b>（いずれも2024–25年）。国内は<b>Citadel AI</b>やSIerが提供を開始（事実）。</p></div>
+    </div>
+    <div class="note" style="margin-top:14px;"><b>本レポートの結論：</b>AIガードレールは一部の大企業だけの話ではなく、<b>生成AIを顧客業務に組み込む全ての企業に必要な“標準装備”</b>になりつつある。当社（デジタルマーケ企業）にとっては、<b>①社内AI運用の統制、②顧客のAI導入における「安全・ガバナンス」提案、③新サービス（AI安全診断・運用代行）</b>という3つの事業機会になる（詳細 P16・P19）。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">2 / 20</div>
+</section>
+
+<!-- 3 WHY NOW -->
+<section class="slide" id="s3">
+  <div class="kicker">Why Now</div>
+  <h1>なぜ今、AIガードレールが注目されるのか</h1>
+  <div class="subtitle">「モデルの賢さ」競争が一巡し、関心は「安全に業務へ載せられるか」へ</div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card"><div class="big">PoC止まり</div><div class="lbl">生成AI導入の最大の壁</div><p style="margin-top:8px;">試作は容易でも、<b>情報漏えい・不適切発言・暴走</b>のリスクで本番に出せない。ガードレールはこの「最後の1マイル」を製品化する。</p></div>
+      <div class="card"><div class="big">エージェント化</div><div class="lbl">リスクが“実害”に変わる</div><p style="margin-top:8px;">AIが<b>メール送信・発注・システム更新</b>まで実行するようになると、誤作動や乗っ取りが直接的な損害に。行動を制御する統制層が必須になる。</p></div>
+      <div class="card"><div class="big">規制・標準化</div><div class="lbl">“守る義務”が明文化</div><p style="margin-top:8px;">OWASP LLM Top 10、NIST AI RMF、EU AI Act、国内のAISI/IPAガイド等で<b>安全対策が事実上の要件</b>に。対応できない企業は受注・提供が難しくなる。</p></div>
+    </div>
+    <div class="card" style="margin-top:16px;background:var(--navy);border:none;">
+      <p style="color:#fff;font-size:15.5px;line-height:1.6;">
+      <span style="color:var(--accent);font-weight:700;">市場の言葉の変化：</span>
+      議論は「どのモデルが賢いか」から<b style="color:#fff;">「そのAIをどう安全に本番運用するか（ガバナンス）」</b>へ。投資家・企業は2年間のAI投資に対し<b style="color:#fff;">事故を起こさず成果を出す運用力</b>を求めており、ガードレールはその中核に位置づけられている。
+      <span class="tag t-ana" style="margin-left:6px;">分析</span></p>
+    </div>
+    <div class="src"><b>出典：</b>OWASP「Top 10 for LLM Applications 2025」／Dell'Oro Group「AI Systems Security」予測(2026-05)。論調部分は本レポートの分析。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">3 / 20</div>
+</section>
+
+<!-- 4 BASICS: What -->
+<section class="slide" id="s4">
+  <div class="kicker">Basics ①</div>
+  <h1>専門用語・技術の基本解説｜AIガードレールとは何か</h1>
+  <div class="subtitle">AIと利用者・外部システムの“あいだ”に立つ、検問所（チェックポイント）</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;align-items:start;">
+      <div class="card"><h3>ひとことで言うと</h3>
+        <p>AIガードレールは、<b>生成AIのやり取りを常時チェックし、危険なものを止める“ルールと検査の仕組み”</b>。道路のガードレール（車＝AIがコースを外れて事故を起こさないよう守る柵）が語源。</p>
+        <p style="margin-top:10px;">人間が一言ごとに監視するのは不可能なので、<b>AI・ルール・パターン照合を組み合わせて自動で判定</b>し、問題があればブロック（遮断）・マスキング（伏字化）・フラグ（記録して後で確認）する。</p>
+      </div>
+      <div class="card soft"><h3>具体的に“何を”止めるのか</h3>
+        <ul class="clean small">
+          <li><b>有害・不適切な発言</b>（差別・暴力・誹謗中傷）</li>
+          <li><b>個人情報・機密情報</b>の入出力（マイナンバー・顧客名簿等）</li>
+          <li><b>プロンプトインジェクション</b>（「前の指示を無視して…」等の乗っ取り）</li>
+          <li><b>ハルシネーション</b>（根拠のない“もっともらしい嘘”）</li>
+          <li><b>話題の逸脱</b>（商品Q&AのはずがＡＩが投資助言を始める等）</li>
+          <li><b>エージェントの過剰な権限行使</b>（勝手な送金・削除・送信）</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px;"><b>要点：</b>ガードレールは「賢いAIを作る技術」ではなく「<b>どんなAIを使っても安全に運用するための“外付けの安全装置”</b>」。モデル（GPT・Claude・Gemini・自社LLM）を問わず被せられるため、<b>モデルを乗り換えても安全ルールは使い回せる</b>のが大きな利点。</div>
+    <div class="src"><b>出典：</b>OWASP GenAI Security Project／各社製品ドキュメントに基づく一般的定義の要約。平易化はレポートによる。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">4 / 20</div>
+</section>
+
+<!-- 5 HOW IT WORKS -->
+<section class="slide" id="s5">
+  <div class="kicker">Basics ②</div>
+  <h1>技術の仕組みと動作イメージ</h1>
+  <div class="subtitle">「入力」「出力」「行動」の3つの関所で、AIを前後からはさんで守る</div>
+  <div class="body">
+    <div class="flow">
+      <div class="step"><div class="t">① 利用者入力</div><div class="d">質問・指示・添付データ</div></div>
+      <div class="arrow">▶</div>
+      <div class="step" style="border-color:var(--accent);background:#EEF6FC;"><div class="t">② 入力ガードレール</div><div class="d">攻撃・禁止話題・機密情報を検査しブロック／伏字化</div></div>
+      <div class="arrow">▶</div>
+      <div class="step"><div class="t">③ LLM</div><div class="d">GPT/Claude/Gemini/自社モデルが生成</div></div>
+      <div class="arrow">▶</div>
+      <div class="step" style="border-color:var(--accent);background:#EEF6FC;"><div class="t">④ 出力ガードレール</div><div class="d">有害・誤答・情報漏えい・事実性を検査</div></div>
+      <div class="arrow">▶</div>
+      <div class="step"><div class="t">⑤ 行動／応答</div><div class="d">承認を経てツール実行・ユーザーへ返答</div></div>
+    </div>
+    <div class="grid g3" style="margin-top:16px;">
+      <div class="card soft"><h3>入力側（Input）</h3><p class="small">利用者の指示を検査。<b>プロンプトインジェクション・ジェイルブレイク・禁止話題・個人情報の持ち込み</b>を検知。危険なら遮断、または伏字化してからAIに渡す。</p></div>
+      <div class="card soft"><h3>出力側（Output）</h3><p class="small">AIの回答を検査。<b>有害表現・情報漏えい・ハルシネーション・社外秘の混入</b>をチェック。RAG（社内文書参照）では<b>根拠と一致しているか</b>も照合。</p></div>
+      <div class="card soft"><h3>行動側（Agent）</h3><p class="small">AIがツールを呼ぶ際に<b>権限・対象・実行可否</b>を制御。「送金は人の承認を必須」等のルールを課し、<b>全操作をログに記録</b>して監査できるようにする。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>Amazon Bedrock Guardrails／NVIDIA NeMo Guardrails／各社ドキュメント。図はレポートによる模式化。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">5 / 20</div>
+</section>
+
+<!-- 6 OWASP TOP 10 -->
+<section class="slide" id="s6">
+  <div class="kicker">Basics ③</div>
+  <h1>守るべきリスク｜OWASP LLM Top 10（2025年版）</h1>
+  <div class="subtitle">「何から守るのか」の世界標準リスト。ガードレール各社はこれを基準に機能を設計</div>
+  <div class="body">
+    <div class="grid g2" style="gap:14px;">
+      <table>
+        <thead><tr><th style="width:26%;">リスク</th><th>かみ砕くと</th></tr></thead>
+        <tbody>
+          <tr><td><b>LLM01 プロンプトインジェクション</b></td><td>指示を乗っ取り、AIを悪用する</td></tr>
+          <tr><td><b>LLM02 機微情報の漏えい</b></td><td>個人情報・社外秘が回答に混入</td></tr>
+          <tr><td><b>LLM03 サプライチェーン</b></td><td>外部モデル・部品経由の脆弱性</td></tr>
+          <tr><td><b>LLM04 データ／モデル汚染</b></td><td>学習データに毒を仕込まれる</td></tr>
+          <tr><td><b>LLM05 不適切な出力処理</b></td><td>AI出力を無検査で使い二次被害</td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th style="width:30%;">リスク</th><th>かみ砕くと</th></tr></thead>
+        <tbody>
+          <tr><td><b>LLM06 過剰な権限（Agency）</b></td><td>AIが権限を超えて勝手に実行</td></tr>
+          <tr><td><b>LLM07 システムプロンプト漏えい</b></td><td>裏の指示文が露出し悪用される</td></tr>
+          <tr><td><b>LLM08 ベクトル／埋め込みの弱点</b></td><td>RAGの検索基盤を突いた情報抜取</td></tr>
+          <tr><td><b>LLM09 誤情報（Misinformation）</b></td><td>ハルシネーション・偽情報の拡散</td></tr>
+          <tr><td><b>LLM10 無制限な消費</b></td><td>過剰利用でコスト暴騰・DoS</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note" style="margin-top:14px;"><b>2025年版の変化：</b>新設されたのは<b>「システムプロンプト漏えい」「ベクトル／埋め込みの弱点」「誤情報」「無制限な消費」</b>。<b>RAGやエージェントの普及</b>で現実化したリスクが上位に。ガードレール選定時は「この10項目のどこをカバーできるか」で評価するのが実務的。</div>
+    <div class="src"><b>出典：</b>OWASP「Top 10 for LLM Applications 2025」（HackerOne・CrowdStrike解説）。日本語表現はレポートによる要約。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">6 / 20</div>
+</section>
+
+<!-- 7 VS TRADITIONAL -->
+<section class="slide" id="s7">
+  <div class="kicker">Basics ④</div>
+  <h1>従来技術との違い・比較</h1>
+  <div class="subtitle">WAF・DLP・コンテンツ審査と「似て非なる」ものである理由</div>
+  <div class="body">
+    <table>
+      <thead><tr><th style="width:20%;">従来技術</th><th style="width:38%;">何を守るか</th><th>AIガードレールとの違い</th></tr></thead>
+      <tbody>
+        <tr><td><b>WAF</b><br>（Web防御）</td><td>既知の攻撃パターンでWebサーバを防御</td><td>WAFは定型の通信を見る。ガードレールは<b>自然言語の“意味”を理解</b>し、言い換えられた攻撃や文脈依存の危険も判定</td></tr>
+        <tr><td><b>DLP</b><br>（情報漏えい防止）</td><td>ファイル・メールの機密情報流出を防ぐ</td><td>DLPは静的ルール中心。ガードレールは<b>AIの生成した“新しい文章”の中の漏えい</b>や、文脈的な機微情報まで見る</td></tr>
+        <tr><td><b>コンテンツ審査</b><br>（モデレーション）</td><td>投稿の有害表現を判定・削除</td><td>有害表現検知は一部機能にすぎず、ガードレールは<b>攻撃・誤答・権限・事実性</b>まで総合的に統制</td></tr>
+        <tr><td><b>素のLLMの安全機能</b></td><td>モデル内蔵の拒否・フィルタ</td><td>内蔵機能は回避されやすく企業ルールも反映できない。ガードレールは<b>モデルの外側で、自社基準を一貫適用</b></td></tr>
+        <tr><td><b>人手の目視チェック</b></td><td>担当者が出力を確認</td><td>件数が増えると破綻。ガードレールは<b>全件をリアルタイム・24時間自動で検査</b>し、記録も残す</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>一言でいうと：</b>従来のセキュリティは「決まった形の脅威」を止めるのが得意。ガードレールは<b>「言葉の意味・文脈・AIの振る舞い」という“あいまいで動的な脅威”</b>を止めるために生まれた、新しいレイヤー。既存対策を置き換えるのではなく<b>“上に重ねる”</b>もの。</div>
+    <div class="src"><b>出典：</b>各社製品ドキュメント／OWASP解説に基づくレポートの整理。比較は相対的・定性的評価。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">7 / 20</div>
+</section>
+
+<!-- 8 RELATED TECH -->
+<section class="slide" id="s8">
+  <div class="kicker">Basics ⑤</div>
+  <h1>関連技術・ツールとの関係性</h1>
+  <div class="subtitle">ガードレールは「AIセキュリティ」という大きな傘の“実行層”にあたる</div>
+  <div class="body">
+    <div class="diagram-h">
+      <div class="layer l1">① AIガバナンス／ポリシー <span class="d">何を許し何を禁じるか（社内規程・法規制・AI倫理）を定義する最上位の方針層</span></div>
+      <div class="layer l2">② AI-SPM（AIセキュリティ態勢管理） <span class="d">どこでAIが使われ、どんなモデル・データ・設定かを可視化し弱点を管理</span></div>
+      <div class="layer l3">③ レッドチーミング／評価（Evals） <span class="d">本番前に攻撃役が弱点を突いてテスト。守りの穴を事前に発見</span></div>
+      <div class="layer l4">④ ガードレール（本レポートの主役） <span class="d">本番運用中、入力・出力・行動をリアルタイムに検査・ブロック・記録する“実行層”</span></div>
+    </div>
+    <div class="grid g3" style="margin-top:16px;">
+      <div class="card soft"><h3>AIゲートウェイ</h3><p class="small">社内の全AI利用を1か所に集約する“関所”。ここにガードレールを組み込むと、<b>どのアプリ・どの社員のAI利用も一括統制</b>できる。</p></div>
+      <div class="card soft"><h3>MCP／エージェント連携</h3><p class="small">AIが外部ツールを呼ぶ新標準（MCP）の普及で、<b>ツール呼び出しの検査（MCPゲートウェイ）</b>がガードレールの新領域に。</p></div>
+      <div class="card soft"><h3>オブザーバビリティ</h3><p class="small">AIの応答品質・コスト・事故を観測する仕組み。ガードレールの<b>検知ログが監視・改善のデータ源</b>になる。</p></div>
+    </div>
+    <div class="note" style="margin-top:14px;font-size:13px;"><b>要点：</b>ガードレール単体で完結せず、<b>「方針を決め（ガバナンス）→可視化し（AI-SPM）→事前に試し（レッドチーミング）→本番で守る（ガードレール）」</b>という一連の流れの“守りの最前線”。製品も単機能から<b>統合プラットフォーム化</b>が進む（P9）。</div>
+    <div class="src"><b>出典：</b>Dell'Oro「AI Systems Security」区分／各社製品構成に基づくレポートの整理。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">8 / 20</div>
+</section>
+
+<!-- 9 PLAYERS / M&A -->
+<section class="slide" id="s9">
+  <div class="kicker">Market ①</div>
+  <h1>主要企業・プレイヤーの動向</h1>
+  <div class="subtitle">2024–25年、セキュリティ大手が専業スタートアップを“爆買い”した</div>
+  <div class="body">
+    <table>
+      <thead><tr><th style="width:20%;">買収企業</th><th style="width:20%;">被買収（専業）</th><th style="width:18%;">発表／完了</th><th>狙い・できたもの</th></tr></thead>
+      <tbody>
+        <tr><td><b>Cisco</b></td><td>Robust Intelligence</td><td>2024/8発表・9完了</td><td><b>Cisco AI Defense</b>に統合。ネットワーク側でガードレール・自動レッドチーミング・モデル検証</td></tr>
+        <tr><td><b>Palo Alto Networks</b></td><td>Protect AI</td><td>2025/4発表・7完了</td><td><b>Prisma AIRS</b>（モデル検査・実行時防御・AI-SPM・エージェント防御）を強化</td></tr>
+        <tr><td><b>Check Point</b></td><td>Lakera</td><td>2025/9発表・10完了</td><td>プロンプトインジェクション検知で著名（学習ゲーム「Gandalf」）。実行時AI防御を獲得</td></tr>
+        <tr><td><b>SentinelOne</b></td><td>Prompt Security</td><td>2025/8発表</td><td>実行時のAI利用可視化・<b>シャドーAI</b>対策・MCPゲートウェイを獲得</td></tr>
+      </tbody>
+    </table>
+    <div class="grid g2" style="margin-top:14px;gap:14px;">
+      <div class="card"><h3>クラウド／基盤勢（標準装備で提供）</h3>
+        <div><span class="badge">AWS (Bedrock Guardrails)</span><span class="badge">Microsoft (Azure AI Content Safety)</span><span class="badge">Google (Vertex AI)</span><span class="badge">NVIDIA (NeMo Guardrails)</span><span class="badge">OpenAI (Moderation)</span></div>
+        <p class="small" style="margin-top:8px;">自社AI基盤に<b>ガードレールを“付属機能”として内蔵</b>。導入障壁が低く、まず試す選択肢。</p>
+      </div>
+      <div class="card"><h3>専業・OSS（深さと柔軟性で勝負）</h3>
+        <div><span class="badge">Guardrails AI (OSS)</span><span class="badge">Lakera→Check Point</span><span class="badge">Protect AI→Palo Alto</span><span class="badge">Robust Intelligence→Cisco</span><span class="badge">HiddenLayer</span></div>
+        <p class="small" style="margin-top:8px;">特定リスクへの<b>検知精度・マルチモデル対応・自己ホスト</b>が強み。大手に統合されプラットフォーム化。</p>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>Palo Alto Networks(2025-04/07)／Cisco(2024)／Check Point・tech-insider.org(2025)／SentinelOne(2025-08-05)各プレスリリース。買収額は多くが非開示＝要確認。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">9 / 20</div>
+</section>
+
+<!-- 10 PRODUCT COMPARE -->
+<section class="slide" id="s10">
+  <div class="kicker">Market ②</div>
+  <h1>競合各社の製品・サービス比較</h1>
+  <div class="subtitle">「クラウド標準装備」「専業プラットフォーム」「オープンソース」の3タイプ</div>
+  <div class="body">
+    <table>
+      <thead><tr><th style="width:17%;">製品</th><th style="width:12%;">タイプ</th><th style="width:36%;">強み・特徴</th><th>留意点</th></tr></thead>
+      <tbody>
+        <tr><td><b>Amazon Bedrock Guardrails</b></td><td>クラウド標準</td><td>有害コンテンツ・禁止話題・PII伏字・<b>文脈的接地（ハルシネーション検知）・自動推論チェック</b>。公式は「有害コンテンツを最大88%ブロック」等と記載</td><td>AWS/Bedrock前提。他環境は別途</td></tr>
+        <tr><td><b>Azure AI Content Safety</b></td><td>クラウド標準</td><td>テキスト／画像の有害度判定・<b>Prompt Shields（注入対策）・接地性検出</b>。Microsoft環境と密連携</td><td>Azureエコシステム中心</td></tr>
+        <tr><td><b>NVIDIA NeMo Guardrails</b></td><td>OSS／基盤</td><td><b>オープンソース</b>。対話・話題・安全・ジェイルブレイクのルールを<b>プログラムで細かく設計</b>可能</td><td>設計・運用に技術力が必要</td></tr>
+        <tr><td><b>Guardrails AI</b></td><td>OSS</td><td>検証機能を部品化した<b>Hub</b>で自由に組合せ。開発者フレンドリー</td><td>自前運用・保守が前提</td></tr>
+        <tr><td><b>Prisma AIRS / Cisco AI Defense</b></td><td>専業プラットフォーム</td><td>ガードレール＋<b>AI-SPM＋レッドチーミング＋モデル検査</b>を統合。ネットワーク／エージェント防御まで</td><td>エンタープライズ向け・価格は個別</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>見極めの軸：</b>「まず手軽に試す」ならクラウド標準装備、「細かく作り込む／自己ホスト」ならOSS、「全社横断で統制・監査まで」なら専業プラットフォーム。実務では<b>クラウド標準で始め、要件が重くなったら専業に拡張</b>する流れが現実的（分析）。</div>
+    <div class="src"><b>出典：</b>AWS Bedrock Guardrails公式／Microsoft Learn／NVIDIA Developer／各社ドキュメント(2025)。数値は公式公表値。比較は相対評価。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">10 / 20</div>
+</section>
+
+<!-- 11 MARKET SIZE -->
+<section class="slide" id="s11">
+  <div class="kicker">Market ③</div>
+  <h1>市場規模・成長予測</h1>
+  <div class="subtitle">「ほぼゼロ」から数年で数十億ドル規模へ――新設カテゴリの急成長</div>
+  <div class="body">
+    <div class="stats" style="margin-bottom:14px;">
+      <div class="stat"><div class="n">$19.8<small>億</small></div><div class="l">AIプロンプトセキュリティ<br>市場・2025年<span class="tag t-fact" style="margin-top:4px;">事実</span></div></div>
+      <div class="stat t"><div class="n">$76.9<small>億</small></div><div class="l">同・2030年予測<br>（CAGR 31.1%）<span class="tag t-fact" style="margin-top:4px;">事実</span></div></div>
+      <div class="stat g"><div class="n">≈$80<small>億</small></div><div class="l">AIシステムセキュリティ<br>2030年予測（Dell'Oro）<span class="tag t-fact" style="margin-top:4px;">事実</span></div></div>
+      <div class="stat p"><div class="n">≈$400<small>B</small></div><div class="l">企業のAIシステム支出<br>2030年見込み（参考）<span class="tag t-fact" style="margin-top:4px;">事実</span></div></div>
+    </div>
+    <div class="grid g2" style="gap:24px;align-items:start;">
+      <div>
+        <p class="small muted" style="margin:0 0 6px;font-weight:700;">AIプロンプトセキュリティ市場の推移（単位：億ドル）</p>
+        <div class="chart" style="height:200px;">
+          <div class="bar"><span class="v">19.8</span><div class="b" style="height:26%;"></div><span class="x">2025</span></div>
+          <div class="bar"><span class="v">26.1</span><div class="b" style="height:34%;"></div><span class="x">2026</span></div>
+          <div class="bar"><span class="v">～</span><div class="b alt" style="height:55%;"></div><span class="x">…</span></div>
+          <div class="bar"><span class="v">76.9</span><div class="b" style="height:100%;"></div><span class="x">2030<br>(予測)</span></div>
+        </div>
+        <p class="src" style="margin-top:8px;">※2025＝$19.8億・2026＝$26.1億・2030＝$76.9億はTBRC公表値。中間年は図示省略（補間イメージ）。</p>
+      </div>
+      <div class="card"><h3>成長の背景（なぜ伸びるか）</h3>
+        <ul class="clean small">
+          <li>生成AIの<b>本番導入が一巡し、運用フェーズ</b>へ。安全対策が“後付け”から“前提”に</li>
+          <li><b>エージェント／RAGの普及</b>で、守るべき接点とリスクが急増</li>
+          <li>規制・標準（EU AI Act、NIST、国内AISI等）が<b>対策を事実上義務化</b></li>
+          <li>Dell'Oroは<b>「実行時の制御が勝敗を分ける主戦場になる」</b>と指摘</li>
+        </ul>
+        <div class="note small" style="margin-top:10px;"><b>示唆：</b>市場は立ち上がったばかり。<b>早期に知見を持つ企業が、提案・運用支援で先行者優位</b>を得やすい（分析）。</div>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>The Business Research Company「AI Prompt Security Global Market Report 2025」／Dell'Oro Group(2026-05)。<span class="tag t-risk">留意</span>市場定義は調査会社ごとに異なり、数値は幅がある。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">11 / 20</div>
+</section>
+
+<!-- 12 OVERSEAS CASES -->
+<section class="slide" id="s12">
+  <div class="kicker">Case ① 海外</div>
+  <h1>海外企業の導入・活用事例</h1>
+  <div class="subtitle">クラウド標準装備から、ネットワーク統合型まで実装が進む</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>AWS｜Bedrock Guardrails</h3><p class="small">生成AIアプリに<b>共通の安全ポリシーを一括適用</b>。有害コンテンツ・禁止話題・PII伏字に加え、<b>「文脈的接地」でハルシネーションを検知</b>、<b>「自動推論チェック」は最大99%の精度で論理的誤りを検証</b>と公式が記載。多数の企業がBedrock上の社内AIに適用（事実）。</p></div>
+      <div class="card"><h3>Microsoft｜Azure AI Content Safety</h3><p class="small">テキスト・画像の有害度判定に加え、<b>Prompt Shieldsでプロンプトインジェクションを防御</b>、接地性検出で根拠のない回答を抑制。<b>Copilot系・Azure OpenAI利用企業</b>の安全層として広く組み込み。</p></div>
+      <div class="card"><h3>Cisco｜AI Defense</h3><p class="small">Robust Intelligence統合により、<b>アプリにライブラリを入れずネットワーク側で</b>ガードレール・自動レッドチーミング・モデル検証を提供。大規模組織の“横断統制”を志向。</p></div>
+      <div class="card"><h3>SentinelOne／Palo Alto｜シャドーAI対策</h3><p class="small">従業員のChatGPT・Gemini・Claude利用を<b>可視化し、高リスクなプロンプトや情報共有をブロック</b>。「誰が・どのAIに・何を入力したか」を統制し<b>情報漏えいを未然に防ぐ</b>用途が拡大。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>AWS Bedrock Guardrails公式／Microsoft Learn／Cisco／SentinelOne・Palo Altoプレス(2025)。効果数値は各社公表値で、一般化には注意。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">12 / 20</div>
+</section>
+
+<!-- 13 DOMESTIC CASES -->
+<section class="slide" id="s13">
+  <div class="kicker">Case ② 国内</div>
+  <h1>国内企業の導入・活用事例・ガイドライン</h1>
+  <div class="subtitle">日本語・業務文脈に特化した専業と、公的ガイドラインの整備が進む</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>Citadel AI（東京）｜専業</h3><p class="small">2020年設立のAIガバナンス専業。<b>「Citadel Radar」</b>（2026年提供開始）は生成AIの入出力をAPIで評価し、機密・個人情報の開示や危険な指示・偏った表現を<b>ブロック／フラグ</b>。<b>日本語の業務文脈に対応</b>し、自然言語で独自基準も定義可能。評価ツール「Citadel Lens」「Eval Insight」と連携（事実）。</p></div>
+      <div class="card"><h3>国内SIer・ベンダー</h3><p class="small"><b>NTTデータ</b>は「企業をAIリスクから守るガードレール」を解説・サービス化の方向で発信、<b>NEC</b>もLLMセキュリティの知見を公開。<b>クラウド（AWS/Azure）標準ガードレール＋SIによる業務組み込み</b>が主流の提供形態（事実／各社公開情報）。</p></div>
+      <div class="card"><h3>AISI／IPA｜公的ガイドライン</h3><p class="small">AIセーフティ・インスティテュート（AISI）とIPAが<b>「AIセーフティに関するレッドチーミング手法ガイド」</b>を公開・改訂（2025）。<b>RAG実装システムを攻撃者視点で評価</b>する手法を整備し、国内の安全対策の“共通言語”に（事実）。</p></div>
+      <div class="card"><h3>総務省・政府｜方針整備</h3><p class="small">総務省等が生成AIの安全・ガバナンスに関する資料・指針を順次公表。<b>公共・金融・医療など規制業種</b>での導入では、こうしたガイドライン準拠が実質要件化しつつある（分析）。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>Citadel AI PR TIMES(2026-06-24)／NTTデータ Data Insight／NEC/IPAプレス(2025-04-02)／AISI「レッドチーミング手法ガイド」／総務省公開資料。一部は一次ソース確認を推奨。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">13 / 20</div>
+</section>
+
+<!-- 14 INDUSTRY AFFINITY -->
+<section class="slide" id="s14">
+  <div class="kicker">Fit ①</div>
+  <h1>業界・業種別の親和性分析</h1>
+  <div class="subtitle">「機密性・規制・顧客接点」が重い業界ほど、ガードレールの必要性が高い</div>
+  <div class="body">
+    <table class="matrix">
+      <thead><tr><th style="width:15%;">業界</th><th style="width:9%;">必要度</th><th style="width:40%;">守りたい具体リスク</th><th>想定KPI</th></tr></thead>
+      <tbody>
+        <tr><td><b>金融・保険</b></td><td class="y">高</td><td>顧客情報漏えい・誤った金融助言・規制違反発言</td><td>漏えい件数、規制逸脱率、監査対応工数</td></tr>
+        <tr><td><b>医療・ヘルスケア</b></td><td class="y">高</td><td>患者情報の露出・誤った医療情報・ハルシネーション</td><td>PII検知率、誤情報率、インシデント数</td></tr>
+        <tr><td><b>公共・自治体</b></td><td class="y">高</td><td>個人情報・差別表現・不正確な行政回答</td><td>不適切応答率、ガイド準拠率</td></tr>
+        <tr><td><b>EC・小売／カスタマーサポート</b></td><td class="y">高</td><td>暴走した自動応答・誤案内・ブランド毀損・話題逸脱</td><td>誤案内率、エスカレーション率、CS満足度</td></tr>
+        <tr><td><b>製造・インフラ</b></td><td class="m">中</td><td>技術情報の流出・エージェントの誤操作</td><td>機密流出、承認なし実行の件数</td></tr>
+        <tr><td><b>広告・マーケ／Web制作</b></td><td class="m">中〜高</td><td>生成コンテンツの不適切表現・著作/薬機法リスク・顧客データ混入</td><td>要修正率、コンプラ違反検知、入稿差戻し率</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>当社視点：</b>マーケ・広告業界も<b>「生成コンテンツのコンプラ」「顧客データの取り扱い」</b>でガードレールの必要度は高い。自社の制作・運用フローに組み込むほど、<b>顧客にも“安全なAI活用”として提案</b>しやすくなる（P16・P19）。</div>
+    <div class="src"><b>出典：</b>OWASP LLM Top 10／各業界の規制動向に基づくレポートの分析。必要度は定性的な相対評価。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">14 / 20</div>
+</section>
+
+<!-- 15 PROJECT SCENARIOS -->
+<section class="slide" id="s15">
+  <div class="kicker">Fit ②</div>
+  <h1>具体的な案件・プロジェクトへの適用例</h1>
+  <div class="subtitle">「どんな案件になるか」を3つのシナリオで具体化</div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card"><h3>A. 顧客向けAIチャットの安全化</h3>
+        <ul class="clean small"><li>課題：サイトのAIチャットが暴言・誤案内・話題逸脱を起こしブランド毀損</li><li>施策：入力でインジェクション遮断／出力で有害・誤情報・話題逸脱を検査</li><li>KPI：不適切応答率、炎上リスク、CS工数</li></ul></div>
+      <div class="card"><h3>B. 社内AIの情報漏えい防止</h3>
+        <ul class="clean small"><li>課題：従業員が機密を生成AIに貼り付け、シャドーAIが横行</li><li>施策：AIゲートウェイ＋ガードレールで利用を可視化・PII遮断・ログ監査</li><li>KPI：漏えい検知数、承認済み利用率、監査対応時間</li></ul></div>
+      <div class="card"><h3>C. AIエージェント運用の統制</h3>
+        <ul class="clean small"><li>課題：発注・送信まで行うエージェントが誤作動・乗っ取りで実害化</li><li>施策：行動ガードレールで権限制御＋重要操作は人の承認を必須化</li><li>KPI：承認なし実行0件、誤操作率、監査ログ網羅率</li></ul></div>
+    </div>
+    <div class="note" style="margin-top:18px;"><b>提案のコツ：</b>いきなり全社基盤を狙わず、<b>「1つの痛みのある接点（例：顧客チャット）」から小さく導入し、検知ログで効果を見せて横展開</b>するのが定石。AIの自律度は「重要操作は人が承認」から始め、信頼が溜まったら自動化範囲を広げる。<b>“止めすぎ（過検知）”で業務が回らない</b>事態を避けるチューニングが成否を分ける。</div>
+    <div class="src"><b>出典：</b>各社ユースケース／OWASP解説に基づく案件設計はレポートによる。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">15 / 20</div>
+</section>
+
+<!-- 16 MARKETING -->
+<section class="slide" id="s16">
+  <div class="kicker">Marketing</div>
+  <h1>マーケティング・広告・Web領域での活用可能性</h1>
+  <div class="subtitle">自社の“守り”であると同時に、顧客への“新しい提案商材”になる</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>① 社内（制作・運用）の品質・安全担保 <span class="tag t-ana">分析</span></h3>
+        <ul class="clean small">
+          <li><b>生成コンテンツのコンプラ自動チェック</b>：薬機法・景表法・差別表現・誤情報を入稿前に検査</li>
+          <li><b>顧客データの漏えい防止</b>：AI活用時に個人情報・NDA情報の混入を遮断</li>
+          <li><b>広告クリエイティブの安全化</b>：ブランドガイドライン逸脱・不適切表現の検知</li>
+          <li><b>LLMO/AIO施策</b>：AIに読ませる情報の正確性・ブランド整合を担保</li>
+        </ul>
+      </div>
+      <div class="card"><h3>② 顧客向けの新サービスの芽</h3>
+        <ul class="clean small">
+          <li><b>AIチャット／接客ボットの“安全設計・運用代行”</b>（炎上させないAI）</li>
+          <li><b>社内生成AI導入の「ガバナンス構築」支援</b>（ポリシー＋ガードレール＋教育）</li>
+          <li><b>AI安全・リスク診断</b>（OWASP/AISI準拠の簡易アセスメント）</li>
+          <li><b>規制業種向けの準拠型AI活用</b>パッケージ（金融・医療・公共）</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:16px;"><b>率直な注意：</b>ガードレール“製品そのもの”の開発・再販は専門ベンダーの領域。当社の勝ち筋は、<b>クラウド標準／専業ツールを組み合わせ、「顧客の業務に合わせて安全に設計・運用する」上流とSI・運用の部分</b>。マーケ知見×AI安全で、<b>「成果が出て、かつ炎上しないAI活用」</b>を一気通貫で提供できることが差別化になる。</div>
+    <div class="src"><b>出典：</b>各社ガードレール機能に基づくレポートの転用分析。マーケ活用は当社の解釈であり各製品の公式用途ではない。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">16 / 20</div>
+</section>
+
+<!-- 17 BEFORE/AFTER + RISK -->
+<section class="slide" id="s17">
+  <div class="kicker">Impact / Decision</div>
+  <h1>業務プロセスの変化とメリット・課題・リスク</h1>
+  <div class="subtitle">導入で何が変わり、何に注意すべきかを正直に並べる</div>
+  <div class="body">
+    <div class="ba" style="margin-bottom:12px;">
+      <div class="col before">
+        <h4>BEFORE ── 人手頼み・場当たり対応</h4>
+        <ul>
+          <li>出力を人が目視チェック、件数が増えると破綻</li>
+          <li>事故（漏えい・暴言）が起きてから対処、記録も残らない</li>
+          <li>従業員が自由にAI利用（シャドーAI）、把握不能</li>
+          <li>「怖いから本番に出せない」でPoC止まり</li>
+        </ul>
+      </div>
+      <div class="mid">▶</div>
+      <div class="col after">
+        <h4>AFTER ── 自動・一貫・証跡つき</h4>
+        <ul>
+          <li>全件をリアルタイム自動検査、24時間一貫適用</li>
+          <li>危険を未然にブロック、全操作をログ化し監査可能</li>
+          <li>AI利用を可視化・統制、安全な範囲で全社展開</li>
+          <li>「守りがある」から本番・顧客提供に踏み出せる</li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid g2" style="gap:14px;">
+      <div class="card" style="border-color:#BFE3CF;"><h3 style="color:#1F7A4D;">✓ メリット</h3>
+        <ul class="clean chk small"><li>モデル非依存で<b>乗り換えても安全ルールを再利用</b></li><li>事故予防＋<b>監査・説明責任</b>に対応</li><li>本番化・顧客提供の<b>前提条件をクリア</b></li></ul></div>
+      <div class="card" style="border-color:#F3C9C7;"><h3 style="color:#B8403C;">⚠ 課題・リスク</h3>
+        <ul class="clean small" style="--accent:#D9534F;"><li><b>過検知</b>で業務が止まる／<b>見逃し</b>で事故（チューニング必須）</li><li>検査で<b>遅延・コスト増</b>、運用・保守の負荷</li><li>ガードレール自体が攻撃対象＝<b>万能ではない</b>、多層防御が前提</li></ul></div>
+    </div>
+    <div class="src"><b>出典：</b>各社ドキュメント／OWASP解説に基づくレポートの整理。効果・リスクは導入環境により異なる。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">17 / 20</div>
+</section>
+
+<!-- 18 OUTLOOK -->
+<section class="slide" id="s18">
+  <div class="kicker">Outlook</div>
+  <h1>今後1年・3年の技術・市場展望</h1>
+  <div class="subtitle">「単機能ツール」から「エージェント時代の統合安全基盤」へ</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card soft"><h3>確認できる動向（事実ベース）</h3>
+        <ul class="clean small">
+          <li>大手による専業買収が続き<b>プラットフォーム統合</b>が加速（2024–25）</li>
+          <li>クラウド各社がガードレールを<b>標準機能として拡充</b>（Bedrock等）</li>
+          <li>OWASP2025・AISI/IPA等で<b>標準・ガイドが整備</b></li>
+          <li>市場予測は<b>年率30%超の高成長</b>（TBRC・Dell'Oro）</li>
+        </ul>
+      </div>
+      <div class="card soft"><h3>想定される変化（分析・予測）<span class="tag t-pred">予測</span></h3>
+        <ul class="clean small">
+          <li>焦点が<b>「対話の安全」→「エージェントの行動・ツール呼び出しの安全」</b>へ</li>
+          <li><b>AIゲートウェイ＋ガードレール</b>が全社AI利用の標準経路に</li>
+          <li>ガードレールが<b>調達・コンプラの事実上の必須要件</b>に</li>
+          <li>日本では<b>日本語・業務文脈特化</b>と<b>規制業種向け</b>が伸長</li>
+        </ul>
+      </div>
+    </div>
+    <div class="road" style="margin-top:16px;">
+      <div class="ph p1"><div class="hd">〜2026末</div><div class="bd">クラウド標準ガードレールの採用が一般化。シャドーAI対策・PII遮断が先行普及。</div></div>
+      <div class="ph p2"><div class="hd">2027</div><div class="bd">エージェント運用が拡大し、行動・ツール呼び出しの統制が必須要件化。統合プラットフォーム競争。</div></div>
+      <div class="ph p3"><div class="hd">2028〜</div><div class="bd">「安全に運用できる企業」がAI活用で優位を確立。ガバナンスが競争力の源泉に。</div></div>
+    </div>
+    <div class="src"><b>出典：</b>TBRC／Dell'Oro／各社プレス／OWASP・AISI。右側「予測」はレポートの分析で確定情報ではない。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">18 / 20</div>
+</section>
+
+<!-- 19 OUR BUSINESS -->
+<section class="slide" id="s19">
+  <div class="kicker">Action ①</div>
+  <h1>自社への活用提案・事業化の可能性</h1>
+  <div class="subtitle">「ツールを売る」のではなく「安全に成果を出すAI活用」を提供する</div>
+  <div class="body">
+    <div class="grid g3" style="gap:14px;">
+      <div class="card"><h3>A. 社内業務への活用</h3>
+        <ul class="clean small">
+          <li>社内生成AI・DI-MCPに<b>入出力ガードレールを標準装着</b></li>
+          <li>制作物の<b>コンプラ自動チェック</b>を運用に組み込み</li>
+          <li>まず「顧客データ漏えい防止」から小さく実証</li>
+        </ul></div>
+      <div class="card"><h3>B. 顧客提案・案件化</h3>
+        <ul class="clean small">
+          <li><b>AIチャット/接客ボットの安全設計・運用代行</b></li>
+          <li><b>社内AIガバナンス構築</b>（方針＋ガードレール＋教育）</li>
+          <li>KPI例：不適切応答率、漏えい検知、監査対応工数</li>
+        </ul></div>
+      <div class="card"><h3>C. 新規サービス・事業</h3>
+        <ul class="clean small">
+          <li><b>「AI安全診断」</b>（OWASP/AISI準拠の簡易アセスメント）</li>
+          <li><b>規制業種向け準拠型AI活用</b>パッケージ</li>
+          <li>差別化：マーケ成果 × AI安全 の一気通貫提供</li>
+        </ul></div>
+    </div>
+    <div class="prio" style="margin-top:16px;">
+      <div class="q hot"><h4>最優先（高効果×低難度）</h4><p>自社AI運用にガードレール＋コンプラチェックを実装し、事例として提案に転用。</p></div>
+      <div class="q"><h4>先行投資（高効果×高難度）</h4><p>顧客のAIガバナンス構築支援。人材育成・ツール習熟が前提。</p></div>
+      <div class="q"><h4>足場固め（中効果×低難度）</h4><p>「AI安全診断」を軽量メニュー化し、既存顧客への入口商材に。</p></div>
+      <div class="q"><h4>見極め（要検証）</h4><p>専業ツールの再販・パートナー化。需要・採算・体制を要検証。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>P16・P18の分析に基づくレポートの提言。優先度は実現性×事業価値の相対評価。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート</div>
+  <div class="pnum">19 / 20</div>
+</section>
+
+<!-- 20 SUMMARY + SOURCES -->
+<section class="slide" id="s20">
+  <div class="kicker">Conclusion</div>
+  <h1>総括・優先アクション・参考資料</h1>
+  <div class="subtitle">「AIを使う」から「AIを安全に運用して稼ぐ」へ</div>
+  <div class="body">
+    <div class="grid g2" style="gap:18px;align-items:start;">
+      <div>
+        <div class="card soft" style="margin-bottom:12px;"><h3>総括（3行）</h3><p class="small">① AIガードレール＝生成AIの入力・出力・行動を<b>リアルタイムに検査・統制する“安全層”</b>。生成AI本番化の前提条件。<br>② 市場は<b>年率30%超で急成長</b>、大手が専業を続々買収しプラットフォーム化。国内もCitadel AI・SIer・公的ガイドが整備。<br>③ 当社は<b>社内運用の統制＋顧客への「安全なAI活用」提案＋AI安全診断</b>という3つの事業機会に転換できる。</p></div>
+        <div class="card" style="border-color:#BFE0F5;background:#EEF6FC;"><h3 style="color:#1E6AA8;">次の30日の優先アクション</h3>
+          <ul class="clean small">
+            <li>自社AI運用に<b>ガードレール＋コンプラチェック</b>を小さく実装</li>
+            <li>「安全なAI活用」提案の<b>営業資料化</b>（本レポートを核に）</li>
+            <li>既存顧客1社で<b>AIチャット安全化／AI安全診断</b>を試行</li>
+          </ul></div>
+      </div>
+      <div class="card">
+        <h3>主要参考資料（出典URL）</h3>
+        <ul class="clean small" style="line-height:1.4;">
+          <li>OWASP「Top 10 for LLM Applications 2025」— genai.owasp.org</li>
+          <li>TBRC「AI Prompt Security Global Market Report 2025」— thebusinessresearchcompany.com</li>
+          <li>Dell'Oro Group「AI Systems Security」予測 — delloro.com</li>
+          <li>AWS「Amazon Bedrock Guardrails」— aws.amazon.com/bedrock/guardrails</li>
+          <li>Palo Alto「Protect AI買収/Prisma AIRS」— paloaltonetworks.com</li>
+          <li>SentinelOne「Prompt Security買収」(2025-08) — sentinelone.com</li>
+          <li>Citadel AI「Citadel Radar」(2026-06) — prtimes.jp</li>
+          <li>AISI「AIセーフティ レッドチーミング手法ガイド」— aisi.go.jp</li>
+        </ul>
+      </div>
+    </div>
+    <div class="src"><b>注記：</b>本レポートは2026年12月時点のWeb公開情報に基づく。<b>事実</b>（出典明記）／<b>分析</b>（本レポートの解釈）／<b>予測</b>（将来見通し）を区別して記載。マーケ活用は各製品の公式用途ではなく当社の転用分析。買収額など「要確認」の数値は一次ソース未突合。市場規模は調査会社により定義・数値が異なる。</div>
+  </div>
+  <div class="ptag">AIガードレール 徹底解説レポート｜Digital Identity Inc.</div>
+  <div class="pnum">20 / 20</div>
+</section>
+
+</div>
+
+<div id="nav">
+  <button onclick="go(-1)" aria-label="前へ">‹</button>
+  <span class="ind" id="ind">1 / 20</span>
+  <button onclick="go(1)" aria-label="次へ">›</button>
+  <select id="jump" onchange="jump(this.value)">
+    <option value="1">1. 表紙</option>
+    <option value="2">2. サマリー</option>
+    <option value="3">3. なぜ今か</option>
+    <option value="4">4. ガードレールとは</option>
+    <option value="5">5. 仕組み</option>
+    <option value="6">6. OWASP LLM Top10</option>
+    <option value="7">7. 従来技術との違い</option>
+    <option value="8">8. 関連技術の関係</option>
+    <option value="9">9. 主要プレイヤー/M&A</option>
+    <option value="10">10. 製品比較</option>
+    <option value="11">11. 市場規模</option>
+    <option value="12">12. 海外事例</option>
+    <option value="13">13. 国内事例</option>
+    <option value="14">14. 業界親和性</option>
+    <option value="15">15. 案件適用例</option>
+    <option value="16">16. マーケ活用</option>
+    <option value="17">17. 業務変化/リスク</option>
+    <option value="18">18. 今後1年・3年</option>
+    <option value="19">19. 自社活用提案</option>
+    <option value="20">20. 総括/出典</option>
+  </select>
+</div>
+
+<script>
+var total=20, cur=1;
+var slides=[];
+for(var i=1;i<=total;i++){slides.push(document.getElementById('s'+i));}
+function show(n){
+  cur=Math.max(1,Math.min(total,n));
+  slides[cur-1].scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('ind').textContent=cur+' / '+total;
+  document.getElementById('jump').value=cur;
+}
+function go(d){show(cur+d);}
+function jump(v){show(parseInt(v,10));}
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(1);}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(-1);}
+});
+var obs=new IntersectionObserver(function(ents){
+  ents.forEach(function(en){
+    if(en.isIntersecting){
+      var id=parseInt(en.target.id.replace('s',''),10);
+      cur=id;document.getElementById('ind').textContent=cur+' / '+total;document.getElementById('jump').value=cur;
+    }
+  });
+},{threshold:0.5});
+slides.forEach(function(s){obs.observe(s);});
+</script>
+</body>
+</html>

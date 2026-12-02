@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIプラットフォームCOE 徹底解説レポート｜組織×基盤で「PoC止まり」を突破する</title>
+<style>
+:root{
+  --navy:#16263A; --navy2:#223247; --muted:#5B6B7E; --accent:#ff8a3d; --accent2:#ff6a3d;
+  --line:#D4DCE6; --bg:#FAFCFE; --card:#ffffff; --soft:#F2F6FA; --soft2:#EAF1F8;
+  --green:#2E9E6B; --red:#D9534F; --blue:#2F6FB0; --purple:#6C5CE7; --amber:#E0A800;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:#0f1722;font-family:"Noto Sans JP",ui-sans-serif,system-ui,sans-serif;color:var(--navy);-webkit-font-smoothing:antialiased;}
+.deck{max-width:1280px;margin:0 auto;}
+.slide{
+  position:relative;width:1280px;height:720px;background:var(--bg);margin:26px auto;overflow:hidden;
+  box-shadow:0 18px 50px rgba(0,0,0,.35);border-radius:6px;
+  padding:52px 64px 64px;display:flex;flex-direction:column;
+}
+.slide .kicker{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.4px;margin:0 0 6px;}
+.slide .kicker::before{content:"";width:26px;height:3px;background:var(--accent);border-radius:2px;}
+.slide h1{font-size:34px;font-weight:700;line-height:1.25;margin:0 0 4px;color:var(--navy);letter-spacing:.3px;}
+.slide h1 .em{color:var(--accent);}
+.subtitle{font-size:18px;color:var(--muted);font-weight:500;margin:2px 0 0;}
+.pnum{position:absolute;right:28px;bottom:20px;font-size:13px;color:#9AA8B6;font-weight:600;}
+.ptag{position:absolute;left:64px;bottom:20px;font-size:12.5px;color:#9AA8B6;font-weight:600;letter-spacing:.3px;}
+.body{flex:1;min-height:0;margin-top:20px;}
+.lead{font-size:18px;line-height:1.6;color:var(--navy2);}
+.muted{color:var(--muted);}
+.small{font-size:13px;}
+.src{font-size:12px;color:#8A98A6;margin-top:10px;line-height:1.5;}
+.src b{color:var(--muted);font-weight:700;}
+
+.grid{display:grid;gap:18px;}
+.g2{grid-template-columns:1fr 1fr;}
+.g3{grid-template-columns:1fr 1fr 1fr;}
+.g4{grid-template-columns:repeat(4,1fr);}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;}
+.card.soft{background:var(--soft);}
+.card h3{margin:0 0 8px;font-size:17px;color:var(--navy);font-weight:700;}
+.card p{margin:0;font-size:14.5px;line-height:1.6;color:var(--navy2);}
+.card .big{font-size:30px;font-weight:700;color:var(--accent);line-height:1.15;}
+.card .lbl{font-size:13px;color:var(--muted);font-weight:600;margin-top:4px;}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;line-height:1.5;}
+th{background:var(--navy);color:#fff;font-weight:600;font-size:13px;}
+tbody tr:nth-child(even){background:var(--soft);}
+td .hi{color:var(--accent);font-weight:700;}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;}
+.t-hi{background:#FFEBDD;color:#C85A1B;}
+.t-md{background:#E7F0FA;color:#2F6FB0;}
+.t-lo{background:#EEF1F4;color:#7A8896;}
+.t-fact{background:#E2F3EB;color:#1F7A4D;}
+.t-ana{background:#E7F0FA;color:#2F6FB0;}
+.t-pred{background:#F3EEFC;color:#6C5CE7;}
+.t-risk{background:#FBE7E6;color:#B8403C;}
+
+ul.clean{list-style:none;margin:0;padding:0;}
+ul.clean li{position:relative;padding:5px 0 5px 24px;font-size:14.5px;line-height:1.55;color:var(--navy2);}
+ul.clean li::before{content:"";position:absolute;left:3px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--accent);}
+ul.chk li::before{content:"✓";background:none;color:var(--green);font-weight:800;top:4px;left:0;font-size:15px;}
+
+.flow{display:flex;align-items:stretch;gap:0;}
+.flow .step{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px;text-align:center;}
+.flow .arrow{display:flex;align-items:center;justify-content:center;width:30px;color:var(--accent);font-size:20px;font-weight:800;}
+.flow .step .t{font-weight:700;font-size:13.5px;color:var(--navy);}
+.flow .step .d{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4;}
+
+.badge{display:inline-block;background:var(--soft2);border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:600;color:var(--navy2);margin:3px 4px 3px 0;}
+
+.note{background:#FFF6EE;border:1px solid #FBD9BC;border-left:4px solid var(--accent);border-radius:10px;padding:13px 17px;font-size:14px;line-height:1.6;color:var(--navy2);}
+.note b{color:#C85A1B;}
+
+.cover{background:linear-gradient(135deg,#16263A 0%,#20344c 55%,#28415c 100%);color:#fff;justify-content:center;padding:70px 72px;}
+.cover .kicker{color:var(--accent);}
+.cover h1{color:#fff;font-size:50px;line-height:1.18;}
+.cover h1 .em{color:var(--accent);}
+.cover .sub{font-size:21px;color:#C7D3DF;margin-top:18px;font-weight:500;line-height:1.5;}
+.cover .meta{margin-top:38px;font-size:15px;color:#9FB0C0;line-height:1.9;border-top:1px solid rgba(255,255,255,.18);padding-top:22px;}
+.cover .chips{margin-top:24px;}
+.cover .chip{display:inline-block;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 16px;font-size:14px;color:#D8E2EC;margin:4px 8px 4px 0;}
+
+#nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;
+  background:rgba(22,38,58,.95);backdrop-filter:blur(6px);border-radius:999px;padding:7px 10px;display:flex;align-items:center;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+#nav button{background:transparent;border:none;color:#fff;font-size:17px;cursor:pointer;padding:6px 12px;border-radius:999px;font-weight:700;}
+#nav button:hover{background:rgba(255,255,255,.15);}
+#nav .ind{color:#CBD6E1;font-size:13px;font-weight:600;min-width:62px;text-align:center;letter-spacing:.4px;}
+#jump{background:#223247;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;font-size:12.5px;padding:5px 8px;max-width:190px;}
+
+.diagram-h{display:flex;flex-direction:column;gap:10px;}
+.layer{display:flex;align-items:center;border-radius:12px;padding:12px 18px;color:#fff;font-weight:700;font-size:15px;position:relative;}
+.layer .d{font-weight:500;font-size:12.5px;opacity:.92;margin-left:auto;max-width:62%;text-align:right;line-height:1.4;}
+.l1{background:#28415c;} .l2{background:#35618c;} .l3{background:#2F8F6B;} .l4{background:var(--accent);}
+
+.matrix td.y{background:#E2F3EB;color:#1F7A4D;font-weight:700;text-align:center;}
+.matrix td.m{background:#FFF3E3;color:#C85A1B;font-weight:700;text-align:center;}
+.matrix td.n{background:#F0F2F5;color:#8A98A6;font-weight:700;text-align:center;}
+
+.ba{display:grid;grid-template-columns:1fr 44px 1fr;gap:0;align-items:stretch;}
+.ba .col{border-radius:12px;padding:16px 18px;}
+.ba .before{background:#F0F2F5;border:1px solid var(--line);}
+.ba .after{background:#FFF6EE;border:1px solid #FBD9BC;}
+.ba .mid{display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:26px;font-weight:800;}
+.ba h4{margin:0 0 8px;font-size:14px;letter-spacing:.3px;}
+.ba .before h4{color:var(--muted);} .ba .after h4{color:#C85A1B;}
+.ba ul{margin:0;padding-left:18px;} .ba li{font-size:13px;line-height:1.55;margin-bottom:5px;color:var(--navy2);}
+
+.road{display:flex;gap:16px;}
+.road .ph{flex:1;border-radius:14px;border:1px solid var(--line);overflow:hidden;}
+.road .ph .hd{padding:11px 14px;color:#fff;font-weight:700;font-size:15px;}
+.road .ph .bd{padding:14px 16px;font-size:13px;line-height:1.55;color:var(--navy2);}
+.road .ph.p1 .hd{background:#35618c;} .road .ph.p2 .hd{background:#2F8F6B;} .road .ph.p3 .hd{background:var(--accent);}
+
+.chart{display:flex;align-items:flex-end;gap:30px;height:240px;padding:0 20px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);position:relative;}
+.chart .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+.chart .bar .b{width:66%;background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:7px 7px 0 0;position:relative;}
+.chart .bar .b.alt{background:linear-gradient(180deg,#35618c,#28415c);}
+.chart .bar .v{font-size:13.5px;font-weight:700;color:var(--navy);margin-bottom:6px;}
+.chart .bar .x{font-size:12.5px;color:var(--muted);margin-top:8px;font-weight:600;text-align:center;}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px;text-align:center;}
+.stat .n{font-size:30px;font-weight:800;color:var(--accent);line-height:1.1;}
+.stat .n small{font-size:16px;}
+.stat .l{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.45;font-weight:600;}
+.stat.t .n{color:#35618c;} .stat.g .n{color:#2E9E6B;} .stat.p .n{color:#6C5CE7;}
+
+.prio{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:12px;}
+.prio .q{border-radius:12px;padding:14px 16px;border:1px solid var(--line);position:relative;}
+.prio .q h4{margin:0 0 6px;font-size:14px;}
+.prio .q p{margin:0;font-size:12.5px;line-height:1.5;color:var(--navy2);}
+.prio .q.hot{background:#FFF6EE;border-color:#FBD9BC;}
+.prio .q.hot h4{color:#C85A1B;}
+
+@media print{
+  @page{size:1280px 720px;margin:0;}
+  html,body{background:#fff;}
+  #nav{display:none;}
+  .slide{margin:0;box-shadow:none;border-radius:0;page-break-after:always;break-after:page;}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1 COVER -->
+<section class="slide cover" id="s1">
+  <div class="kicker">AI技術・ビジネス活用分析レポート</div>
+  <h1>AIプラットフォーム<br><span class="em">COE</span> 徹底解説</h1>
+  <div class="sub">「個人の効率化」で止まったAIを、全社の成果に変える――<br>“推進組織（CoE）”と“AI基盤”の両輪とは</div>
+  <div class="chips">
+    <span class="chip">AI CoE（推進組織）</span>
+    <span class="chip">AIプラットフォーム基盤</span>
+    <span class="chip">AIガバナンス</span>
+    <span class="chip">MLOps / LLMOps</span>
+    <span class="chip">AIエージェント</span>
+  </div>
+  <div class="meta">
+    調査時点：2026年12月（市場・事例・統計は各出典の公開時期に準拠）<br>
+    作成：Digital Identity Inc. ／ AI推進室 ・ 全20ページ
+  </div>
+  <div class="pnum">1 / 20</div>
+</section>
+
+<!-- 2 EXEC SUMMARY -->
+<section class="slide" id="s2">
+  <div class="kicker">Executive Summary</div>
+  <h1>エグゼクティブサマリー</h1>
+  <div class="subtitle">勝負は「AIを配る」ことから「AIで全社の意思決定を回す」ことへ</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card soft"><h3>① AIプラットフォームCOEとは</h3><p>全社のAI活用を統括する<b>専門組織（Center of Excellence）</b>と、それを支える<b>共通のAI基盤（プラットフォーム）</b>の総称。CoEは「<b>ハブ（標準・参照アーキ・LLMカタログ・評価）＋コーチ（現場伴走）</b>」として機能する。</p></div>
+      <div class="card soft"><h3>② なぜ今か</h3><p>約9割の企業がAIを使うが、<b>全社にスケールできたのは約1/3</b>。日本で「期待を上回る効果」を出せたのは<b>わずか10%</b>（PwC）。個人利用の乱立（野良AI）とPoC止まりを突破する“司令塔”が必要になった。</p></div>
+      <div class="card soft"><h3>③ 市場の勢い</h3><p>エンタープライズAIプラットフォーム市場は<b>2024年$130億→2030年$503億（CAGR 27.7%）</b>（Verdantix）。各社（Microsoft/Google/AWS/Databricks/Palantir）が基盤＋エージェントで競う。</p></div>
+      <div class="card soft"><h3>④ 日本の動き</h3><p><b>日立「Generative AIセンター」</b>（1,000件超のユースケース横展開）、<b>パナソニック コネクト</b>（年240万回利用・44.8万時間削減）、<b>博報堂DY「AI-CoE」</b>（100超のAIサービス）など、推進組織の設置が本格化。</p></div>
+    </div>
+    <div class="note" style="margin-top:16px;"><b>本レポートの結論：</b>COEは「大企業だけの話」ではない。当社（デジタルマーケ企業）が取るべきは、<b>①自社に小さなAI-CoE機能を持ち、②顧客に“AI推進体制＋基盤＋ガバナンス”の設計を提案する</b>こと。既存のDI-MCP・各スキルは、そのまま「顧客向けAI基盤」の武器になる（詳細 P15・P19）。</div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">2 / 20</div>
+</section>
+
+<!-- 3 WHY NOW -->
+<section class="slide" id="s3">
+  <div class="kicker">Why Now</div>
+  <h1>なぜ今「AIプラットフォームCOE」なのか</h1>
+  <div class="subtitle">関心は「AIを導入したか」から「AIで成果を出し切れたか」へ移った</div>
+  <div class="body">
+    <div class="stats" style="margin-bottom:16px;">
+      <div class="stat"><div class="n">約90<small>%</small></div><div class="l">何らかの業務でAIを<br>定期利用する企業<span class="tag t-fact" style="margin-top:4px;">事実</span></div></div>
+      <div class="stat t"><div class="n">約1/3</div><div class="l">全社規模まで<br>スケールできた企業<span class="tag t-fact" style="margin-top:4px;">事実</span></div></div>
+      <div class="stat g"><div class="n">39<small>%</small></div><div class="l">収益への大きな<br>インパクトを実感<span class="tag t-fact" style="margin-top:4px;">事実</span></div></div>
+      <div class="stat p"><div class="n">10<small>%</small></div><div class="l">日本で「期待を上回る<br>効果」を達成<span class="tag t-fact" style="margin-top:4px;">事実</span></div></div>
+    </div>
+    <div class="grid g3">
+      <div class="card"><h3>① 乱立（野良AI）</h3><p class="small">部門ごとにツール・プロンプト・アプリが乱立し、<b>「車輪の再発明」</b>が発生。重複投資・品質ばらつき・ガバナンス不整合が広がる。</p></div>
+      <div class="card"><h3>② PoC止まり</h3><p class="small">試作は容易でも、<b>権限・セキュリティ・既存システム連携・承認設計</b>の壁で本番に載らない。「同じことを繰り返す悪循環」に陥る。</p></div>
+      <div class="card"><h3>③ 日本特有の壁</h3><p class="small">PwCは、合意形成重視・ボトムアップ・失敗への過度な懸念・低い目標設定を日本の課題に挙げる。<b>推進体制の不在</b>がボトルネック。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>CIO.com「AI投資から成果をうむために――AI CoEの必要性」（McKinsey調査引用）／PwC「生成AIに関する実態調査2025」。数値は各調査の公開値。</div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">3 / 20</div>
+</section>
+
+<!-- 4 BASICS: What is CoE -->
+<section class="slide" id="s4">
+  <div class="kicker">Basics ①</div>
+  <h1>基本解説｜AI CoE（センター・オブ・エクセレンス）とは</h1>
+  <div class="subtitle">全社のAI活用を“集約・標準化・加速”する、横断型の専門組織</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>ひとことで言うと</h3><p>AI CoEは、<b>社内に散らばるAIの専門知識・資源・ルール・評価方法を1か所に集約する横断組織</b>。各部門から独立しつつ、経営・事業・現場をつなぐ“司令塔”として働く。<br><br>よく使われる比喩が<b>「ハブ＆コーチ」</b>。ハブ＝共通部品（参照アーキテクチャ、LLMカタログ、データセット、評価手法、ツール）を提供し、コーチ＝各チームのPoCを本番へ導き、効果を測る。</p></div>
+      <div class="card soft"><h3>CoEが担う代表的な機能</h3>
+        <ul class="clean small">
+          <li>AI戦略・ユースケースの特定と優先順位付け</li>
+          <li>セキュリティ・プライバシー・コンプラ統制</li>
+          <li>再利用資産（テンプレ・コード・チェックリスト）の整備</li>
+          <li>人材育成（役割別トレーニング）とベンダー管理</li>
+          <li>AIエージェントの権限・監査・人間の監督設計</li>
+          <li>導入状況・ROIの計測とレポーティング</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px;"><b>よくある誤解：</b>CoEは「AIを作る開発部隊」ではない。実装は各事業・プラットフォームチームが担い、<b>CoEは標準設定・知識共有・伴走・ガバナンスに集中</b>する。ここを取り違えると“承認の関門”になり、かえって導入が遅れる（P5で詳述）。</div>
+    <div class="src"><b>出典：</b>Oracle「What Is an AI Center of Excellence」／AWS「Establishing an AI/ML Center of Excellence」。定義・機能は各社公開情報の要約。</div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">4 / 20</div>
+</section>
+
+<!-- 5 CoE structure & roles -->
+<section class="slide" id="s5">
+  <div class="kicker">Basics ②</div>
+  <h1>COEの組織体制と役割分担</h1>
+  <div class="subtitle">「意思決定層」「実務層」「現場」の3階層で設計する</div>
+  <div class="body">
+    <div class="diagram-h" style="margin-bottom:14px;">
+      <div class="layer l1">① ガバナンス層<span class="d">エグゼクティブスポンサー／ステアリング委員会／AI倫理委員会</span></div>
+      <div class="layer l2">② CoE実務層<span class="d">プロダクトストラテジスト・AIリサーチャー・データサイエンティスト／MLエンジニア・PM</span></div>
+      <div class="layer l3">③ 連携・現場層<span class="d">各事業部のドメインエキスパート／プラットフォームチーム／エンドユーザー</span></div>
+    </div>
+    <div class="grid g3">
+      <div class="card soft"><h3>集権型（Centralized）</h3><p class="small">CoEが戦略・基盤・標準を一元管理。立ち上げ期や統制重視の業界に向く。<b>弱み：関門化しやすい</b>。</p></div>
+      <div class="card soft"><h3>連合型（Federated）</h3><p class="small">中央CoEが共通基盤・ガバナンスを持ち、<b>事業部ごとに分散CoE</b>が実装。大企業・大手銀行で主流。</p></div>
+      <div class="card soft"><h3>分散型（Decentralized）</h3><p class="small">各部門が主体的に推進、CoEは軽量な標準提供に徹する。<b>成熟後</b>の移行先として選ばれる。</p></div>
+    </div>
+    <div class="note" style="margin-top:14px;font-size:13px;"><b>設計の勘所：</b>最初は集権型で「標準とガバナンス」を固め、普及が進んだら連合型・分散型へ移す。<b>CoEは“ゲートキーパー”でなく“アドバイザー”</b>であり続けることが、スピードと統制を両立する鍵。</div>
+    <div class="src"><b>出典：</b>AWS／Oracle／CIO.com（大手銀行の連合型CoE事例）。組織形態の整理はレポートによる。<span class="tag t-ana">分析</span></div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">5 / 20</div>
+</section>
+
+<!-- 6 Platform foundation -->
+<section class="slide" id="s6">
+  <div class="kicker">Basics ③</div>
+  <h1>もう一つの柱｜AIプラットフォーム基盤とは</h1>
+  <div class="subtitle">CoE（組織）が“頭脳”なら、プラットフォーム（基盤）は“体”にあたる</div>
+  <div class="body">
+    <div class="card" style="padding:16px 18px;margin-bottom:12px;">
+      <div class="flow">
+        <div class="step"><div class="t">データ基盤</div><div class="d">データ統合・管理・GPUコンピュート</div></div>
+        <div class="arrow">▶</div>
+        <div class="step"><div class="t">モデル基盤</div><div class="d">基盤モデル（LLM）のマネージド提供・切替</div></div>
+        <div class="arrow">▶</div>
+        <div class="step"><div class="t">開発環境</div><div class="d">エージェント構築・RAG・プロンプト管理</div></div>
+        <div class="arrow">▶</div>
+        <div class="step"><div class="t">運用（MLOps）</div><div class="d">デプロイ・監視・バージョン管理の自動化</div></div>
+        <div class="arrow">▶</div>
+        <div class="step"><div class="t">ガバナンス</div><div class="d">権限・監査ログ・評価・コスト管理</div></div>
+      </div>
+    </div>
+    <div class="grid g2" style="gap:16px;">
+      <div class="card soft"><h3>なぜ“共通基盤”が要るのか</h3><p class="small">部門ごとにモデル選定・権限設計・プライバシー審査を繰り返すのは<b>無駄で危険</b>。共通基盤に集約することで、<b>再利用による高速化・統制・コスト最適化</b>が同時に効く。CoEが設計し、プラットフォームチームが運用する。</p></div>
+      <div class="card soft"><h3>「買う」か「作る」かの判断</h3><p class="small">差別化につながる領域は<b>自社開発（Build）</b>、標準的な業務は<b>調達（Buy）</b>で効率化する、という切り分けが原則。多くの企業はクラウド各社のマネージド基盤（Bedrock / Vertex / Foundry 等）を土台に、独自のオントロジーやエージェントを載せる。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>AWS「Establishing an AI/ML Center of Excellence」。基盤要素の整理は同記事に基づく要約。</div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">6 / 20</div>
+</section>
+
+<!-- 7 vs traditional -->
+<section class="slide" id="s7">
+  <div class="kicker">Basics ④</div>
+  <h1>従来の進め方との違い・比較</h1>
+  <div class="subtitle">「各部門バラバラ」「情シス丸投げ」「個人利用」と何が違うのか</div>
+  <div class="body">
+    <table>
+      <thead><tr><th style="width:20%;">進め方</th><th style="width:38%;">特徴</th><th>AIプラットフォームCOEとの違い</th></tr></thead>
+      <tbody>
+        <tr><td><b>部門ごと個別推進</b></td><td>各部門が勝手にツール導入・PoC。スピードは出る</td><td>COEは<b>標準・基盤・評価を共通化</b>し、重複と品質ばらつきを解消</td></tr>
+        <tr><td><b>情シスへ集約</b></td><td>IT部門がまとめて管理。統制は効く</td><td>COEは<b>事業価値・ユースケース起点</b>。IT統制に加えROI・業務変革を主導</td></tr>
+        <tr><td><b>個人の生成AI利用</b></td><td>社員が各自でChatGPT等を利用。手軽</td><td>COEは<b>個人成果を全社資産へ</b>。再利用・横展開・ガバナンスを付与</td></tr>
+        <tr><td><b>単発のPoC/外注</b></td><td>コンサルやベンダーに都度依頼</td><td>COEは<b>内製能力と再利用資産を蓄積</b>。学びが社内に残る</td></tr>
+        <tr><td><b>ツール導入のみ</b></td><td>ライセンスを配って終わり</td><td>COEは<b>組織・基盤・人材・運用を一体で設計</b>し、定着まで伴走</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>一言でいうと：</b>従来は「点（ツール・PoC・個人）」の取り組み。COEは<b>「面（組織×基盤×ガバナンス×人材）」で定着させる仕組み</b>。だから“使う”で止まらず“成果が出る・続く・広がる”に進める。</div>
+    <div class="src"><b>出典：</b>Oracle／AWS／CIO.comに基づくレポートの整理。<span class="tag t-ana">分析</span></div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">7 / 20</div>
+</section>
+
+<!-- 8 related concepts -->
+<section class="slide" id="s8">
+  <div class="kicker">Basics ⑤</div>
+  <h1>関連技術・用語との関係性</h1>
+  <div class="subtitle">COEは「組織」、周辺は「それを実現する技術・規律」</div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card"><h3>MLOps / LLMOps</h3><p class="small">モデルの<b>デプロイ・監視・バージョン管理・再学習</b>を自動化する運用規律。CoEが標準を定め、基盤に実装する。</p></div>
+      <div class="card"><h3>AIガバナンス</h3><p class="small">AI利用の<b>ポリシー・権限・監査・リスク管理</b>。CoEの中核機能。EU AI Actなど規制対応の受け皿にもなる。</p></div>
+      <div class="card"><h3>AIエージェント</h3><p class="small">自律的にタスクを実行するAI。CoEは<b>「どのデータに触れ、誰が監督するか」</b>を定義し、暴走を防ぐ。</p></div>
+      <div class="card"><h3>RAG / ナレッジ基盤</h3><p class="small">社内文書を検索して回答精度を上げる仕組み。CoEが<b>共通のナレッジ基盤</b>として整備し全社で再利用。</p></div>
+      <div class="card"><h3>オントロジー / データ基盤</h3><p class="small">データを「業務の意味」で構造化する層。<b>AIが現実に接地</b>して動くための土台（Palantir等が代表）。</p></div>
+      <div class="card"><h3>FinOps / コスト管理</h3><p class="small">トークン消費・GPUコストの可視化と配賦（ショーバック/チャージバック）。CoEが全社コストを統制。</p></div>
+    </div>
+    <div class="note" style="margin-top:14px;font-size:13px;"><b>関係の整理：</b>COE＝<b>これらを束ねて方針を決める“組織”</b>。MLOps・ガバナンス・エージェント・RAGは<b>その方針を形にする“技術と規律”</b>。どれか一つではなく、組織と技術をセットで持つことが成果の条件。</div>
+    <div class="src"><b>出典：</b>各用語はOracle／AWSのCoE解説に基づく整理。関係性の図解はレポートによる。<span class="tag t-ana">分析</span></div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">8 / 20</div>
+</section>
+
+<!-- 9 players -->
+<section class="slide" id="s9">
+  <div class="kicker">Market ①</div>
+  <h1>主要企業・プレイヤーの動向</h1>
+  <div class="subtitle">「クラウド基盤」勢・「データ基盤」勢・「業務アプリ」勢が、COE需要を奪い合う</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>① ハイパースケーラ（基盤＋モデル）</h3>
+        <div style="margin-top:6px;"><span class="badge">Microsoft (Azure AI Foundry)</span><span class="badge">AWS (Bedrock / AgentCore)</span><span class="badge">Google (Vertex AI / Gemini)</span></div>
+        <p style="margin-top:8px;" class="small">クラウド基盤＋基盤モデル＋エージェントを総合提供。既存クラウド顧客基盤が最大の武器。COEの“土台”の本命。</p>
+      </div>
+      <div class="card"><h3>② データ／レイクハウス基盤</h3>
+        <div style="margin-top:6px;"><span class="badge">Databricks</span><span class="badge">Snowflake</span><span class="badge">IBM (watsonx)</span></div>
+        <p style="margin-top:8px;" class="small">「データを集めて作る」側から、生成AI・ガバナンス機能を上へ拡張。データが多い企業のCOE基盤になりやすい。</p>
+      </div>
+      <div class="card"><h3>③ 意思決定・業務実行基盤</h3>
+        <div style="margin-top:6px;"><span class="badge">Palantir (Foundry/AIP)</span><span class="badge">Salesforce (Agentforce)</span><span class="badge">ServiceNow</span><span class="badge">SAP</span></div>
+        <p style="margin-top:8px;" class="small">オントロジー／業務プロセスに密着し、“実行”まで担う。統制の深さで差別化（当社別レポート参照）。</p>
+      </div>
+      <div class="card"><h3>④ インフラ／支援・国内勢</h3>
+        <div style="margin-top:6px;"><span class="badge">NVIDIA</span><span class="badge">Glean（社内検索）</span><span class="badge">NTTデータ / 富士通</span><span class="badge">Accenture / Deloitte</span></div>
+        <p style="margin-top:8px;" class="small">GPU・社内AI検索・SIによる構築支援。日本では<b>SIerがCOE構築の伴走役</b>として存在感を増す。</p>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>Verdantix「Enterprise AI Platforms」／各社公開情報。分類はレポートによる整理。</div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">9 / 20</div>
+</section>
+
+<!-- 10 competitive compare -->
+<section class="slide" id="s10">
+  <div class="kicker">Market ②</div>
+  <h1>競合各社の基盤・サービス比較</h1>
+  <div class="subtitle">「どこにデータがあり、どこで統制が効くか」で選ぶ</div>
+  <div class="body">
+    <table>
+      <thead><tr><th style="width:15%;">基盤</th><th style="width:30%;">強み・差別化</th><th style="width:30%;">弱み・留意点</th><th>向く企業</th></tr></thead>
+      <tbody>
+        <tr><td><b>AWS Bedrock</b></td><td>最広のモデルカタログ（Claude/Llama/Nova等）を1API／モデル切替が容易／IAM・CloudTrail統制</td><td>非AWS企業は学習コスト／FTモデルのクラウド間移植性が低い</td><td>AWS中心・モデル多様性重視</td></tr>
+        <tr><td><b>Google Vertex AI</b></td><td>Gemini早期利用／マルチモーダル／BigQuery連携／TPU／検索グラウンディング</td><td>非GCPはデータ移動コスト／エージェント採用はやや後発</td><td>独自モデル学習・分析基盤がGCP</td></tr>
+        <tr><td><b>Azure AI Foundry</b></td><td>M365・Entra ID深く統合／OpenAI系に強い／ハイブリッド展開／既存の承認フロー活用</td><td>OpenAI系以外のモデル幅が狭い／コスト予測に事前設計が必要</td><td>Microsoft中心の企業</td></tr>
+        <tr><td><b>Databricks</b></td><td>データ＋モデル開発の作り込み／オープン形式／マルチクラウド</td><td>技術者前提で<b>非技術者には難しい</b>／実装工数が大きい</td><td>データエンジニア主導の企業</td></tr>
+        <tr><td><b>Palantir (AIP)</b></td><td>オントロジーで業務をモデル化／権限・監査標準／実行まで一体</td><td>価格が非公開で高額／ベンダー関与が続く</td><td>大企業の基幹・規制産業</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>見極めの軸：</b>ベンチマークより<b>「データの所在」と「既存ガバナンスの延長線」</b>で選ぶのが実務の定石。実際は<b>主クラウド＋特定モデルの副クラウド</b>という併用も多く、モデルを設定で差し替える“抽象化層”を持つと強い。</div>
+    <div class="src"><b>出典：</b>DZone「Bedrock vs Vertex vs Foundry」／各社公式。<span class="tag t-risk">留意</span> 比較記事はベンダー寄りの偏りを含むため相対評価。価格は一部非公開。</div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">10 / 20</div>
+</section>
+
+<!-- 11 domestic cases -->
+<section class="slide" id="s11">
+  <div class="kicker">Case ① 国内</div>
+  <h1>国内企業の導入・活用事例</h1>
+  <div class="subtitle">「推進組織の設置」が、個人利用を全社成果へ変えている</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>日立製作所｜Generative AIセンター</h3><p class="small">生成AIの全社活用を推進する専門組織を設立。社内の<b>1,000件超のユースケースを横展開</b>し、プロンプト等の活用術の一部を社外にも公開。<b>社内効率化と外販ビジネス拡大</b>の両輪を狙う、CoEの代表例。</p></div>
+      <div class="card"><h3>パナソニック コネクト｜ConnectAI</h3><p class="small">2023年2月に業務利用を開始。2024年は<b>利用回数 年約240万回（前年比1.7倍）</b>、<b>月間ユニークユーザー率49.1%</b>、<b>業務削減 年44.8万時間（2.4倍）</b>。2025年7月からは「業務AI」＝<b>AIエージェント</b>活用へ軸足を移す（事実）。</p></div>
+      <div class="card"><h3>博報堂DYグループ｜AI-CoE</h3><p class="small">AI-CoEと専任組織を設置。<b>100超のAIサービス</b>、社内アプリで<b>最大96%の業務効率化</b>、<b>社員の6割超が複数サービスを利用</b>、<b>400名超のエージェント開発者</b>を育成（同社公表）。広告バリューチェーンの統合が狙い。</p></div>
+      <div class="card"><h3>共通する成功パターン <span class="tag t-ana">分析</span></h3><p class="small">①専門組織（CoE）を置く ②ユースケースを集約・横展開する ③全社の共通基盤に乗せる ④利用状況・削減時間を数値で測る。<b>「個人の工夫」を「組織の資産」に変換</b>している点が共通。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>HP「AI Explained」（日立）／ITmedia MONOist（パナソニック コネクト, 2025-07）／Impress Watch（博報堂DY, 2025）。数値は各社公表値で、一部は一次ソースでの確認を推奨。</div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">11 / 20</div>
+</section>
+
+<!-- 12 overseas cases -->
+<section class="slide" id="s12">
+  <div class="kicker">Case ② 海外</div>
+  <h1>海外企業の動向・活用事例</h1>
+  <div class="subtitle">「中央のガバナンス＋分散の実装」で、PoCから本番への距離を縮める</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>大手銀行｜連合型CoE</h3><p class="small">事業部門ごとに<b>分散型CoE</b>を置きつつ、統一ガバナンスと評価枠組みを備えた<b>中央の生成AIレイヤー</b>で支える。重複を減らしつつ、AIの展開範囲を広げている（CIO.com）。規制産業のCoE設計の手本。</p></div>
+      <div class="card"><h3>Capgemini｜実装の標準化</h3><p class="small">CoEで<b>プロジェクト実行を標準化</b>し、顧客案件間のばらつきを削減。再利用資産で品質とスピードを両立。</p></div>
+      <div class="card"><h3>EY｜安全なサンドボックス</h3><p class="small">安全な実験環境を備えたCoEを設置し、<b>実験から本番までの期間を短縮</b>。「試す→測る→載せる」を高速に回す。</p></div>
+      <div class="card"><h3>投資対効果（IDC調査）<span class="tag t-fact">事実</span></h3><p class="small">生成AI<b>1ドルあたり平均ROI 3.7ドル</b>、ハイパフォーマーは<b>10.3ドル</b>。多くは<b>展開8カ月未満</b>、<b>ROIは13カ月後</b>に顕在化。CoEは“ハイパフォーマー化”の装置と言える。</p></div>
+    </div>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>示唆：</b>海外の先行企業に共通するのは<b>「中央＝標準・ガバナンス・評価」「現場＝実装・成果」</b>の役割分担。中央が重すぎると失速し、軽すぎると乱立する。<b>連合型</b>がバランス点になりつつある。</div>
+    <div class="src"><b>出典：</b>CIO.com（大手銀行・Capgemini・EYの事例、IDC調査引用）。導入効果は一般値で個別企業の保証ではない。</div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">12 / 20</div>
+</section>
+
+<!-- 13 industry affinity -->
+<section class="slide" id="s13">
+  <div class="kicker">Fit ①</div>
+  <h1>業界・業種別の親和性分析</h1>
+  <div class="subtitle">「規制が重い・全社横断・AI利用が乱立しやすい」業界ほどCOEが効く</div>
+  <div class="body">
+    <table class="matrix">
+      <thead><tr><th style="width:16%;">業界</th><th style="width:9%;">親和性</th><th style="width:42%;">COEが解決する課題</th><th>想定KPI</th></tr></thead>
+      <tbody>
+        <tr><td><b>金融・保険</b></td><td class="y">高</td><td>規制・監査対応／全社でのAIガバナンス統制／審査・不正検知の標準化</td><td>本番移行率、監査対応工数、ROI</td></tr>
+        <tr><td><b>製造</b></td><td class="y">高</td><td>多拠点・多部門のユースケース横展開／現場ナレッジの共通基盤化</td><td>削減時間、利用率、横展開数</td></tr>
+        <tr><td><b>総合商社・大手IT</b></td><td class="y">高</td><td>事業が多岐で乱立しやすい／内製能力の集約と外販化</td><td>サービス数、内製率、外販売上</td></tr>
+        <tr><td><b>広告・マーケ／代理店</b></td><td class="y">高</td><td>バリューチェーン統合（戦略→企画→制作）／アプリ乱立の抑制</td><td>効率化率、利用者比率、提案転用数</td></tr>
+        <tr><td><b>小売・流通</b></td><td class="m">中</td><td>需要予測・接客AIの全社展開／データ基盤の統合</td><td>CVR、在庫、問い合わせ対応時間</td></tr>
+        <tr><td><b>中小企業・単一事業</b></td><td class="n">低〜中</td><td>フル機能のCoEは過大。<b>軽量な推進担当＋共通ルール</b>で十分な場合も</td><td>（P15・P19で詳述）</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>当社視点：</b>広告・マーケ業界は<b>親和性が高い</b>。博報堂DYの事例が示すように、バリューチェーン統合とアプリ乱立の抑制はCOEの得意領域。当社自身のCOE化と、顧客への“COE設計支援”の双方にチャンスがある（P19）。</div>
+    <div class="src"><b>出典：</b>P11–12の事例に基づくレポートの分析。親和性評価は定性的な相対評価。<span class="tag t-ana">分析</span></div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">13 / 20</div>
+</section>
+
+<!-- 14 roadmap / 14 steps -->
+<section class="slide" id="s14">
+  <div class="kicker">Fit ②</div>
+  <h1>COE構築のロードマップ</h1>
+  <div class="subtitle">「立ち上げ→標準化→拡張」の3フェーズで、小さく始めて広げる</div>
+  <div class="body">
+    <div class="road" style="margin-bottom:14px;">
+      <div class="ph p1"><div class="hd">Phase 1：立ち上げ（0–3カ月）</div><div class="bd"><b>経営スポンサー確保</b>／ミッション・KPI定義／AIポリシー策定／倫理ガイドライン／最初のユースケース選定（効果が測れ・データが良く・低〜中リスク）</div></div>
+      <div class="ph p2"><div class="hd">Phase 2：標準化（3–9カ月）</div><div class="bd"><b>参照アーキ・基盤整備</b>／プロンプト枠組み・ガードレール／MLOps・LLMOps／役割別トレーニング／要望の受付・優先順位付けプロセス／再利用資産の蓄積</div></div>
+      <div class="ph p3"><div class="hd">Phase 3：拡張（9カ月〜）</div><div class="bd"><b>横展開・内製化</b>／AIエージェントの権限・監督設計／コスト配賦（ショーバック）／リスク・インシデント対応／連合型への移行／ROI計測と見直し</div></div>
+    </div>
+    <div class="grid g2" style="gap:16px;">
+      <div class="card soft"><h3>最初の90日でやること <span class="tag t-fact">Oracle 14ステップ要約</span></h3><p class="small">①経営スポンサーと権限 ②AIポリシー ③参照アーキと基盤戦略 ④モデル台帳とプロンプト枠組み ⑤データの棚卸し・分類。<b>「統制の土台」を先に作る</b>のが鉄則。</p></div>
+      <div class="card soft"><h3>陥りやすい失敗 <span class="tag t-risk">注意</span></h3><p class="small">・CoEが承認の<b>関門</b>になり導入が遅れる ・いきなり全社基盤を狙い頓挫 ・効果を測らず説明責任を果たせない ・倫理・リスク審査を後回しにする。<b>スモールスタート＋効果測定</b>で回避。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>Oracle「How to build an AI CoE（14 steps）」／AWS 設立8ステップ。フェーズ化はレポートによる整理。</div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">14 / 20</div>
+</section>
+
+<!-- 15 marketing -->
+<section class="slide" id="s15">
+  <div class="kicker">Marketing</div>
+  <h1>マーケティング・広告・Web領域での活用可能性</h1>
+  <div class="subtitle">COEの考え方を“自社の武器”と“顧客への提案”の両方に転用する</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>① 自社マーケ業務のCOE化 <span class="tag t-ana">分析</span></h3>
+        <ul class="clean small">
+          <li><b>共通AI基盤の内製</b>：DI-MCPを“社内AI基盤”として位置づけ、広告運用・SEO・解析・レポートを横断</li>
+          <li><b>スキルの標準化・横展開</b>：各スキル（ads/seo/cro等）を再利用資産としてCoEが管理し、属人化を防ぐ</li>
+          <li><b>統制されたエージェント</b>：レポート生成・入稿チェック・異常検知を“承認付き自動化”に</li>
+          <li><b>利用状況の可視化</b>：削減時間・利用率・ROIを計測し、改善サイクルを回す</li>
+        </ul>
+      </div>
+      <div class="card"><h3>② 顧客向けの新サービスの芽</h3>
+        <ul class="clean small">
+          <li><b>AI推進体制（CoE）構築支援</b>：顧客の全社AI活用の“司令塔づくり”を設計・伴走</li>
+          <li><b>AIガバナンス提案</b>：権限・監査・評価・コスト管理の型を提供</li>
+          <li><b>マーケ横断データ基盤</b>：広告/解析/CRMを統合し意思決定を速める</li>
+          <li><b>LLMO/AIO対策</b>：ブランドを機械可読な“実体”として整え、AI検索での露出を高める</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:16px;"><b>率直な注意：</b>大企業向けのフル機能CoEをそのまま中小顧客に売るのは過大。<b>「軽量なAI推進担当＋共通ルール＋少数の高ROIユースケース」から始める“スモールCoE”</b>を、当社が伴走して提供するのが現実的な勝ち筋。当社自身が実践して事例化することが最大の営業資産になる。</div>
+    <div class="src"><b>出典：</b>P4–8のCoE解説に基づく当社の転用分析。マーケ活用は当社の解釈。</div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">15 / 20</div>
+</section>
+
+<!-- 16 before after -->
+<section class="slide" id="s16">
+  <div class="kicker">Impact</div>
+  <h1>業務プロセスの変化・自動化の可能性</h1>
+  <div class="subtitle">COE導入前後で、全社のAI活用の「進み方」はこう変わる</div>
+  <div class="body">
+    <div class="ba">
+      <div class="col before">
+        <h4>BEFORE ── 点在・乱立・PoC止まり</h4>
+        <ul>
+          <li>部門ごとにツール・プロンプト・アプリが乱立（車輪の再発明）</li>
+          <li>個人の工夫が属人化し、全社に広がらない</li>
+          <li>権限・監査・評価がバラバラでガバナンスが不整合</li>
+          <li>PoCは作れるが本番に載らず、効果も測れない</li>
+          <li>重複投資とコストが膨らみ、ROIを説明できない</li>
+        </ul>
+      </div>
+      <div class="mid">▶</div>
+      <div class="col after">
+        <h4>AFTER ── 面で定着し、成果が回る</h4>
+        <ul>
+          <li>共通基盤とCoEで標準・参照アーキ・評価を一元化</li>
+          <li><b>ユースケースを集約し横展開</b>（個人成果→全社資産）</li>
+          <li>権限・監査・ガードレールが標準装備され統制が効く</li>
+          <li>短期の実証→本番移行が高速化（「試す→測る→載せる」）</li>
+          <li>利用率・削減時間・ROIを計測し、継続改善が回る</li>
+        </ul>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>日立・パナソニック コネクト・博報堂DYの事例に基づく代表像。数値は個別事例の値で全社平均ではない。<span class="tag t-ana">分析</span></div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">16 / 20</div>
+</section>
+
+<!-- 17 merit risk -->
+<section class="slide" id="s17">
+  <div class="kicker">Decision</div>
+  <h1>導入メリット・課題・リスク</h1>
+  <div class="subtitle">効果と“痛み・論点”を正直に並べて判断する</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card" style="border-color:#BFE3CF;"><h3 style="color:#1F7A4D;">✓ 導入メリット</h3>
+        <ul class="clean chk small">
+          <li><b>重複排除と高速化</b>：再利用資産でPoC→本番を短縮</li>
+          <li><b>ガバナンス統制</b>：権限・監査・評価・コストを一元管理</li>
+          <li><b>ROIの可視化</b>：効果を測り説明責任を果たせる</li>
+          <li><b>人材育成</b>：役割別トレーニングで全社の底上げ</li>
+          <li><b>内製能力の蓄積</b>：学びが社内に残り、外販も狙える</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#F3C9C7;"><h3 style="color:#B8403C;">⚠ 課題・リスク</h3>
+        <ul class="clean small" style="--accent:#D9534F;">
+          <li><b>関門化</b>：CoEが承認のボトルネックになり導入が遅れる</li>
+          <li><b>立ち上げコスト・人材</b>：専門人材の確保と育成が前提</li>
+          <li><b>運用負荷</b>：基盤・ガバナンスの継続メンテに工数</li>
+          <li><b>ベンダーロックイン</b>：基盤選定を誤ると移行が困難</li>
+          <li><b>形骸化</b>：経営の支援が薄いと“作って終わり”に</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px;font-size:13px;"><b>鉄則：</b>①経営スポンサーを必ず確保 ②ゲートキーパーでなくアドバイザーに徹する ③スモールスタート＋効果測定＋段階拡張 ④倫理・リスク審査を最初から組み込む ⑤基盤は“抽象化層”でロックインを回避。</div>
+    <div class="src"><b>出典：</b>Oracle／AWS／CIO.com。リスク整理はレポートによる。<span class="tag t-ana">分析</span></div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">17 / 20</div>
+</section>
+
+<!-- 18 outlook -->
+<section class="slide" id="s18">
+  <div class="kicker">Outlook</div>
+  <h1>今後1年・3年の技術・市場展望</h1>
+  <div class="subtitle">市場は拡大、焦点は「基盤導入」から「エージェントの全社統制」へ</div>
+  <div class="body">
+    <div class="grid g2" style="gap:24px;align-items:start;">
+      <div>
+        <p class="small muted" style="margin:0 0 6px;font-weight:700;">エンタープライズAIプラットフォーム市場規模（単位：億ドル）</p>
+        <div class="chart" style="height:200px;">
+          <div class="bar"><span class="v">130</span><div class="b alt" style="height:26%;"></div><span class="x">2024<br>(実績)</span></div>
+          <div class="bar"><span class="v">約271<br><span class="small">(推計)</span></span><div class="b alt" style="height:54%;opacity:.7;"></div><span class="x">2027</span></div>
+          <div class="bar"><span class="v">503<br><span class="small">(予測)</span></span><div class="b" style="height:100%;"></div><span class="x">2030<br>ガイダンス</span></div>
+        </div>
+        <p class="src" style="margin-top:8px;">※2024=$130億（実績）・2030=$503億（予測）はVerdantix。CAGR 27.7%。2027は同CAGRからの逆算推計（イメージ）。北米が42%、アジアが最速成長。</p>
+      </div>
+      <div class="grid" style="gap:14px;">
+        <div class="card soft"><h3>確認できる動向（事実）<span class="tag t-fact">事実</span></h3>
+          <ul class="clean small">
+            <li>市場は<b>2024→2030で約3.9倍（CAGR 27.7%）</b>へ拡大（Verdantix）</li>
+            <li>各クラウドが<b>エージェント基盤</b>（AgentCore等）を相次ぎ投入</li>
+            <li>国内大手が<b>CoE・専門組織の設置</b>を続々発表</li>
+          </ul>
+        </div>
+        <div class="card soft"><h3>想定される変化（予測）<span class="tag t-pred">予測</span></h3>
+          <ul class="clean small">
+            <li>評価軸が「導入したか」から<b>「ROI・本番移行率」</b>へ定着</li>
+            <li><b>AIエージェントの全社ガバナンス</b>がCoEの最重要テーマに</li>
+            <li>日本では<b>SIer伴走×日本語LLM×データ主権</b>の需要が拡大</li>
+            <li>中堅・中小にも<b>“軽量CoE”</b>が広がる</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>Verdantix「The Enterprise AI Platform Market Will Surpass $50 Billion In 2030」。右側「予測」はレポートの分析で確定情報ではない。</div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">18 / 20</div>
+</section>
+
+<!-- 19 our business -->
+<section class="slide" id="s19">
+  <div class="kicker">Action ①</div>
+  <h1>自社への活用提案・事業化の可能性</h1>
+  <div class="subtitle">「自社をCOE化する」ことが、そのまま「顧客提案の商品」になる</div>
+  <div class="body">
+    <div class="grid g3" style="gap:14px;">
+      <div class="card"><h3>A. 社内業務への活用</h3>
+        <ul class="clean small">
+          <li>DI-MCPを<b>“社内AI基盤”</b>と位置づけ、各スキルを再利用資産として集約</li>
+          <li>AI推進室を<b>軽量CoE</b>として明文化（標準・評価・ガバナンス）</li>
+          <li>まず<b>月次レポート自動化</b>など高ROIユースケースから実証</li>
+        </ul></div>
+      <div class="card"><h3>B. 顧客提案・案件化</h3>
+        <ul class="clean small">
+          <li><b>AI推進体制（CoE）構築支援</b>サービスの設計・伴走</li>
+          <li><b>AIガバナンス／基盤選定</b>（Bedrock/Vertex/Foundry等）の助言</li>
+          <li>KPI例：本番移行率、削減時間、利用率、ROI</li>
+        </ul></div>
+      <div class="card"><h3>C. 新規サービス・事業</h3>
+        <ul class="clean small">
+          <li><b>「スモールCoEパッケージ」</b>の商品化（体制＋基盤＋初期ユースケース）</li>
+          <li>分析で終わらず<b>定着まで伴走</b>する高単価・継続課金</li>
+          <li>差別化：運用型広告×解析×LLMO×AI実装の統合</li>
+        </ul></div>
+    </div>
+    <div class="prio" style="margin-top:16px;">
+      <div class="q hot"><h4>最優先（高効果×低難度）</h4><p>自社の月次レポート／入稿チェックを統制付きAI化し、CoE運用の実例として提案に転用。</p></div>
+      <div class="q"><h4>先行投資（高効果×高難度）</h4><p>顧客向け「CoE構築支援」サービスの型化。人材育成と事例づくりが前提。</p></div>
+      <div class="q"><h4>足場固め（中効果×低難度）</h4><p>本レポートを核に「AI全社活用の型」を営業資料化し、既存顧客へ教育・提案。</p></div>
+      <div class="q"><h4>見極め（要検証）</h4><p>基盤ベンダーとのパートナー化・再販。需要・採算・体制を要検証。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>P11–18の分析に基づくレポートの提言。優先度は実現性×事業価値の相対評価。</div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート</div>
+  <div class="pnum">19 / 20</div>
+</section>
+
+<!-- 20 summary + sources -->
+<section class="slide" id="s20">
+  <div class="kicker">Conclusion</div>
+  <h1>総括・優先アクション・参考資料</h1>
+  <div class="subtitle">「AIを配る」から「AIで全社の成果を回す」へ</div>
+  <div class="body">
+    <div class="grid g2" style="gap:18px;align-items:start;">
+      <div>
+        <div class="card soft" style="margin-bottom:12px;"><h3>総括（3行）</h3><p class="small">① AIプラットフォームCOE＝<b>推進組織（CoE）×共通AI基盤</b>で、個人利用の乱立とPoC止まりを突破する仕組み。<br>② 市場は<b>2030年$503億（CAGR 27.7%）</b>へ拡大。日立・パナソニック コネクト・博報堂DYなど国内の実装が本格化。<br>③ 当社は<b>自社を“軽量CoE”として実装・事例化し、顧客へ「CoE構築支援」を提案</b>すべき。DI-MCPと各スキルはその武器になる。</p></div>
+        <div class="card" style="border-color:#FBD9BC;background:#FFF6EE;"><h3 style="color:#C85A1B;">次の30日の優先アクション</h3>
+          <ul class="clean small">
+            <li>AI推進室を<b>軽量CoE</b>として役割・標準・KPIを明文化</li>
+            <li><b>月次レポート自動化</b>を統制付きAIで小さく実証・計測</li>
+            <li>「AI全社活用の型」を<b>営業資料化</b>（本レポートを核に）</li>
+          </ul></div>
+      </div>
+      <div class="card">
+        <h3>主要参考資料（出典URL）</h3>
+        <ul class="clean small" style="line-height:1.4;">
+          <li>Oracle「What Is an AI Center of Excellence」— oracle.com</li>
+          <li>AWS「Establishing an AI/ML Center of Excellence」— aws.amazon.com</li>
+          <li>CIO.com「AI CoEの必要性」（McKinsey・IDC調査引用）— cio.com</li>
+          <li>PwC「生成AIに関する実態調査2025」— pwc.com/jp・atmarkit</li>
+          <li>Verdantix「Enterprise AI Platform Market $50B by 2030」— verdantix.com</li>
+          <li>DZone「Bedrock vs Vertex vs Foundry」— dzone.com</li>
+          <li>ITmedia MONOist（パナソニック コネクト）／HP AI Explained（日立）／Impress（博報堂DY）</li>
+          <li>当社関連：Palantir/AIP・オントロジー・FDE 各分析レポート</li>
+        </ul>
+      </div>
+    </div>
+    <div class="src"><b>注記：</b>本レポートは2026年12月時点のWeb公開情報に基づく。<b>事実</b>（出典明記）／<b>分析</b>（本レポートの解釈）／<b>予測</b>（将来見通し）を区別して記載。マーケ・自社活用は当社の転用分析。「要確認」と記した数値は一次ソース未突合。市場規模の2027年値はCAGRからの概算イメージ。</div>
+  </div>
+  <div class="ptag">AIプラットフォームCOE 徹底解説レポート｜Digital Identity Inc.</div>
+  <div class="pnum">20 / 20</div>
+</section>
+
+</div>
+
+<div id="nav">
+  <button onclick="go(-1)" aria-label="前へ">‹</button>
+  <span class="ind" id="ind">1 / 20</span>
+  <button onclick="go(1)" aria-label="次へ">›</button>
+  <select id="jump" onchange="jump(this.value)">
+    <option value="1">1. 表紙</option>
+    <option value="2">2. サマリー</option>
+    <option value="3">3. なぜ今か</option>
+    <option value="4">4. CoEとは</option>
+    <option value="5">5. 組織体制と役割</option>
+    <option value="6">6. AI基盤とは</option>
+    <option value="7">7. 従来との違い</option>
+    <option value="8">8. 関連技術との関係</option>
+    <option value="9">9. 主要プレイヤー</option>
+    <option value="10">10. 競合比較</option>
+    <option value="11">11. 国内事例</option>
+    <option value="12">12. 海外事例</option>
+    <option value="13">13. 業界親和性</option>
+    <option value="14">14. 構築ロードマップ</option>
+    <option value="15">15. マーケ活用</option>
+    <option value="16">16. 業務の変化</option>
+    <option value="17">17. メリット/リスク</option>
+    <option value="18">18. 今後1年・3年</option>
+    <option value="19">19. 自社活用提案</option>
+    <option value="20">20. 総括/出典</option>
+  </select>
+</div>
+
+<script>
+var total=20, cur=1;
+var slides=[];
+for(var i=1;i<=total;i++){slides.push(document.getElementById('s'+i));}
+function show(n){
+  cur=Math.max(1,Math.min(total,n));
+  slides[cur-1].scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('ind').textContent=cur+' / '+total;
+  document.getElementById('jump').value=cur;
+}
+function go(d){show(cur+d);}
+function jump(v){show(parseInt(v,10));}
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(1);}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(-1);}
+});
+var obs=new IntersectionObserver(function(ents){
+  ents.forEach(function(en){
+    if(en.isIntersecting){
+      var id=parseInt(en.target.id.replace('s',''),10);
+      cur=id;document.getElementById('ind').textContent=cur+' / '+total;document.getElementById('jump').value=cur;
+    }
+  });
+},{threshold:0.5});
+slides.forEach(function(s){obs.observe(s);});
+</script>
+</body>
+</html>

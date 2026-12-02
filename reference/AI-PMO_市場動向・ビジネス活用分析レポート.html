@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-PMO 市場動向・ビジネス活用分析レポート｜Digital Identity Inc.</title>
+<style>
+  :root{
+    --navy:#0d2143; --navy2:#16305c; --blue:#2563eb; --blue-l:#60a5fa;
+    --cyan:#06b6d4; --teal:#14b8a6; --amber:#f59e0b; --red:#e11d48;
+    --ink:#1e293b; --sub:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --card:#ffffff; --soft:#f8fafc; --green:#16a34a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--bg); font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,-apple-system,"Segoe UI",sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased;}
+  /* ---------- deck layout ---------- */
+  .deck{width:100%;}
+  .slide{
+    position:relative; width:1280px; max-width:98vw; min-height:720px; aspect-ratio:16/9;
+    margin:26px auto; background:var(--card); border-radius:14px; overflow:hidden;
+    box-shadow:0 10px 40px rgba(13,33,67,.14); display:none; flex-direction:column;
+  }
+  .slide.active{display:flex;}
+  .slide-inner{flex:1; padding:46px 58px 60px; display:flex; flex-direction:column;}
+  /* header band */
+  .s-kicker{display:flex; align-items:center; gap:10px; font-size:13px; font-weight:700; color:var(--blue); letter-spacing:.06em; text-transform:uppercase;}
+  .s-kicker::before{content:""; width:26px; height:3px; background:var(--blue); border-radius:2px;}
+  h1.s-title{font-size:30px; line-height:1.28; font-weight:800; color:var(--navy); margin:10px 0 4px;}
+  .s-lead{font-size:15px; color:var(--sub); line-height:1.65; margin-top:6px; max-width:1000px;}
+  .divider{height:2px; background:linear-gradient(90deg,var(--blue),transparent); margin:14px 0 18px; border-radius:2px;}
+  /* footer */
+  .s-foot{position:absolute; bottom:0; left:0; right:0; height:34px; display:flex; align-items:center; justify-content:space-between; padding:0 24px; font-size:11px; color:var(--sub); border-top:1px solid var(--line); background:var(--soft);}
+  .s-foot .pnum{font-weight:700; color:var(--navy);}
+  /* ---------- nav bar ---------- */
+  .navbar{position:fixed; bottom:0; left:0; right:0; height:52px; background:rgba(13,33,67,.96); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; gap:16px; z-index:50; box-shadow:0 -4px 20px rgba(0,0,0,.2);}
+  .navbar button{background:var(--blue); color:#fff; border:none; border-radius:8px; padding:8px 18px; font-size:14px; font-weight:700; cursor:pointer; transition:.15s;}
+  .navbar button:hover{background:var(--blue-l);}
+  .navbar button:disabled{opacity:.35; cursor:not-allowed;}
+  .navbar .counter{color:#fff; font-size:13px; font-weight:700; min-width:116px; text-align:center; letter-spacing:.04em;}
+  .navbar select{background:#16305c; color:#fff; border:1px solid #2a4a7a; border-radius:7px; padding:7px 10px; font-size:12px; max-width:280px;}
+  .progress{position:fixed; top:0; left:0; height:4px; background:linear-gradient(90deg,var(--cyan),var(--blue)); z-index:60; transition:width .25s;}
+  /* ---------- reusable ---------- */
+  .grid{display:grid; gap:16px;}
+  .g2{grid-template-columns:1fr 1fr;} .g3{grid-template-columns:repeat(3,1fr);} .g4{grid-template-columns:repeat(4,1fr);}
+  .card{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:18px 20px;}
+  .card h3{font-size:15px; color:var(--navy); margin-bottom:8px; display:flex; align-items:center; gap:8px;}
+  .card p,.card li{font-size:13px; line-height:1.6; color:var(--ink);}
+  .card.accent{background:linear-gradient(135deg,#0d2143,#16305c); color:#fff; border:none;}
+  .card.accent h3,.card.accent p,.card.accent li{color:#fff;}
+  .pill{display:inline-block; font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; background:#dbeafe; color:#1d4ed8;}
+  .pill.g{background:#dcfce7;color:#15803d;} .pill.a{background:#fef3c7;color:#b45309;} .pill.r{background:#ffe4e6;color:#be123c;}
+  ul.clean{list-style:none;} ul.clean li{position:relative; padding-left:18px; margin:6px 0;}
+  ul.clean li::before{content:""; position:absolute; left:0; top:8px; width:7px; height:7px; border-radius:50%; background:var(--blue);}
+  table{width:100%; border-collapse:collapse; font-size:12.5px;}
+  th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top;}
+  thead th{background:var(--navy); color:#fff; font-weight:700; font-size:12px; border:none;}
+  tbody tr:nth-child(even){background:var(--soft);}
+  td.c,th.c{text-align:center;}
+  .tag{font-size:11px; font-weight:700; padding:2px 8px; border-radius:5px;}
+  .t-high{background:#dcfce7;color:#15803d;} .t-mid{background:#fef3c7;color:#b45309;} .t-low{background:#fee2e2;color:#b91c1c;}
+  .kpi{display:flex; flex-direction:column; gap:2px;}
+  .kpi .num{font-size:34px; font-weight:800; color:var(--blue); line-height:1;}
+  .kpi .lbl{font-size:12px; color:var(--sub); line-height:1.4;}
+  .src{font-size:10.5px; color:#94a3b8; margin-top:4px;}
+  .note{font-size:11px; color:var(--sub); background:#fffbeb; border-left:3px solid var(--amber); padding:7px 11px; border-radius:0 6px 6px 0; line-height:1.5;}
+  .fact{border-left:3px solid var(--blue);} .hypo{border-left:3px solid var(--teal);}
+  .flow{display:flex; align-items:stretch; gap:0;}
+  .flow .step{flex:1; background:var(--soft); border:1px solid var(--line); padding:12px; font-size:12px; position:relative; border-radius:8px; margin-right:22px;}
+  .flow .step:last-child{margin-right:0;}
+  .flow .step::after{content:"▶"; position:absolute; right:-18px; top:50%; transform:translateY(-50%); color:var(--blue-l); font-size:13px;}
+  .flow .step:last-child::after{display:none;}
+  .flow .step b{display:block; color:var(--navy); margin-bottom:4px; font-size:12.5px;}
+  /* bar chart */
+  .bars{display:flex; flex-direction:column; gap:12px;}
+  .bar-row{display:grid; grid-template-columns:150px 1fr; align-items:center; gap:12px;}
+  .bar-row .bl{font-size:12px; color:var(--ink); text-align:right;}
+  .bar-track{background:#e9eef5; border-radius:6px; height:26px; position:relative; overflow:hidden;}
+  .bar-fill{height:100%; border-radius:6px; background:linear-gradient(90deg,var(--blue),var(--cyan)); display:flex; align-items:center; justify-content:flex-end; padding-right:8px; color:#fff; font-size:11px; font-weight:700;}
+  .legend{display:flex; gap:16px; flex-wrap:wrap; font-size:11px; color:var(--sub); margin-top:6px;}
+  .legend span{display:inline-flex; align-items:center; gap:5px;} .legend i{width:11px;height:11px;border-radius:3px;display:inline-block;}
+  .matrix td{text-align:center; font-weight:700;}
+  .dot5{letter-spacing:1px;}
+  .cover{background:radial-gradient(ellipse at 30% 20%,#1e3a6b,#0d2143 70%); color:#fff; justify-content:center;}
+  @media print{
+    body{background:#fff;}
+    .navbar,.progress{display:none;}
+    .slide{display:flex !important; page-break-after:always; box-shadow:none; margin:0 auto; border-radius:0; max-width:100%; width:1280px;}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+<!-- ============ SLIDES INSERTED BELOW ============ -->
+<!-- ===== Slide 1: Cover ===== -->
+<section class="slide active cover" data-nav="表紙">
+  <div class="slide-inner" style="justify-content:center;">
+    <div style="font-size:13px; letter-spacing:.3em; color:var(--blue-l); font-weight:700;">AI TECHNOLOGY × BUSINESS UTILIZATION REPORT</div>
+    <h1 style="font-size:52px; color:#fff; line-height:1.25; margin:18px 0 10px; font-weight:800;">AI-PMO<br><span style="font-size:30px; color:var(--blue-l);">AIで進化するプロジェクトマネジメントオフィス</span></h1>
+    <p style="font-size:16px; color:#cbd5e1; max-width:760px; line-height:1.7; margin-top:8px;">市場動向・競合プレイヤー・業界親和性・デジタルマーケティング活用・事業化までを横断分析し、<br>「技術を知る」から「技術で何ができるか／どんなビジネス機会が生まれるか」へと接続する実務レポート。</p>
+    <div style="display:flex; gap:14px; margin-top:34px; flex-wrap:wrap;">
+      <div style="background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:10px; padding:14px 20px;">
+        <div style="font-size:11px; color:#94a3b8;">市場規模(AI in PM)</div><div style="font-size:22px; font-weight:800; color:#fff;">$5.32B→$14.14B</div><div style="font-size:11px; color:var(--blue-l);">2025→2030 / CAGR 21.8%</div>
+      </div>
+      <div style="background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:10px; padding:14px 20px;">
+        <div style="font-size:11px; color:#94a3b8;">Gartner予測</div><div style="font-size:22px; font-weight:800; color:#fff;">PM業務の80%</div><div style="font-size:11px; color:var(--blue-l);">2030年までにAIが代替・自動化</div>
+      </div>
+      <div style="background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:10px; padding:14px 20px;">
+        <div style="font-size:11px; color:#94a3b8;">国内の先行例</div><div style="font-size:22px; font-weight:800; color:#fff;">AI EPMO 実装期</div><div style="font-size:11px; color:var(--blue-l);">MSOL「PROEVER」ほか</div>
+      </div>
+    </div>
+    <div style="margin-top:40px; font-size:13px; color:#94a3b8;">作成：Digital Identity Inc. AI推進室　／　調査時点：2026年12月1日　／　出典公開時期：各ページに明記</div>
+  </div>
+</section>
+
+<!-- ===== Slide 2: Executive Summary ===== -->
+<section class="slide" data-nav="エグゼクティブサマリー">
+  <div class="slide-inner">
+    <div class="s-kicker">Executive Summary</div>
+    <h1 class="s-title">AI-PMOは「業務効率化ツール」から「経営を動かす意思決定基盤」へ</h1>
+    <div class="divider"></div>
+    <div class="grid g4" style="margin-bottom:16px;">
+      <div class="card"><div class="kpi"><span class="num">$14.14B</span><span class="lbl">AI in PM 市場規模（2030年予測）<br>2025年$5.32B・CAGR約21.8%</span></div><div class="src">Mordor/GlobeNewswire, 2025.10</div></div>
+      <div class="card"><div class="kpi"><span class="num">80%</span><span class="lbl">2030年までにAIが代替するPM業務の割合（予測）</span></div><div class="src">Gartner, 2019.03</div></div>
+      <div class="card"><div class="kpi"><span class="num">50%</span><span class="lbl">月に1日以上を「進捗の手作業集計」に費やす実務者</span></div><div class="src">Wellingtone</div></div>
+      <div class="card"><div class="kpi"><span class="num">18%</span><span class="lbl">AI実務経験を持つプロジェクト専門家の割合</span></div><div class="src">PMI, 2025</div></div>
+    </div>
+    <div class="grid g2">
+      <div class="card fact">
+        <h3>📌 調査で分かった事実</h3>
+        <ul class="clean">
+          <li>AI-PMOは生成AI・AIエージェント・予測分析を組み合わせ、進捗監視・リスク予測・レポート自動生成・ガバナンス支援をPMO全体に適用する仕組み。</li>
+          <li>Microsoft・Atlassian・Asana・monday.com・Smartsheet等が「作業管理OS＋AIエージェント」へ急速に移行。国内はMSOL「PROEVER」が先行（26社導入・2,000+ライセンス）。</li>
+          <li>導入は進む一方で「87%がまだAIに人の確認が必要」「74%が5年内の役割代替を懸念」など、運用成熟度は市場拡大に追いついていない。</li>
+        </ul>
+      </div>
+      <div class="card hypo">
+        <h3>🎯 Digital Identityへの示唆（分析）</h3>
+        <ul class="clean">
+          <li>当社は広告運用・SEO/LLMO・GA4分析・レポートを束ねるDI-MCP群を既に保有。これは「マーケティング特化のAI-PMO基盤」そのものと位置づけられる。</li>
+          <li>「戦略はある・AIも入れた、でも実行が進まない」という顧客課題（＝マーケティングPMO需要）に、横断進行管理×AI自動化で応える新サービスが設計可能。</li>
+          <li>推奨アクション：①社内のAI-PMO化 ②既存顧客への「AIマーケティングPMO」提案 ③レポート/進行管理の自動化をSaaS/月額支援として事業化。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px;">本レポートは <b>事実（一次情報・公開統計）</b>／<b>分析（当社視点の解釈）</b>／<b>将来予測</b> を区別して記載。確認できない点は「確認できず」と明記しています。</div>
+  </div>
+  <div class="s-foot"><span>AI-PMO 市場動向・ビジネス活用分析レポート</span><span class="pnum">02 / 20</span></div>
+</section>
+
+<!-- ===== Slide 3: Why now ===== -->
+<section class="slide" data-nav="なぜ今注目されるのか">
+  <div class="slide-inner">
+    <div class="s-kicker">Why Now</div>
+    <h1 class="s-title">なぜ今「AI-PMO」なのか — 3つの構造的プレッシャー</h1>
+    <p class="s-lead">生成AIの普及で「個々人の作業」は速くなったが、プロジェクト全体の実行力・可視性は改善していない。このギャップがAI-PMOを押し上げている。</p>
+    <div class="divider"></div>
+    <div class="grid g3">
+      <div class="card">
+        <span class="pill">① 人材不足</span>
+        <h3 style="margin-top:10px;">PM人材の構造的枯渇</h3>
+        <p>2035年までに世界で<b>約3,000万人</b>のプロジェクト専門家が不足する見込み。人を増やす前提が崩れ、「AIと人の協調」でしか回らない。</p>
+        <div class="src">PMI Talent Gap, 2025</div>
+      </div>
+      <div class="card">
+        <span class="pill a">② 可視性の欠如</span>
+        <h3 style="margin-top:10px;">"作業のための作業"の肥大</h3>
+        <p>知識労働者は時間の<b>約60%</b>を進捗確認・会議・調整に消費。<b>47%</b>がリアルタイムKPIを持たず、意思決定が遅れる。</p>
+        <div class="src">Asana / Wellingtone</div>
+      </div>
+      <div class="card">
+        <span class="pill r">③ 成功率の低迷</span>
+        <h3 style="margin-top:10px;">「やり切れない」常態化</h3>
+        <p>期限内完了は<b>34%</b>、計画便益をフル達成は<b>36%</b>に留まる。戦略と実行の断絶が常態化している。</p>
+        <div class="src">Wellingtone State of PM</div>
+      </div>
+    </div>
+    <div class="card accent" style="margin-top:16px;">
+      <h3>そこにAIの転換点が重なった</h3>
+      <p style="font-size:13.5px;">2024–2026年にかけ、主要ベンダーが単なる「タスク管理」から<b>AIエージェントが人とワークフローを調整する"Work Operating System"</b>へと製品を転換。生成AIが議事録・レポート・計画のドラフトを自動化し、予測分析がリスクを前倒しで検知できるようになったことで、PMO機能そのものをAIで再設計する現実解が成立した。</p>
+    </div>
+  </div>
+  <div class="s-foot"><span>なぜ今AI-PMOが注目されるのか</span><span class="pnum">03 / 20</span></div>
+</section>
+
+<!-- ===== Slide 4: Basic explanation ===== -->
+<section class="slide" data-nav="基本解説：AI-PMOとは">
+  <div class="slide-inner">
+    <div class="s-kicker">Fundamentals ①</div>
+    <h1 class="s-title">AI-PMOとは何か — 用語の整理</h1>
+    <div class="divider"></div>
+    <div class="grid g2">
+      <div>
+        <div class="card" style="margin-bottom:12px;">
+          <h3>正式名称・呼称</h3>
+          <p><b>AI-PMO</b>（AI-powered PMO ／ AI活用プロジェクトマネジメントオフィス）。全社横断の場合は <b>AI EPMO</b>（Enterprise PMO）とも。「PMO」は、組織内で複数プロジェクトの進行・品質・リソース・ガバナンスを横断管理する部署・仕組みを指します。</p>
+        </div>
+        <div class="card">
+          <h3>どんな課題を解決するために生まれたか</h3>
+          <ul class="clean">
+            <li>進捗・リスク・予算が別々に管理され、判断材料が揃わない</li>
+            <li>ステータス集計や報告書作成に膨大な手作業がかかる</li>
+            <li>リスクの検知が遅く、炎上してから気づく</li>
+            <li>標準やガバナンスが属人的で再現できない</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:12px;">
+          <h3>具体的に何ができるのか（6領域）</h3>
+          <table>
+            <tbody>
+              <tr><td><b>進捗監視</b></td><td>全PJの進捗・遅延をリアルタイム可視化</td></tr>
+              <tr><td><b>リスク予測</b></td><td>チャット/課題から早期警告・シナリオ分析</td></tr>
+              <tr><td><b>レポート自動化</b></td><td>役員向けダッシュボード・報告書を自動生成</td></tr>
+              <tr><td><b>リソース最適化</b></td><td>要員配分・負荷の推奨提示</td></tr>
+              <tr><td><b>ガバナンス</b></td><td>標準準拠チェック・ステージゲート自動確認</td></tr>
+              <tr><td><b>人材育成</b></td><td>過去データから対応策を提案し判断力を補助</td></tr>
+            </tbody>
+          </table>
+          <div class="src">出典：The Digital Project Manager / PwC / MSOL 公開情報より整理</div>
+        </div>
+        <div class="note">💡 <b>平易に言うと：</b>「プロジェクトの"司令塔"の仕事（状況把握・報告・リスク察知・調整）を、AIが下書き・監視・警告まで肩代わりし、人は"判断と対話"に集中できるようにする仕組み」です。</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>専門用語・技術の基本解説</span><span class="pnum">04 / 20</span></div>
+</section>
+<!-- ===== Slide 5: How it works ===== -->
+<section class="slide" data-nav="仕組みと動作イメージ">
+  <div class="slide-inner">
+    <div class="s-kicker">Fundamentals ②</div>
+    <h1 class="s-title">仕組みと動作イメージ — 4層アーキテクチャ</h1>
+    <p class="s-lead">AI-PMOは単一のAIではなく、「データ基盤 → AIエンジン → エージェント → 人の判断」という層の重なりで動く。</p>
+    <div class="divider"></div>
+    <div class="flow" style="margin-bottom:18px;">
+      <div class="step"><b>① データ層</b>タスク管理・チャット・課題・工数・予算を一つの「作業グラフ」に統合（例：Asana Work Graph／Atlassian Teamwork Graph）</div>
+      <div class="step"><b>② AIエンジン層</b>LLM（生成AI）＋予測/処方分析＋RPA。要約・ドラフト・異常検知・将来予測を担う</div>
+      <div class="step"><b>③ エージェント層</b>「進捗を集めて報告」「リスクを検知して通知」等の定型業務を自律実行するAIエージェント</div>
+      <div class="step"><b>④ 人の判断層</b>AIの提案・下書きを人が評価・修正・承認。最終意思決定と対話は人が担う</div>
+    </div>
+    <div class="grid g2">
+      <div class="card fact">
+        <h3>動作イメージ（例：週次ステータス）</h3>
+        <ul class="clean">
+          <li>エージェントが各PJのタスク・コメント・遅延を自動収集</li>
+          <li>生成AIが「要約＋リスク＋次アクション」を下書き</li>
+          <li>予測分析が納期・予算の超過確率をフラグ</li>
+          <li>PMOは内容を確認・修正し、役員へ共有（作業時間が数時間→数分へ）</li>
+        </ul>
+      </div>
+      <div class="card hypo">
+        <h3>なぜ「エージェント」が鍵か（分析）</h3>
+        <p>従来のBIダッシュボードは「見せる」だけで、情報収集と行動は人任せだった。AIエージェントは<b>収集・判断の下書き・通知・起票までを自律実行</b>できるため、PMOの"手足"として機能する。ただし現時点では完全自律ではなく、<b>人の確認を前提とした"副操縦士(Copilot)"</b>が主流。</p>
+        <div class="src">分析：当社。製品動向は各ベンダー公開情報に基づく</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>技術の仕組みと動作イメージ</span><span class="pnum">05 / 20</span></div>
+</section>
+
+<!-- ===== Slide 6: vs traditional ===== -->
+<section class="slide" data-nav="従来PMOとの違い">
+  <div class="slide-inner">
+    <div class="s-kicker">Comparison</div>
+    <h1 class="s-title">従来PMO vs AI-PMO — 何が変わるか</h1>
+    <div class="divider"></div>
+    <table>
+      <thead><tr><th style="width:18%;">観点</th><th style="width:34%;">従来のPMO</th><th style="width:34%;">AI-PMO</th><th style="width:14%;" class="c">変化の質</th></tr></thead>
+      <tbody>
+        <tr><td><b>進捗把握</b></td><td>担当者が手作業で収集・転記。週次で鮮度低下</td><td>エージェントが常時自動収集。リアルタイム可視化</td><td class="c"><span class="tag t-high">速度↑</span></td></tr>
+        <tr><td><b>レポート作成</b></td><td>資料作成に数時間〜1日。属人的</td><td>生成AIが下書き、人は確認・修正中心</td><td class="c"><span class="tag t-high">工数↓</span></td></tr>
+        <tr><td><b>リスク検知</b></td><td>経験と勘。顕在化後に対応（炎上対応）</td><td>兆候を予測・早期警告。前倒し対応</td><td class="c"><span class="tag t-high">先行性↑</span></td></tr>
+        <tr><td><b>リソース配分</b></td><td>Excel・経験則で調整</td><td>負荷と優先度からAIが配分案を提示</td><td class="c"><span class="tag t-mid">精度↑</span></td></tr>
+        <tr><td><b>ガバナンス</b></td><td>チェックリストの手動運用。抜け漏れ</td><td>標準準拠を自動チェック・記録</td><td class="c"><span class="tag t-mid">再現性↑</span></td></tr>
+        <tr><td><b>人の役割</b></td><td>情報の収集・整理・報告に時間を取られる</td><td>判断・交渉・関係者調整など"人にしかできない"業務へ集中</td><td class="c"><span class="tag t-high">高度化</span></td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:14px;">⚠️ 従来手法が「不要になる」わけではない。AIは<b>定型・収集・下書き</b>を担い、<b>最終判断・対人調整・例外処理</b>は引き続き人の領域。Smartsheet調査では <b>87%</b> が「AIはまだ人の確認を要する」と回答（2026 PPM Priorities Report, n=1,651）。</div>
+  </div>
+  <div class="s-foot"><span>従来技術との違い・比較</span><span class="pnum">06 / 20</span></div>
+</section>
+
+<!-- ===== Slide 7: related tech ===== -->
+<section class="slide" data-nav="関連技術との関係性">
+  <div class="slide-inner">
+    <div class="s-kicker">Technology Map</div>
+    <h1 class="s-title">関連技術・ツールとの関係性</h1>
+    <p class="s-lead">AI-PMOは単独技術ではなく、既存のPPM/作業管理ツールの上に複数のAI技術が積層した"束"である。混同しやすい用語を整理する。</p>
+    <div class="divider"></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>構成する主要技術</h3>
+        <table>
+          <tbody>
+            <tr><td><b>生成AI(LLM)</b></td><td>要約・ドラフト・自然言語での問い合わせ応答</td></tr>
+            <tr><td><b>AIエージェント</b></td><td>複数ステップの業務を自律実行（収集→起票→通知）</td></tr>
+            <tr><td><b>予測/処方分析</b></td><td>納期・コスト超過の予測、是正策の提示</td></tr>
+            <tr><td><b>RPA</b></td><td>データ入力など定型操作の自動化</td></tr>
+            <tr><td><b>PPM/作業管理</b></td><td>土台となるタスク・ポートフォリオ管理基盤</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>紛らわしい用語の違い</h3>
+        <ul class="clean">
+          <li><b>PM vs PMO</b>：PMは個別PJの管理者、PMOは複数PJを横断支援する組織・仕組み。AI-PMOは後者をAI化。</li>
+          <li><b>AIエージェント vs Copilot</b>：Copilotは人の指示に答える"助手"、エージェントは目標に向け自律的に多段実行。実務は両者の中間が主流。</li>
+          <li><b>作業管理ツール vs AI-PMO</b>：ツールは道具、AI-PMOはそれを使った"機能・運用"。ツール＝AI-PMOではない。</li>
+          <li><b>PPMツール vs ERP</b>：PPMはプロジェクト群の管理、ERPは基幹業務。AI-PMOはPPM寄りで経営可視化に接続。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:12px;">💡 ポイント：「AIエージェントを入れた＝AI-PMO完成」ではない。<b>データ統合・運用ルール・人の確認フロー</b>が揃って初めて機能する。</div>
+  </div>
+  <div class="s-foot"><span>関連技術・ツールとの関係性</span><span class="pnum">07 / 20</span></div>
+</section>
+
+<!-- ===== Slide 8: Players ===== -->
+<section class="slide" data-nav="主要プレイヤーの動向">
+  <div class="slide-inner">
+    <div class="s-kicker">Players ①</div>
+    <h1 class="s-title">主要プレイヤーの動向 — "作業管理OS＋AIエージェント"競争</h1>
+    <p class="s-lead">大手は一斉に「タスク管理ツール」から「AIエージェントが人とワークフローを束ねる作業OS」へ製品を転換している（2025–2026）。</p>
+    <div class="divider"></div>
+    <div class="grid g3">
+      <div class="card"><h3>Microsoft</h3><p><b>Planner Agent（M365 Copilot）</b>を一般提供。Copilot・Work IQでタスク生成〜計画支援をOffice内で実行。既存Microsoft 365基盤が最大の強み。</p><div class="src">Microsoft Tech Community, 2026</div></div>
+      <div class="card"><h3>Atlassian</h3><p>AIエンジン<b>Rovo</b>＋<b>Teamwork Graph</b>。Jira/Confluenceの作業データを横断。AI基盤はMAU 150万人超と公表。</p><div class="src">Atlassian / Constellation R., 2025</div></div>
+      <div class="card"><h3>Asana</h3><p><b>AI Studio</b>（ノーコードでAIワークフロー構築）＋<b>Work Graph</b>。「人とAIの調整プラットフォーム」を標榜。</p><div class="src">Constellation Research, 2025.05</div></div>
+      <div class="card"><h3>monday.com</h3><p><b>AI actions</b>でタスク自動化・インサイト抽出。2025年Q1時点で累計<b>2,600万回超</b>のAI実行。</p><div class="src">Constellation Research, 2025.05</div></div>
+      <div class="card"><h3>Smartsheet</h3><p>AWSの<b>Amazon Q</b>（エージェント型AI）と連携。PPM領域の調査レポートも主導。</p><div class="src">Smartsheet / Constellation R.</div></div>
+      <div class="card"><h3>その他大手</h3><p><b>Oracle・SAP・Planview・Adobe・IBM</b>がAI in PM市場の主要ベンダーとして profile 掲載。コンサル×ツールの提携も加速。</p><div class="src">Mordor/GlobeNewswire, 2025.10</div></div>
+    </div>
+    <div class="note" style="margin-top:12px;">分析：各社の差別化は「<b>自社の作業データ資産（グラフ）</b>」にある。データが溜まるほどAIの提案精度が上がるため、顧客の囲い込み（ロックイン）競争の性格が強い。</div>
+  </div>
+  <div class="s-foot"><span>主要企業・プレイヤーの動向</span><span class="pnum">08 / 20</span></div>
+</section>
+<!-- ===== Slide 9: Product comparison ===== -->
+<section class="slide" data-nav="競合各社の製品比較">
+  <div class="slide-inner">
+    <div class="s-kicker">Players ②</div>
+    <h1 class="s-title">競合各社の製品・サービス比較</h1>
+    <div class="divider"></div>
+    <table>
+      <thead><tr><th style="width:14%;">提供者</th><th style="width:20%;">製品/機能名</th><th>AIで実装される主な機能</th><th style="width:22%;">強み・差別化</th><th class="c" style="width:10%;">想定規模</th></tr></thead>
+      <tbody>
+        <tr><td><b>Microsoft</b></td><td>Planner Agent / Copilot</td><td>タスク自動生成・計画支援・自然言語操作</td><td>Office/Teams基盤に統合、普及力</td><td class="c"><span class="tag t-high">大</span></td></tr>
+        <tr><td><b>Atlassian</b></td><td>Rovo / Teamwork Graph</td><td>作業データ横断検索・エージェント・自動化</td><td>開発現場の圧倒的シェア、データ資産</td><td class="c"><span class="tag t-high">大</span></td></tr>
+        <tr><td><b>Asana</b></td><td>AI Studio / Work Graph</td><td>ノーコードAIワークフロー、調整自動化</td><td>部門横断の「調整」に特化</td><td class="c"><span class="tag t-mid">中</span></td></tr>
+        <tr><td><b>monday.com</b></td><td>AI actions</td><td>タスク自動化・要約・インサイト抽出</td><td>直感的UI、中小〜中堅に強い</td><td class="c"><span class="tag t-mid">中</span></td></tr>
+        <tr><td><b>Smartsheet</b></td><td>AI + Amazon Q連携</td><td>データ分析・エージェント型支援</td><td>表計算型PPM、エンタープライズ</td><td class="c"><span class="tag t-mid">中</span></td></tr>
+        <tr><td><b>MSOL（日本）</b></td><td>PROEVER / AI EPMO</td><td>全社PJの進捗・リスク・リソースの監視、ガバナンス、人材育成支援</td><td>日本発・PMOコンサルの知見、国内26社導入</td><td class="c"><span class="tag t-low">新</span></td></tr>
+      </tbody>
+    </table>
+    <div class="grid g2" style="margin-top:16px;">
+      <div class="note fact" style="background:#eff6ff; border-left-color:var(--blue);">📊 <b>事実：</b>海外大手は「既存ツール＋AI」で機能を拡張。swを売る形。</div>
+      <div class="note hypo" style="background:#f0fdfa; border-left-color:var(--teal);">🔎 <b>分析：</b>日本では「ツール単体」より「PMO運用を伴走支援（コンサル＋AI）」の需要が強く、Digital Identityのような支援会社に有利な構造。</div>
+    </div>
+    <div class="src" style="margin-top:8px;">出典：各社公開情報、Constellation Research(2025.05)、Mordor/GlobeNewswire(2025.10)、MSOLプレスリリース(2025.11)。規模は公開情報からの相対評価（当社分析）。</div>
+  </div>
+  <div class="s-foot"><span>競合各社の製品・サービス比較</span><span class="pnum">09 / 20</span></div>
+</section>
+
+<!-- ===== Slide 10: Domestic cases ===== -->
+<section class="slide" data-nav="国内の導入・活用事例">
+  <div class="slide-inner">
+    <div class="s-kicker">Case Studies ① — Japan</div>
+    <h1 class="s-title">国内企業の導入・活用事例</h1>
+    <div class="divider"></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>MSOL（マネジメントソリューションズ）<span class="pill" style="margin-left:6px;">AI EPMO</span></h3>
+        <p>自社プロダクト<b>「PROEVER」</b>に AI EPMO 機能を搭載。全社の全プロジェクトの進捗・リスク・リソースをリアルタイム監視し、戦略目標への貢献度を可視化。ガバナンス強化・PM人材育成も支援。</p>
+        <ul class="clean" style="margin-top:8px;">
+          <li>国内<b>26社</b>導入、ライセンス<b>2,000超</b>（2025.11時点）</li>
+          <li>「PMI Global Summit 2025」に日本企業として初出展</li>
+          <li>AI EPMO機能は<b>2026年初旬リリース予定</b>（Beta展示段階）</li>
+        </ul>
+        <div class="src">出典：MSOLプレスリリース（2025年11月, PR TIMES）</div>
+      </div>
+      <div class="card">
+        <h3>日本プロジェクトソリューションズ<span class="pill a" style="margin-left:6px;">PMO×マーケ</span></h3>
+        <p>PMO専門会社。マーケティング実行の停滞（「戦略はある・AIも入れた、でも実行が進まない」）に対し<b>「マーケティングPMO」</b>サービスを開始。施策・部門・承認者・外注先を横断管理。</p>
+        <ul class="clean" style="margin-top:8px;">
+          <li>機能：可視化／意思決定ルール明確化／横断推進／リスク早期発見／標準化</li>
+          <li>「AI駆動プロジェクトマネジメント実践研修」も提供（AI計画を評価・修正できる人材育成）</li>
+          <li>グループ実績：756社以上との取引、1,891件以上のPJ支援（2026.04時点）</li>
+        </ul>
+        <div class="src">出典：日本PS プレスリリース（2026, PR TIMES／webtan）</div>
+      </div>
+    </div>
+    <div class="note hypo" style="margin-top:14px; background:#f0fdfa; border-left-color:var(--teal);">🎯 <b>当社への示唆：</b>「マーケティングPMO」は、まさにDigital Identityの顧客（広告・Web・SEOを多数の代理店/制作会社と回す事業会社）が抱える課題。<b>AI×マーケ進行管理</b>は国内でまだ黎明期＝先行者利益の余地が大きい。</div>
+  </div>
+  <div class="s-foot"><span>国内企業の導入・活用事例</span><span class="pnum">10 / 20</span></div>
+</section>
+
+<!-- ===== Slide 11: Overseas cases ===== -->
+<section class="slide" data-nav="海外の導入・活用事例">
+  <div class="slide-inner">
+    <div class="s-kicker">Case Studies ② — Global</div>
+    <h1 class="s-title">海外企業の導入・活用事例</h1>
+    <div class="divider"></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>PwC</h3>
+        <p>AIサービス拡充に<b>10億ドル</b>を投資。OpenAIの<b>初のエンタープライズ・リセラー</b>となり、PMOナレッジ管理AI・AIエージェント運用基盤などを展開。「AIをプロジェクトマネジメントに組み込み、企業変革を推進する」立場を鮮明に。</p>
+        <div class="src">出典：PwC 公式ブログ/ニュースルーム（2025）</div>
+      </div>
+      <div class="card">
+        <h3>ベンダー公表の活用パターン</h3>
+        <ul class="clean">
+          <li><b>Planisware</b>：予測分析・リソース配分など10のユースケースを提示し予測精度を改善</li>
+          <li><b>HotPMO</b>：報告書生成・コンプラ確認を自動化し、リスク/予算超過に予測分析を適用</li>
+          <li><b>PM Solutions</b>：PMOのAI活用が<b>36%増</b>と報告（支援ツール・研修が中心）</li>
+        </ul>
+        <div class="src">出典：The Digital Project Manager（各社事例の紹介記事）</div>
+      </div>
+    </div>
+    <div class="card accent" style="margin-top:14px;">
+      <h3>海外トレンドの要点</h3>
+      <p style="font-size:13px;">① 大手コンサルは「AI×PM」を<b>変革（トランスフォーメーション）の中核</b>と位置づけ巨額投資。② ツールベンダーは<b>報告・リスク・リソース配分の自動化</b>を実装済み。③ ただし多くは<b>"支援ツール＋人の判断"</b>の段階で、完全自律運用の普及事例は確認できず。</p>
+    </div>
+    <div class="note" style="margin-top:10px;">※ 数値（36%増 等）は紹介記事ベースで、算定条件の詳細は確認できず。導入効果は環境により変動する点に留意。</div>
+  </div>
+  <div class="s-foot"><span>海外企業の導入・活用事例</span><span class="pnum">11 / 20</span></div>
+</section>
+
+<!-- ===== Slide 12: Industry affinity ===== -->
+<section class="slide" data-nav="業界別の親和性分析">
+  <div class="slide-inner">
+    <div class="s-kicker">Affinity Analysis</div>
+    <h1 class="s-title">業界・業種別の親和性分析（マトリクス）</h1>
+    <p class="s-lead">プロジェクト数が多く・関係者が多く・報告負荷が高い業種ほどAI-PMOの効果が出やすい。★5段階（当社分析）。</p>
+    <div class="divider"></div>
+    <table class="matrix">
+      <thead><tr><th style="width:20%;">業界・業種</th><th class="c">PJ件数の多さ</th><th class="c">関係者の多さ</th><th class="c">報告/管理負荷</th><th class="c" style="width:10%;">親和性</th><th style="width:30%;">特に効く業務課題</th></tr></thead>
+      <tbody>
+        <tr><td><b>IT・SIer・開発</b></td><td class="c dot5">★★★★★</td><td class="c dot5">★★★★☆</td><td class="c dot5">★★★★★</td><td class="c"><span class="tag t-high">最適</span></td><td>多数PJの進捗/リスク横断監視、炎上予兆検知</td></tr>
+        <tr><td><b>広告・マーケ支援</b></td><td class="c dot5">★★★★★</td><td class="c dot5">★★★★★</td><td class="c dot5">★★★★☆</td><td class="c"><span class="tag t-high">最適</span></td><td>多数クライアント×多媒体の進行・レポート自動化</td></tr>
+        <tr><td><b>建設・プラント</b></td><td class="c dot5">★★★★☆</td><td class="c dot5">★★★★★</td><td class="c dot5">★★★★★</td><td class="c"><span class="tag t-high">高</span></td><td>工程・リソース・リスクの一元管理</td></tr>
+        <tr><td><b>金融(BFSI)</b></td><td class="c dot5">★★★★☆</td><td class="c dot5">★★★★☆</td><td class="c dot5">★★★★★</td><td class="c"><span class="tag t-high">高</span></td><td>規制準拠・ガバナンス・監査証跡の自動化</td></tr>
+        <tr><td><b>製造</b></td><td class="c dot5">★★★★☆</td><td class="c dot5">★★★☆☆</td><td class="c dot5">★★★★☆</td><td class="c"><span class="tag t-mid">中〜高</span></td><td>新製品開発PJのポートフォリオ管理</td></tr>
+        <tr><td><b>コンサル</b></td><td class="c dot5">★★★★★</td><td class="c dot5">★★★☆☆</td><td class="c dot5">★★★★☆</td><td class="c"><span class="tag t-mid">中〜高</span></td><td>複数案件の工数/進捗、提案書ドラフト</td></tr>
+        <tr><td><b>小売・小規模</b></td><td class="c dot5">★★☆☆☆</td><td class="c dot5">★★☆☆☆</td><td class="c dot5">★★☆☆☆</td><td class="c"><span class="tag t-low">限定</span></td><td>単発施策中心。費用対効果が出にくい</td></tr>
+      </tbody>
+    </table>
+    <div class="src" style="margin-top:8px;">分析：当社。市場レポートの主要対象業種（BFSI・IT通信・製造・ヘルスケア）も参考（Mordor, 2025.10）。</div>
+  </div>
+  <div class="s-foot"><span>業界・業種別の親和性分析</span><span class="pnum">12 / 20</span></div>
+</section>
+<!-- ===== Slide 13: Project application ===== -->
+<section class="slide" data-nav="案件への適用例">
+  <div class="slide-inner">
+    <div class="s-kicker">Use Scenarios</div>
+    <h1 class="s-title">具体的な案件・プロジェクトへの適用シナリオ</h1>
+    <div class="divider"></div>
+    <table>
+      <thead><tr><th style="width:22%;">想定案件</th><th>AI-PMOの適用内容</th><th style="width:26%;">測定KPI</th></tr></thead>
+      <tbody>
+        <tr><td><b>複数代理店が関わる<br>大型Webリニューアル</b></td><td>施策・承認者・外注先を横断管理。進捗/課題を自動集約し、週次報告を生成AIがドラフト</td><td>報告作成工数 ▲70%／遅延検知リードタイム短縮</td></tr>
+        <tr><td><b>多媒体・多アカウントの<br>広告運用プログラム</b></td><td>媒体横断の進捗・予算消化・異常をエージェントが監視し、逸脱を早期警告</td><td>異常検知の前倒し日数／予算超過件数 ▲</td></tr>
+        <tr><td><b>全社DX推進の<br>プロジェクト群</b></td><td>EPMOとして全PJの戦略貢献度を可視化。ステージゲート準拠を自動チェック</td><td>戦略整合PJ比率／ガバナンス逸脱 ▲</td></tr>
+        <tr><td><b>新サービス開発</b></td><td>過去PJデータからリスクを予測し対応策を提案。リソース配分を最適化</td><td>納期遵守率／手戻り工数 ▲</td></tr>
+      </tbody>
+    </table>
+    <div class="grid g3" style="margin-top:16px;">
+      <div class="card"><h3>導入時の課題</h3><ul class="clean"><li>データがツールに分散・未整備</li><li>運用ルール/確認フローの設計</li><li>現場の抵抗・スキルギャップ</li></ul></div>
+      <div class="card"><h3>リスク</h3><ul class="clean"><li>機密情報の外部送信リスク</li><li>AI出力の誤り・バイアス</li><li>過度な依存による判断力低下</li></ul></div>
+      <div class="card"><h3>成功の条件</h3><ul class="clean"><li>小さく始め効果を可視化</li><li>人の確認を前提に設計</li><li>データ統合を先に整える</li></ul></div>
+    </div>
+    <div class="src" style="margin-top:8px;">分析：当社。KPIは一般的な効果指標を想定（具体値は環境により変動、実データでの検証が前提）。</div>
+  </div>
+  <div class="s-foot"><span>具体的な案件・プロジェクトへの適用例</span><span class="pnum">13 / 20</span></div>
+</section>
+
+<!-- ===== Slide 14: Marketing application ===== -->
+<section class="slide" data-nav="マーケ・広告・Web活用">
+  <div class="slide-inner">
+    <div class="s-kicker">Digital Marketing Application ★重点</div>
+    <h1 class="s-title">マーケティング・広告・Web領域での活用可能性</h1>
+    <p class="s-lead">AI-PMOの「横断管理×自動化」は、デジタルマーケティングの各工程にそのまま接続できる。既存業務の効率化と"新サービス"の両面で機会がある。</p>
+    <div class="divider"></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>既存業務の効率化（内向き）</h3>
+        <table>
+          <tbody>
+            <tr><td><b>市場/競合調査</b></td><td>調査・要約の自動化、進捗の一元管理</td></tr>
+            <tr><td><b>広告運用</b></td><td>多媒体の数値監視・異常検知・レポート自動生成</td></tr>
+            <tr><td><b>SEO/AIO/LLMO</b></td><td>施策タスクの進行管理、順位/露出の監視を束ねる</td></tr>
+            <tr><td><b>コンテンツ制作</b></td><td>企画〜入稿の工程管理、ドラフト生成</td></tr>
+            <tr><td><b>アクセス解析</b></td><td>GA4等のデータ収集〜レポート化を自動化</td></tr>
+            <tr><td><b>CRM/営業支援</b></td><td>案件進捗・提案書ドラフト・リスク可視化</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card hypo">
+        <h3>新しい顧客向けサービス（外向き）★事業機会</h3>
+        <ul class="clean">
+          <li><b>AIマーケティングPMO</b>：顧客の複数施策・代理店・承認を横断管理し、実行まで伴走する月額支援</li>
+          <li><b>統合レポート自動化</b>：広告×SEO×GA4×LLMOを横断した役員向けレポートを自動生成して提供</li>
+          <li><b>施策ガバナンス診断</b>：施策の優先順位・停滞ボトルネックをAIで可視化する単発診断</li>
+          <li><b>LLMO×進行管理</b>：AI検索時代の露出施策を継続運用するPMO型サービス</li>
+        </ul>
+        <div class="src">分析：当社。日本PS「マーケティングPMO」の市場存在が需要を裏付け。</div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:12px;">💡 <b>最大の示唆：</b>Digital Identityは広告(各媒体)・SEO/LLMO・GA4分析・レポート・SFAを束ねる<b>DI-MCP</b>を既に保有。これは「マーケ特化AI-PMOの実装基盤」であり、他社が一から作る機能を<b>すでに部品として持っている</b>ことが競争優位になる。</div>
+  </div>
+  <div class="s-foot"><span>マーケティング・広告・Web領域での活用</span><span class="pnum">14 / 20</span></div>
+</section>
+
+<!-- ===== Slide 15: Before/After ===== -->
+<section class="slide" data-nav="業務プロセスの変化">
+  <div class="slide-inner">
+    <div class="s-kicker">Before / After</div>
+    <h1 class="s-title">業務プロセスの変化・自動化の可能性</h1>
+    <p class="s-lead">例：マーケティング支援会社の「週次クライアント報告」プロセス</p>
+    <div class="divider"></div>
+    <div class="grid g2">
+      <div class="card" style="border-top:4px solid var(--red);">
+        <h3 style="color:var(--red);">Before（現状）</h3>
+        <div class="flow" style="flex-direction:column; gap:10px;">
+          <div class="step" style="margin:0;">各媒体/ツールに担当者が個別ログイン・数値を手作業で収集</div>
+          <div class="step" style="margin:0;">Excel/スプレッドに転記・グラフ化（数時間）</div>
+          <div class="step" style="margin:0;">所感・課題・次アクションを手書き</div>
+          <div class="step" style="margin:0;">報告書を整形してクライアントへ共有</div>
+        </div>
+        <p style="margin-top:10px; font-size:12px; color:var(--red);"><b>課題：</b>工数大・鮮度低下・属人化・リスク検知が遅い</p>
+      </div>
+      <div class="card" style="border-top:4px solid var(--green);">
+        <h3 style="color:var(--green);">After（AI-PMO）</h3>
+        <div class="flow" style="flex-direction:column; gap:10px;">
+          <div class="step" style="margin:0;">エージェントが媒体/GA4/順位を自動収集・統合</div>
+          <div class="step" style="margin:0;">生成AIが「要約＋異常＋改善案」を下書き</div>
+          <div class="step" style="margin:0;">担当者は内容を確認・修正（判断に集中）</div>
+          <div class="step" style="margin:0;">承認後に自動フォーマットで共有</div>
+        </div>
+        <p style="margin-top:10px; font-size:12px; color:var(--green);"><b>効果：</b>作業時間を大幅短縮、鮮度向上、検知の前倒し、人は提案に集中</p>
+      </div>
+    </div>
+    <div class="note" style="margin-top:12px;">背景データ：知識労働者は時間の約<b>60%</b>を「作業のための作業」に、<b>50%</b>が月1日以上を進捗集計に費やす（Asana／Wellingtone）。この部分がAI-PMOの主な自動化対象。※効果の具体値は実運用での検証が前提。</div>
+  </div>
+  <div class="s-foot"><span>業務プロセスの変化・自動化の可能性</span><span class="pnum">15 / 20</span></div>
+</section>
+
+<!-- ===== Slide 16: Merits / risks ===== -->
+<section class="slide" data-nav="メリット・課題・リスク">
+  <div class="slide-inner">
+    <div class="s-kicker">Benefits & Risks</div>
+    <h1 class="s-title">導入メリット・課題・リスクの全体像</h1>
+    <div class="divider"></div>
+    <div class="grid g3">
+      <div class="card" style="border-top:4px solid var(--green);">
+        <h3 style="color:var(--green);">✓ メリット</h3>
+        <ul class="clean">
+          <li>報告・集計の工数削減</li>
+          <li>リスクの早期・予測的検知</li>
+          <li>リアルタイムな可視性と意思決定の迅速化</li>
+          <li>ガバナンス/標準化の再現性</li>
+          <li>人が高付加価値業務に集中</li>
+        </ul>
+      </div>
+      <div class="card" style="border-top:4px solid var(--amber);">
+        <h3 style="color:var(--amber);">△ 課題（コスト・運用）</h3>
+        <ul class="clean">
+          <li>ライセンス/構築の費用</li>
+          <li>データ統合・既存ツール連携の難しさ</li>
+          <li>運用ルール・人の確認フロー設計</li>
+          <li>スキルギャップ・現場の抵抗</li>
+          <li>AI実務経験者は<b>18%</b>のみ（PMI）</li>
+        </ul>
+      </div>
+      <div class="card" style="border-top:4px solid var(--red);">
+        <h3 style="color:var(--red);">⚠ リスク（技術・セキュリティ）</h3>
+        <ul class="clean">
+          <li>機密/個人情報の外部送信・漏えい</li>
+          <li>AI出力の誤り・ハルシネーション・バイアス</li>
+          <li>過度な依存による判断力低下</li>
+          <li>ブラックボックス化・説明責任</li>
+          <li>ベンダーロックイン</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card accent" style="margin-top:16px;">
+      <h3>リスクを抑える前提条件</h3>
+      <p style="font-size:13px;">① <b>人の確認を必ず挟む（Human-in-the-loop）</b>：87%が「AIは人の確認を要する」と回答。② <b>データガバナンス</b>：送信してよい情報の線引き・権限管理。③ <b>スモールスタート</b>：効果が出る1業務から導入し、成果を測って拡大。Smartsheet調査は「AI導入が運用成熟度を上回って先行している」と警鐘（2026 PPM Priorities Report）。</p>
+    </div>
+  </div>
+  <div class="s-foot"><span>導入メリット・課題・リスク</span><span class="pnum">16 / 20</span></div>
+</section>
+<!-- ===== Slide 17: 1 year ===== -->
+<section class="slide" data-nav="今後1年の動向">
+  <div class="slide-inner">
+    <div class="s-kicker">Outlook — Next 12 Months</div>
+    <h1 class="s-title">今後1年の技術・市場動向（〜2026年末）</h1>
+    <div class="divider"></div>
+    <div class="grid g2">
+      <div>
+        <div style="font-size:13px; font-weight:700; color:var(--navy); margin-bottom:8px;">AI in PM 市場規模の推移（単位：十億USD）</div>
+        <div class="bars">
+          <div class="bar-row"><div class="bl">2024（実績）</div><div class="bar-track"><div class="bar-fill" style="width:31%;">$4.33B</div></div></div>
+          <div class="bar-row"><div class="bl">2025</div><div class="bar-track"><div class="bar-fill" style="width:38%;">$5.32B</div></div></div>
+          <div class="bar-row"><div class="bl">2026（予測）</div><div class="bar-track"><div class="bar-fill" style="width:46%;">約$6.5B</div></div></div>
+          <div class="bar-row"><div class="bl">2030（予測）</div><div class="bar-track"><div class="bar-fill" style="width:100%; background:linear-gradient(90deg,#1d4ed8,#06b6d4);">$14.14B</div></div></div>
+        </div>
+        <div class="legend"><span><i style="background:var(--blue);"></i>市場規模</span><span>CAGR 約21.8%（2025–2030）</span></div>
+        <div class="src">出典：Mordor Intelligence / GlobeNewswire（2025.10）。2026年は当社がCAGRから概算（参考値）。</div>
+      </div>
+      <div class="card fact">
+        <h3>確認できる動き（事実）</h3>
+        <ul class="clean">
+          <li>Microsoft Planner Agentが一般提供開始（M365 Copilot内）</li>
+          <li>Atlassian Rovo・Asana AI Studio等のエージェント機能が本格展開</li>
+          <li>MSOL「AI EPMO」が2026年初旬リリース予定</li>
+        </ul>
+        <h3 style="margin-top:12px;">予測（分析）</h3>
+        <ul class="clean">
+          <li>「Copilot型（人の確認前提）」が主流として普及</li>
+          <li>レポート自動化・進捗監視から導入が進む</li>
+          <li>国内は"ツール単体"より"伴走支援型"が伸びる</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:12px;">※ 市場規模は調査会社により差がある（例：MarketsandMarkets は 2023年$2.5B→2028年$5.7B／CAGR17.3%）。本レポートは複数ソースを併記し、単一値に依存しない。</div>
+  </div>
+  <div class="s-foot"><span>今後1年の技術・市場動向</span><span class="pnum">17 / 20</span></div>
+</section>
+
+<!-- ===== Slide 18: 3 years ===== -->
+<section class="slide" data-nav="今後3年の展望">
+  <div class="slide-inner">
+    <div class="s-kicker">Outlook — Next 3 Years</div>
+    <h1 class="s-title">今後3年の技術・市場展望（ロードマップ）</h1>
+    <div class="divider"></div>
+    <div style="display:flex; gap:0; margin:6px 0 16px;">
+      <div style="flex:1; background:var(--soft); border:1px solid var(--line); border-radius:10px 0 0 10px; padding:16px;">
+        <div class="pill">2026 — 定着期</div>
+        <ul class="clean" style="margin-top:8px; font-size:12px;"><li>Copilot型の普及</li><li>報告/監視の自動化が標準に</li><li>データ統合が課題として顕在化</li></ul>
+      </div>
+      <div style="flex:1; background:#eef4ff; border:1px solid var(--line); border-left:none; padding:16px;">
+        <div class="pill a">2027 — 拡張期</div>
+        <ul class="clean" style="margin-top:8px; font-size:12px;"><li>マルチエージェントが協調動作</li><li>EPMO（全社可視化）へ適用拡大</li><li>ガバナンス/監査が必須要件化</li></ul>
+      </div>
+      <div style="flex:1; background:linear-gradient(135deg,#0d2143,#16305c); color:#fff; border-radius:0 10px 10px 0; padding:16px;">
+        <div style="display:inline-block; font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; background:rgba(255,255,255,.2); color:#fff;">2028 — 自律化の入口</div>
+        <ul class="clean" style="margin-top:8px; font-size:12px; color:#fff;"><li>一部業務でAIが自律実行</li><li>PMOは「AIの監督・設計」職へ</li><li>Gartner予測の80%代替に接近</li></ul>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="card hypo">
+        <h3>関連技術との融合（分析）</h3>
+        <p>AI-PMOは<b>ERP/会計（コスト）・CRM（顧客）・BI（経営指標）・各業務SaaS</b>と接続し、「プロジェクト」単位から「経営全体」の可視化基盤へ拡張する可能性が高い。マーケ領域では広告・SEO・LLMO・解析データとの統合が進む。</p>
+      </div>
+      <div class="card">
+        <h3>ビジネスモデルへの影響</h3>
+        <ul class="clean">
+          <li>PM/PMOの価値が「作業」から「設計・判断・監督」へシフト</li>
+          <li>支援会社は「工数提供」から「AI運用設計＋成果」へ転換</li>
+          <li>AI実務スキルを持つ人材（現状18%）の希少性が競争力に</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:10px;">⚠️ 2027–2028の記述は<b>分析上の将来予測</b>。確認済みの開発計画はMSOL「2026年初旬のAI EPMOリリース」「各社エージェントの一般提供」まで。自律化の時期・程度は不確実性が高い。</div>
+  </div>
+  <div class="s-foot"><span>今後3年の技術・市場展望</span><span class="pnum">18 / 20</span></div>
+</section>
+
+<!-- ===== Slide 19: Company proposal ===== -->
+<section class="slide" data-nav="自社への活用提案・事業化">
+  <div class="slide-inner">
+    <div class="s-kicker">Action Plan for Digital Identity ★最重要</div>
+    <h1 class="s-title">自社への活用提案・事業化の可能性</h1>
+    <div class="divider"></div>
+    <div class="grid g3">
+      <div class="card" style="border-top:4px solid var(--blue);">
+        <h3>A. 社内業務への活用</h3>
+        <ul class="clean">
+          <li>DI-MCP（広告/SEO/GA4/SFA）をAI-PMOの実装基盤として社内統合</li>
+          <li>クライアント週次/月次レポートの収集〜ドラフトを自動化</li>
+          <li>複数案件の進捗・リスク・工数を横断監視</li>
+          <li>準備：データ連携の整備・確認フロー・利用ガイドライン</li>
+        </ul>
+      </div>
+      <div class="card" style="border-top:4px solid var(--teal);">
+        <h3>B. 顧客への提案・案件化</h3>
+        <ul class="clean">
+          <li>対象：複数施策/代理店を抱える事業会社・DX推進部門</li>
+          <li>課題：「戦略はある・AIも入れた、でも実行が進まない」</li>
+          <li>提案メニュー：AIマーケPMO／統合レポート自動化／施策ガバナンス診断</li>
+          <li>KPI例：報告工数▲・遅延検知の前倒し・施策実行率↑</li>
+        </ul>
+      </div>
+      <div class="card" style="border-top:4px solid var(--amber);">
+        <h3>C. 新規サービス・事業開発</h3>
+        <ul class="clean">
+          <li>「マーケティング特化AI-PMO」をSaaS＋伴走支援で提供</li>
+          <li>差別化：DI-MCPの媒体横断データ資産＋運用ノウハウ</li>
+          <li>収益化：月額PMO支援＋初期構築＋ダッシュボード利用料</li>
+          <li>必要資源：連携開発・PMO人材・ガバナンス設計</li>
+        </ul>
+      </div>
+    </div>
+    <div style="display:flex; gap:14px; margin-top:16px;">
+      <div class="card accent" style="flex:1;">
+        <h3>優先順位マップ（実現性 × 事業価値）</h3>
+        <p style="font-size:12.5px;"><b>最優先（短期）</b>：社内レポート自動化＝既存資産で即着手・効果可視化しやすい。<br><b>次（中期）</b>：既存顧客へ「AIマーケPMO」提案＝需要が顕在・先行者利益。<br><b>将来（中長期）</b>：SaaS型事業化＝投資規模大・差別化の持続性を検証してから。</p>
+      </div>
+      <div class="card" style="flex:1; background:#eff6ff;">
+        <h3>なぜ当社が有利か（分析）</h3>
+        <p style="font-size:12.5px;">①<b>データ基盤を既に保有</b>（DI-MCP）②<b>マーケ運用ノウハウ</b>③国内で「AI×マーケ進行管理」は<b>黎明期</b>で競合が少ない。海外大手が"汎用ツール"なのに対し、当社は<b>マーケ特化×伴走</b>で勝負できる。</p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>自社への活用提案・事業化の可能性</span><span class="pnum">19 / 20</span></div>
+</section>
+
+<!-- ===== Slide 20: Conclusion / sources ===== -->
+<section class="slide" data-nav="総括・優先アクション・参考資料">
+  <div class="slide-inner">
+    <div class="s-kicker">Conclusion</div>
+    <h1 class="s-title">総括・優先アクションと参考資料</h1>
+    <div class="divider"></div>
+    <div class="grid g2">
+      <div class="card accent">
+        <h3>総括 — 3つの結論</h3>
+        <ul class="clean">
+          <li><b>市場：</b>AI-PMOはCAGR約21.8%で拡大し、PMO機能はAI前提へ再設計される流れが確実。</li>
+          <li><b>競争：</b>海外大手は汎用ツール＋エージェントで先行。日本は"伴走支援型"に機会。MSOL等が先行。</li>
+          <li><b>自社：</b>当社はDI-MCPという"マーケ特化AI-PMO基盤"を既に保有。最大の事業機会はここにある。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>次にやるべきこと（90日アクション）</h3>
+        <table>
+          <tbody>
+            <tr><td class="c"><b>①</b></td><td>社内の月次レポート1本をAI自動化でPoC（効果測定）</td></tr>
+            <tr><td class="c"><b>②</b></td><td>「AIマーケティングPMO」提案資料・料金メニューを設計</td></tr>
+            <tr><td class="c"><b>③</b></td><td>既存上位顧客1〜2社へ試験提案（横断進行管理）</td></tr>
+            <tr><td class="c"><b>④</b></td><td>データガバナンス/確認フローの社内ルール整備</td></tr>
+            <tr><td class="c"><b>⑤</b></td><td>結果を基にSaaS化の事業性を判断</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px;">
+      <h3>主要参考資料（出典）</h3>
+      <div style="columns:2; column-gap:28px; font-size:11px; line-height:1.7; color:var(--sub);">
+        <div>• Mordor Intelligence / GlobeNewswire「AI in Project Management Market 2025–2030」(2025.10)</div>
+        <div>• Gartner「80% of PM tasks eliminated by 2030」(2019.03)</div>
+        <div>• PMI「GenAI adoption / Talent Gap 2025 / Pulse of the Profession」</div>
+        <div>• Smartsheet「2026 PPM Priorities Report」(n=1,651, 2025.11)</div>
+        <div>• Constellation Research「Work management systems eye agents」(2025.05)</div>
+        <div>• The Digital Project Manager「AI in the PMO」</div>
+        <div>• PwC「Embedding AI in project management」(2025)</div>
+        <div>• Microsoft Tech Community「Planner Agent GA」(2026)</div>
+        <div>• MSOL プレスリリース「AI EPMO PROEVER / PMI Global Summit 2025」(2025.11)</div>
+        <div>• 日本プロジェクトソリューションズ「マーケティングPMO / AI駆動PM研修」(2026)</div>
+        <div>• Wellingtone「State of Project Management」/ Asana / McKinsey(2025)</div>
+      </div>
+      <div class="src" style="margin-top:8px;">調査時点：2026年12月1日。本資料は事実／分析／将来予測を区別。数値は各社算定条件により差があり、意思決定時は原典の確認を推奨。</div>
+    </div>
+    <div style="text-align:center; margin-top:14px; font-size:12px; color:var(--navy); font-weight:700;">Digital Identity Inc. ｜ AI推進室　—　技術を"知る"から、技術で"稼ぐ"へ</div>
+  </div>
+  <div class="s-foot"><span>総括・優先アクション・参考資料</span><span class="pnum">20 / 20</span></div>
+</section>
+</div>
+
+<div class="navbar">
+  <button id="prevBtn" onclick="go(-1)">◀ 前へ</button>
+  <span class="counter" id="counter">1 / 20</span>
+  <button id="nextBtn" onclick="go(1)">次へ ▶</button>
+  <select id="jump" onchange="jump(this.value)"></select>
+</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  let cur=0; const total=slides.length;
+  const titles=slides.map(s=> s.getAttribute('data-nav')||'');
+  const jump=(v)=>{cur=+v; render();};
+  const sel=document.getElementById('jump');
+  titles.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+t;sel.appendChild(o);});
+  function render(){
+    slides.forEach((s,i)=>s.classList.toggle('active',i===cur));
+    document.getElementById('counter').textContent=(cur+1)+' / '+total;
+    document.getElementById('progress').style.width=((cur+1)/total*100)+'%';
+    document.getElementById('prevBtn').disabled=cur===0;
+    document.getElementById('nextBtn').disabled=cur===total-1;
+    sel.value=cur; window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function go(d){cur=Math.min(total-1,Math.max(0,cur+d));render();}
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown')go(1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(-1);});
+  render();
+</script>
+</body>
+</html>

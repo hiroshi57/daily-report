@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDE（フォワード・デプロイド・エンジニア）市場動向とビジネス活用分析レポート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A; --navy2:#13294B; --ink:#1A2433; --muted:#5B6B82; --line:#E2E8F2;
+  --bg:#F5F7FB; --card:#FFFFFF; --blue:#2563EB; --blue-d:#1E4FB8; --teal:#0EA5A4;
+  --amber:#E8A13A; --red:#D1495B; --green:#2E9E6B; --soft:#EEF3FC; --soft2:#E9F6F5;
+  --shadow:0 10px 30px rgba(11,31,58,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Noto Sans JP",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--ink); background:#0a1526; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.disp{font-family:"Space Grotesk","Noto Sans JP",sans-serif;font-weight:700;letter-spacing:.01em}
+
+/* ===== Deck layout ===== */
+.deck{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:28px 16px 86px}
+.slide{
+  position:relative; width:1280px; max-width:100%; aspect-ratio:16/9;
+  background:var(--bg); border-radius:14px; overflow:hidden; box-shadow:var(--shadow);
+  display:none;
+}
+.slide.active{display:block}
+.pad{position:absolute;inset:0;padding:52px 60px 58px}
+
+/* ===== Common slide chrome ===== */
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--blue);
+  letter-spacing:.08em;text-transform:uppercase;background:var(--soft);padding:6px 12px;border-radius:999px}
+.kicker.teal{color:var(--teal);background:var(--soft2)}
+h1.title{font-size:30px;line-height:1.28;font-weight:900;color:var(--navy);margin:14px 0 6px}
+h1.title .accent{color:var(--blue)}
+.lead{font-size:15px;color:var(--muted);max-width:92%;margin-top:4px}
+.foot{position:absolute;left:60px;right:60px;bottom:20px;display:flex;justify-content:space-between;
+  align-items:center;font-size:11px;color:#9AA7BC;border-top:1px solid var(--line);padding-top:10px}
+.foot b{color:var(--muted);font-weight:700}
+.pageno{font-family:"Space Grotesk",sans-serif;font-weight:600}
+
+/* badges for 事実/分析/予測 */
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;letter-spacing:.02em}
+.tag.fact{background:#E6F0FF;color:#1E4FB8}
+.tag.ana{background:#FBF0DD;color:#B5791C}
+.tag.pred{background:#E9F6F5;color:#0A7C7B}
+.tag.risk{background:#FBE7EA;color:#B33246}
+
+/* cards / grid */
+.grid{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px;box-shadow:0 2px 10px rgba(11,31,58,.04)}
+.card h3{font-size:14.5px;color:var(--navy);margin-bottom:7px;display:flex;align-items:center;gap:8px}
+.card p{font-size:12.6px;color:var(--muted);line-height:1.62}
+.dot{width:9px;height:9px;border-radius:3px;background:var(--blue);flex:none}
+.dot.t{background:var(--teal)} .dot.a{background:var(--amber)} .dot.r{background:var(--red)} .dot.g{background:var(--green)}
+
+ul.bul{list-style:none;margin-top:6px}
+ul.bul li{position:relative;padding-left:18px;font-size:12.6px;color:var(--ink);margin-bottom:6px;line-height:1.58}
+ul.bul li::before{content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;border-radius:2px;background:var(--blue)}
+ul.bul.teal li::before{background:var(--teal)}
+
+/* tables */
+table.t{width:100%;border-collapse:collapse;font-size:12px;background:var(--card);border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(11,31,58,.05)}
+table.t th{background:var(--navy);color:#fff;font-weight:700;text-align:left;padding:10px 12px;font-size:11.5px;letter-spacing:.02em}
+table.t td{padding:9px 12px;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top}
+table.t tr:nth-child(even) td{background:#FAFCFF}
+table.t td.hl{font-weight:700;color:var(--navy)}
+table.t .em{color:var(--blue);font-weight:700}
+
+/* stat tiles */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--blue)}
+.stat.t::after{background:var(--teal)} .stat.a::after{background:var(--amber)} .stat.g::after{background:var(--green)}
+.stat .n{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:28px;color:var(--navy);line-height:1}
+.stat .n small{font-size:14px}
+.stat .l{font-size:11.5px;color:var(--muted);margin-top:7px;line-height:1.45}
+
+/* bar chart */
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar-row{display:grid;grid-template-columns:132px 1fr 62px;align-items:center;gap:12px}
+.bar-row .bl{font-size:12px;color:var(--ink);font-weight:500}
+.bar-track{background:#E9EEF7;border-radius:7px;height:22px;overflow:hidden}
+.bar-fill{height:100%;border-radius:7px;background:linear-gradient(90deg,var(--blue),#4C86F0);display:flex;align-items:center;justify-content:flex-end}
+.bar-row .bv{font-size:12px;font-weight:700;color:var(--navy);text-align:right;font-family:"Space Grotesk",sans-serif}
+
+/* process flow */
+.flow{display:flex;align-items:stretch;gap:0}
+.step{flex:1;background:var(--card);border:1px solid var(--line);padding:14px 14px;position:relative}
+.step:first-child{border-radius:12px 0 0 12px}
+.step:last-child{border-radius:0 12px 12px 0}
+.step .sn{font-family:"Space Grotesk";font-weight:700;color:var(--blue);font-size:13px}
+.step h4{font-size:13px;color:var(--navy);margin:4px 0 5px}
+.step p{font-size:11px;color:var(--muted);line-height:1.5}
+.arrow{display:flex;align-items:center;color:#B9C6DB;font-size:18px;padding:0 2px}
+
+/* matrix */
+.matrix{width:100%;border-collapse:collapse;font-size:11.5px}
+.matrix th{padding:8px 6px;font-size:11px;color:var(--navy);font-weight:700;text-align:center}
+.matrix td{padding:8px 6px;text-align:center;border:1px solid #fff}
+.cell{border-radius:6px;padding:8px 4px;font-weight:700;color:#fff;font-size:11px}
+.lv5{background:#1E4FB8}.lv4{background:#3B74E0}.lv3{background:#7AA4EC}.lv2{background:#B9CEF2}.lv1{background:#E1E9F7;color:#5B6B82}
+.matrix td.rh{text-align:left;font-weight:700;color:var(--navy);background:#F3F6FC;border-radius:6px}
+
+/* before after */
+.ba{display:grid;grid-template-columns:1fr 54px 1fr;gap:0;align-items:stretch}
+.ba .col{border-radius:12px;padding:16px 18px}
+.ba .before{background:#F1F4F9;border:1px solid var(--line)}
+.ba .after{background:linear-gradient(160deg,#0B1F3A,#1E4FB8);color:#fff}
+.ba .col h4{font-size:13px;margin-bottom:10px;letter-spacing:.03em}
+.ba .before h4{color:var(--muted)} .ba .after h4{color:#9DC2FF}
+.ba li{font-size:12px;margin-bottom:8px;line-height:1.5;list-style:none;padding-left:16px;position:relative}
+.ba .before li::before{content:"–";position:absolute;left:0;color:#9AA7BC}
+.ba .after li::before{content:"✓";position:absolute;left:0;color:#5FE0C0;font-weight:700}
+.ba .mid{display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:26px}
+
+/* roadmap */
+.road{position:relative;padding-left:4px}
+.road .axis{position:absolute;left:8px;top:10px;bottom:10px;width:3px;background:linear-gradient(var(--blue),var(--teal))}
+.road .ri{position:relative;padding-left:34px;margin-bottom:14px}
+.road .ri::before{content:"";position:absolute;left:1px;top:4px;width:17px;height:17px;border-radius:50%;background:#fff;border:4px solid var(--blue)}
+.road .ri.t2::before{border-color:var(--teal)}
+.road .rt{font-family:"Space Grotesk";font-weight:700;color:var(--blue);font-size:12.5px}
+.road .ri.t2 .rt{color:var(--teal)}
+.road .rb{font-size:12px;color:var(--ink);margin-top:2px}
+
+/* priority map */
+.pmap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;height:330px;margin-top:6px}
+.pmap .ax{position:absolute;font-size:10.5px;color:var(--muted);font-weight:700}
+.pmap .q{position:absolute;width:50%;height:50%;}
+.pmap .ql{position:absolute;font-size:10px;color:#AEB9CC;top:8px;font-weight:700}
+.bub{position:absolute;transform:translate(-50%,-50%);background:var(--blue);color:#fff;border-radius:10px;
+  padding:7px 10px;font-size:11px;font-weight:700;box-shadow:0 6px 16px rgba(30,79,184,.35);text-align:center;line-height:1.25;max-width:150px}
+.bub.t{background:var(--teal)} .bub.a{background:var(--amber)} .bub.g{background:var(--green)} .bub.navy{background:var(--navy)}
+
+/* cover */
+.cover{position:absolute;inset:0;background:radial-gradient(1200px 500px at 78% -10%,#1E4FB8 0%,#0B1F3A 55%,#081528 100%);color:#fff}
+.cover .pad{display:flex;flex-direction:column;justify-content:center}
+.cover .eyebrow{font-family:"Space Grotesk";letter-spacing:.22em;font-size:13px;color:#7FB0FF;font-weight:600}
+.cover h1{font-size:46px;line-height:1.24;font-weight:900;margin:18px 0 10px}
+.cover h1 .g{background:linear-gradient(90deg,#5FE0C0,#7FB0FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover .sub{font-size:16px;color:#C7D6EE;max-width:70%}
+.cover .meta{margin-top:30px;display:flex;gap:30px;font-size:12.5px;color:#9FB3D4}
+.cover .meta b{color:#fff;display:block;font-size:13.5px;margin-top:2px}
+.cover .orb{position:absolute;right:54px;bottom:48px;width:150px;height:150px;border-radius:50%;
+  border:1px solid rgba(127,176,255,.3);display:flex;align-items:center;justify-content:center}
+.cover .orb div{width:104px;height:104px;border-radius:50%;background:rgba(95,224,192,.08);border:1px solid rgba(95,224,192,.35);
+  display:flex;align-items:center;justify-content:center;font-family:"Space Grotesk";font-weight:700;font-size:30px;color:#5FE0C0}
+
+.note{font-size:10.5px;color:#9AA7BC;margin-top:8px;line-height:1.5}
+.src{font-size:10px;color:#AEB9CC;margin-top:6px}
+.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:1fr 1fr 1fr}
+.callout{background:linear-gradient(135deg,#0B1F3A,#1E4FB8);color:#fff;border-radius:12px;padding:16px 18px}
+.callout h3{color:#9DC2FF;font-size:13px;margin-bottom:6px}
+.callout p{color:#E4EDFB;font-size:12.6px}
+.pill{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:11.5px;color:var(--navy);font-weight:600;margin:3px 4px 0 0}
+
+/* ===== Nav bar ===== */
+.nav{position:fixed;left:0;right:0;bottom:0;height:60px;background:rgba(9,18,34,.92);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;gap:14px;z-index:50;border-top:1px solid rgba(255,255,255,.08)}
+.nav button{background:#1b2d4d;color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:9px;
+  width:40px;height:38px;font-size:17px;cursor:pointer;transition:.15s}
+.nav button:hover{background:var(--blue)}
+.nav .counter{color:#cdd9ee;font-family:"Space Grotesk";font-weight:600;font-size:13px;min-width:66px;text-align:center}
+.nav select{background:#1b2d4d;color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:9px;height:38px;
+  padding:0 10px;font-size:12px;max-width:260px;font-family:inherit}
+.progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--blue));z-index:60;transition:width .25s}
+.hint{position:fixed;bottom:68px;right:14px;font-size:10.5px;color:#7f8ba3;z-index:50}
+
+@media print{
+  body{background:#fff}
+  .nav,.progress,.hint{display:none}
+  .deck{display:block;padding:0}
+  .slide{display:block !important;page-break-after:always;break-after:page;box-shadow:none;border-radius:0;
+    width:100%;margin:0 auto;border:none}
+  @page{size:1280px 720px;margin:0}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+<!-- ============ 1. COVER ============ -->
+<section class="slide active">
+  <div class="cover">
+    <div class="pad">
+      <div class="eyebrow">AI TECHNOLOGY &amp; BUSINESS ANALYSIS REPORT</div>
+      <h1>FDE <span class="g">フォワード・デプロイド・<br>エンジニア</span><br>市場動向とビジネス活用分析</h1>
+      <div class="sub">「AIを作る」競争から「AIを現場に実装する」競争へ。<br>自社のマーケティング事業に何をもたらすかを読み解く。</div>
+      <div class="meta">
+        <div>調査テーマ<b>FDE / AI実装支援モデル</b></div>
+        <div>調査時点<b>2026年12月</b></div>
+        <div>作成<b>Digital Identity Inc. / AI推進室</b></div>
+      </div>
+      <div class="orb"><div>FDE</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. EXECUTIVE SUMMARY ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Executive Summary</span>
+  <h1 class="title">要点：勝負は「モデル」から「<span class="accent">実装</span>」へ移った</h1>
+  <div class="grid three" style="margin-top:16px">
+    <div class="card"><h3><span class="dot"></span>FDEとは</h3><p>自社のAIプロダクトを顧客の現場に持ち込み、課題発見・設計・実装・本番展開・定着までを一気通貫で担うエンジニア。Palantirが2010年代初頭に確立し、生成AI時代に再評価された<b>「提供モデル」</b>。</p></div>
+    <div class="card"><h3><span class="dot t"></span>なぜ今か</h3><p>AIの試作は容易だが本番業務への組み込みは難しい。「PoC止まり」を越えるための伴走役として需要が急拡大。FDE求人は<b>2025年に+800%超</b>（Indeed）。</p></div>
+    <div class="card"><h3><span class="dot a"></span>巨額の参入</h3><p>OpenAI（DeployCo／40億ドル超）、Anthropic（Ode／15億ドル）、AWS（10億ドル）、Salesforce（1,000人体制）が2025〜26年に相次ぎ専門組織を設立。</p></div>
+  </div>
+  <div class="callout" style="margin-top:16px">
+    <h3>自社（Digital Identity）への示唆</h3>
+    <p>FDEは大手AIベンダーだけの話ではない。<b>「顧客のマーケ現場に入り込み、AIワークフローを作り切り、成果（CV・売上）まで伴走する」</b>という提供モデルは、広告運用・SEO/LLMO・Web制作を持つ当社にこそ適合する。本レポートは、競合動向を踏まえ、当社がFDE型「AI実装伴走サービス」をどう事業化できるかまで提案する。</p>
+  </div>
+  <div class="foot"><b>Digital Identity Inc.｜FDE市場動向レポート</b><span>調査時点：2026年12月／出典は各ページ・巻末に記載</span><span class="pageno">02 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 3. WHY NOW ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Context</span>
+  <h1 class="title">なぜ今、この職種が注目されるのか</h1>
+  <p class="lead">生成AIの「導入ブーム」が一巡し、企業の関心は<b>「使えるかどうか」から「成果が出るかどうか」</b>へ移った。</p>
+  <div class="grid two" style="margin-top:16px;align-items:start">
+    <div>
+      <div class="card" style="margin-bottom:12px"><h3><span class="dot r"></span>課題：PoC（実証）で止まる</h3><p>権限管理・セキュリティ・既存システム連携・AIエージェントの承認設計などの壁で、多くのAIプロジェクトが本番導入に至らない。<span class="tag fact">事実</span> モデルへのアクセスは誰でもできるが、自社業務に組み込める人材が希少。</p></div>
+      <div class="card"><h3><span class="dot"></span>市場の言葉の変化</h3><p>投資家・企業は「トークン消費の最大化（tokenmaxxing）」から<b>「価値の最大化（valuemaxxing）」</b>へ。2年間のAI投資に対しROIの証明を求める圧力が強まっている。<span class="tag ana">分析</span></p></div>
+    </div>
+    <div class="card" style="height:100%">
+      <h3><span class="dot t"></span>FDE関連求人の急増</h3>
+      <div class="bars" style="margin-top:14px">
+        <div class="bar-row"><div class="bl">FDE月間求人<br><small style="color:#9AA7BC">2025年1→9月</small></div><div class="bar-track"><div class="bar-fill" style="width:96%">&nbsp;</div></div><div class="bv">+800%</div></div>
+        <div class="bar-row"><div class="bl">FDE求人（12か月）<br><small style="color:#9AA7BC">〜2025年8月</small></div><div class="bar-track"><div class="bar-fill" style="width:50%">&nbsp;</div></div><div class="bv">約4倍</div></div>
+        <div class="bar-row"><div class="bl">FDE採用予定の企業<br><small style="color:#9AA7BC">2026年1月→Q2末</small></div><div class="bar-track"><div class="bar-fill" style="width:85%">&nbsp;</div></div><div class="bv">5-10%→70%</div></div>
+      </div>
+      <p class="src">出典：Indeed／Financial Times分析、The Pragmatic Engineer（2025/08）、Christian &amp; Timbers調査（2026）。数値は各社定義・集計方法が異なる点に留意。</p>
+    </div>
+  </div>
+  <div class="foot"><b>03｜なぜ今FDEか</b><span>「導入」から「成果」へ</span><span class="pageno">03 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 4. BASICS ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Basics</span>
+  <h1 class="title">専門用語の基本解説：FDEとは何か</h1>
+  <div class="grid two" style="margin-top:14px;align-items:start">
+   <div class="card">
+     <h3><span class="dot"></span>正式名称と呼称</h3>
+     <ul class="bul">
+       <li><b>Forward Deployed Engineer（FDE）</b>／前方展開エンジニア</li>
+       <li>Palantirでの原型は <b>Forward Deployed Software Engineer（FDSE）</b>、社内呼称「Delta（デルタ）」</li>
+       <li>a16z（著名VC）は「<b>テック業界で最も熱い職種</b>」と表現 <span class="tag fact">事実</span></li>
+     </ul>
+     <h3 style="margin-top:14px"><span class="dot t"></span>ひとことで言うと</h3>
+     <p>「<b>顧客の現場に常駐・伴走しながら、自社のAI／ソフトを“その顧客の業務で成果が出る形”まで作り込むエンジニア</b>」。営業・コンサル・SE・開発の役割を一人（一チーム）で横断する。</p>
+   </div>
+   <div class="card">
+     <h3><span class="dot a"></span>何をするのか（職務の3層）</h3>
+     <ul class="bul teal">
+       <li><b>ソフトウェア開発</b>：フロント／バック／API／本番運用まで、顧客環境で実際にコードを書く</li>
+       <li><b>AI・データ</b>：LLM・RAG・AIエージェント設計・モデル評価（evals）の構築</li>
+       <li><b>ビジネス</b>：業務理解・顧客折衝・課題の抽象化と、現場知見の自社プロダクトへの還元</li>
+     </ul>
+     <div class="callout" style="margin-top:14px">
+       <h3>Palantirの定義（原点）</h3>
+       <p>通常の開発者（Dev）＝「<b>1つの機能を、多数の顧客へ</b>」。FDE（Delta）＝「<b>1人の顧客に、多数の機能を</b>」。<br><span style="color:#9DC2FF">onsite比率：Palantirで約25%、Commureで最大50%</span></p>
+     </div>
+   </div>
+  </div>
+  <div class="foot"><b>04｜基本解説</b><span>営業×コンサル×SE×開発を横断する職種</span><span class="pageno">04 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 5. HOW IT WORKS ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">How it works</span>
+  <h1 class="title">仕組みと動作イメージ：現場で回す5ステップ</h1>
+  <p class="lead">FDEは「一度きりの提案」ではなく、顧客ライフサイクル全体（プリセールス〜本番運用）に関与し続ける。</p>
+  <div class="flow" style="margin-top:20px">
+    <div class="step"><div class="sn">01</div><h4>スコーピング</h4><p>現場に入り、業務課題と「どこで価値が出るか」を特定。プリセールス段階から関与。</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="sn">02</div><h4>検証・評価設計</h4><p>評価基準（evals）を設計し、AIが業務で使えるかを定量検証。PoCを“合否判定可能”にする。</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="sn">03</div><h4>実装・連携</h4><p>顧客環境で実装。権限・セキュリティ・既存システム連携・エージェントの承認フローを作り込む。</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="sn">04</div><h4>本番展開・定着</h4><p>本番投入し、現場の利用定着まで支援。成果（KPI）が出るまで離れない。</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="sn">05</div><h4>製品への還元</h4><p>現場知見を自社プロダクトにフィードバック。次の顧客への再利用資産に。</p></div>
+  </div>
+  <div class="grid three" style="margin-top:20px">
+    <div class="card"><h3><span class="dot"></span>収益構造</h3><p>Rampでは「売上に直結する<b>プロフィットセンター</b>」として、pod（少人数チーム）単位で運営。単なるコストではなく利益を生む部門。<span class="tag fact">事実</span></p></div>
+    <div class="card"><h3><span class="dot t"></span>“結節点”としての価値</h3><p>顧客の生の課題とプロダクト開発をつなぐ結節点。還元できる仕組みがあるほど価値が高い。<span class="tag ana">分析</span></p></div>
+    <div class="card"><h3><span class="dot a"></span>標準的な案件期間</h3><p>Salesforceでは<b>1案件あたり約3か月</b>が目安。短期で「PoC→本番」を走り切る設計。<span class="tag fact">事実</span></p></div>
+  </div>
+  <div class="foot"><b>05｜仕組み</b><span>1人の顧客に、多数の機能を</span><span class="pageno">05 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 6. VS TRADITIONAL ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Comparison</span>
+  <h1 class="title">従来の職種・手法との違い</h1>
+  <p class="lead">FDEは「客先常駐（SES）」とも「コンサル」とも違う。最大の分岐点は<b>“現場知見を自社プロダクトに還元できるか”</b>。</p>
+  <table class="t" style="margin-top:14px">
+    <thead><tr><th style="width:15%">職種・手法</th><th style="width:13%">主な役割</th><th style="width:16%">顧客環境でコードを書くか</th><th style="width:14%">関与期間</th><th>FDEとの決定的な違い</th></tr></thead>
+    <tbody>
+      <tr><td class="hl em">FDE</td><td>実装＋業務理解＋還元</td><td>書く（本番環境）</td><td>長期・成果まで</td><td>—（基準）自社AIプロダクトを現場で作り込み、知見を製品へ還元</td></tr>
+      <tr><td class="hl">ITコンサル</td><td>助言・戦略</td><td>基本書かない</td><td>一度きりの提言が多い</td><td>実装まで踏み込まない。成果物は「提案」まで</td></tr>
+      <tr><td class="hl">ソリューションズエンジニア<br><small style="color:#9AA7BC">/ SA</small></td><td>提案時の技術支援</td><td>ほぼ書かない（匿名/offlineデータ）</td><td>販売前後の支援</td><td>助言中心。顧客本番環境での実装は稀</td></tr>
+      <tr><td class="hl">SES・客先常駐</td><td>人材提供（工数）</td><td>書く</td><td>常駐契約の期間</td><td>「提供モデル」ではなく人月。製品還元の仕組みがない</td></tr>
+      <tr><td class="hl">受託開発（SIer）</td><td>要件に基づく開発</td><td>書く</td><td>プロジェクト単位</td><td>要件→実装の分業前提。自社プロダクトの進化とは分離</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><span class="tag ana">分析</span> 「還元できなければ、FDEは“高単価SES／受託開発”に近づく」との指摘がある（ビジネス＋IT／中島聡氏ほか）。日本のシステム開発は分業を進めすぎ、要件から実装まで一貫して担える人材が育ちにくいという構造課題も背景。</p>
+  <div class="foot"><b>06｜従来との違い</b><span>提供モデルか、人月か</span><span class="pageno">06 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 7. RELATED ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">Related concepts</span>
+  <h1 class="title">関連技術・関連用語との関係性</h1>
+  <div class="grid two" style="margin-top:14px;align-items:start">
+    <div>
+      <div class="card" style="margin-bottom:12px"><h3><span class="dot"></span>Agent Engineer（エージェントエンジニア）</h3><p>Sierra AIなどが使う呼称。AIエージェントの設計・実装に特化し、<b>AI版FDEとほぼ同義</b>とされる。「FDEのAI特化版」という整理。</p></div>
+      <div class="card" style="margin-bottom:12px"><h3><span class="dot t"></span>Applied AI Engineer（応用AIエンジニア）</h3><p>研究寄りのモデル開発ではなく、既存モデルを「業務で動く形」にする実装者。FDEと重なる概念。</p></div>
+      <div class="card"><h3><span class="dot a"></span>AI実装支援サービス市場</h3><p>FDEを核にした新しい産業カテゴリ。Deloitte・Accentureなど大手コンサルも自社FDEチームを構築中。「<b>モデルではなく実装にこそ数兆ドルの事業機会がある</b>」との見立て。<span class="tag ana">分析</span></p></div>
+    </div>
+    <div class="card" style="height:100%">
+      <h3><span class="dot"></span>関連キーワード早わかり</h3>
+      <div style="margin-top:10px">
+        <span class="pill">RAG（検索拡張生成）</span><span class="pill">AIエージェント</span><span class="pill">evals（モデル評価）</span>
+        <span class="pill">PoC→本番</span><span class="pill">AIオーケストレーション</span><span class="pill">valuemaxxing</span>
+        <span class="pill">AIモダナイゼーション</span><span class="pill">エンタープライズAI</span>
+      </div>
+      <div class="callout" style="margin-top:16px">
+        <h3>位置づけの地図</h3>
+        <p>「モデルを作る企業（研究）」→「モデルを配る仕組み（API・プロダクト）」→「<b>モデルを現場で成果に変える人（FDE）</b>」。付加価値の重心が右へ移動している、というのが本レポートの基本認識。</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><b>07｜関連概念</b><span>FDE＝実装のレイヤーの主役</span><span class="pageno">07 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 8. MARKET HEAT ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Market</span>
+  <h1 class="title">市場の過熱と人材の希少性</h1>
+  <div class="stats" style="margin-top:16px">
+    <div class="stat"><div class="n">+800<small>%</small></div><div class="l">FDE月間求人の増加<br>（2025年1→9月／Indeed）<span class="tag fact" style="margin-top:4px">事実</span></div></div>
+    <div class="stat t"><div class="n">約2,000<small>人</small></div><div class="l">「AIのROIを確実に出せる」米エンジニア推計<br>（Christian &amp; Timbers）<span class="tag fact" style="margin-top:4px">事実</span></div></div>
+    <div class="stat a"><div class="n">約17,000<small>人</small></div><div class="l">市場に存在する米FDE（多くはPalantir在籍）<span class="tag fact" style="margin-top:4px">事実</span></div></div>
+    <div class="stat g"><div class="n">+2,100<small>%</small></div><div class="l">2026年末までのFDE需要の予測伸び<span class="tag pred" style="margin-top:4px">予測</span></div></div>
+  </div>
+  <div class="grid two" style="margin-top:18px;align-items:start">
+    <div class="card"><h3><span class="dot"></span>需要と供給の決定的なギャップ</h3><p>複数の関係者が「<b>FDEチームへの需要が供給を大きく上回っている</b>」と証言。大手コンサル・サービス企業はFDE要員を<b>10倍</b>に増やす必要があり、20〜100人規模のチーム構築に動く。<span class="tag fact">事実</span></p></div>
+    <div class="card"><h3><span class="dot r"></span>調査の出典・前提</h3><p>Christian &amp; Timbers調査は、250名超のC-suite、Fortune500の80名、FDE・応用AIエンジニア300名超への2026年1〜6月の調査に基づく。数値は調査主体の推計であり、定義により幅がある点に留意。<span class="tag risk">留意</span></p></div>
+  </div>
+  <div class="foot"><b>08｜市場の過熱</b><span>需要 ≫ 供給</span><span class="pageno">08 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 9. PLAYERS OVERVIEW ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Players</span>
+  <h1 class="title">主要プレイヤーの動向：全体像</h1>
+  <p class="lead">2025〜2026年、AIの覇権争いは「モデル性能」から「<b>実装サービス</b>」の陣取りへ。巨額資金が流入した。</p>
+  <div class="road" style="margin-top:16px">
+    <div class="axis"></div>
+    <div class="ri"><div class="rt">2010年代初頭 — Palantir</div><div class="rb">顧客現場に技術者を派遣するFDSE（Delta）モデルを確立。防衛・医療・サイバー領域で実績。<b>FDEの原点</b>。</div></div>
+    <div class="ri"><div class="rt">2025年 前半 — OpenAI / Salesforce</div><div class="rb">OpenAIがFDEチーム発足（当初2名→8都市・3大陸で10名超）。Salesforceが4月にFDEチーム発足、1,000人体制を目標。</div></div>
+    <div class="ri t2"><div class="rt">2025年 — AWS</div><div class="rb">FDE組織に<b>10億ドル</b>投資。導入期間を「数か月→数日」に短縮し、数千人規模の専門家を顧客に配置する方針。</div></div>
+    <div class="ri t2"><div class="rt">2026年 5月 — OpenAI DeployCo / Anthropic Ode</div><div class="rb">OpenAIが「The Deployment Company」を<b>40億ドル超</b>で、AnthropicがBlackstone等と「Ode」を<b>15億ドル</b>で設立。実装専門の合弁が相次ぐ。</div></div>
+    <div class="ri t2"><div class="rt">2026年 3月 — Palantir</div><div class="rb">「AI FDE」を一般提供開始。FDEの“サービス商品化”が進む。</div></div>
+  </div>
+  <p class="src">出典：Pragmatic Engineer、TechCrunch、eWeek、ビジネス＋IT、Salesforce Japan、The Next Web（各2025–2026）。</p>
+  <div class="foot"><b>09｜主要プレイヤー</b><span>モデルから実装サービスへ</span><span class="pageno">09 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 10. COMPETITOR COMPARISON ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Competitive landscape</span>
+  <h1 class="title">競合各社の実装サービス比較</h1>
+  <table class="t" style="margin-top:14px">
+    <thead><tr><th style="width:14%">企業／組織</th><th style="width:16%">サービス・組織</th><th style="width:12%">規模・投資</th><th style="width:14%">体制の特徴</th><th>差別化・狙い</th></tr></thead>
+    <tbody>
+      <tr><td class="hl em">Palantir</td><td>FDSE／AI FDE</td><td>—（元祖）</td><td>BD部門に配置</td><td>FDEモデルの発明者。「FDEに会うために製品を買う」顧客も。2026年3月にAI FDEを一般提供</td></tr>
+      <tr><td class="hl em">OpenAI</td><td>The Deployment Company（DeployCo）</td><td>40億ドル超<br>TPG等19社</td><td>OpenAIが過半出資・支配</td><td>現場埋め込み型。英Tomoro買収で欧州拠点化。3年で2,000〜4,000人規模との分析<span class="tag pred">予測</span></td></tr>
+      <tr><td class="hl em">Anthropic</td><td>Ode with Anthropic</td><td>15億ドル<br>Blackstone等</td><td>精鋭100名（半数超が元起業家）</td><td>「少数精鋭＝特殊部隊」路線。Fractional AI買収が母体。「Claude優先」だが他社AIも使用</td></tr>
+      <tr><td class="hl">AWS</td><td>FDE組織</td><td>10億ドル</td><td>数千人規模を志向</td><td>導入期間を数か月→数日へ。マルチクラウド顧客基盤が強み</td></tr>
+      <tr><td class="hl">Salesforce</td><td>FDE（Agentforce）</td><td>1,000人体制目標</td><td>2025年4月発足・pod型</td><td>Agentforce定着支援。無料「Momentum Program」で導線。既存CRM基盤と密結合</td></tr>
+      <tr><td class="hl">Deloitte / Accenture</td><td>自社FDEチーム</td><td>20〜100人規模</td><td>既存コンサル組織内</td><td>業務・業界知見＋大手の信頼。要員10倍増の計画</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><span class="tag ana">分析</span> 構図は2つ。OpenAI／Palantir／AWSは<b>「自社内に精鋭を抱える埋め込み型」</b>、Anthropicは<b>パートナー網＋少数精鋭のハイブリッド</b>。いずれも「PoC→本番の壁」を突破する実行力を売る点で共通。</p>
+  <div class="foot"><b>10｜競合比較</b><span>埋め込み型 vs エコシステム型</span><span class="pageno">10 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 11. DOMESTIC ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">Japan</span>
+  <h1 class="title">国内の動向と事例</h1>
+  <div class="grid two" style="margin-top:14px;align-items:start">
+   <div>
+     <div class="card" style="margin-bottom:12px"><h3><span class="dot"></span>国内で起きていること</h3>
+       <ul class="bul">
+         <li>OpenAIが<b>東京でFDE求人</b>を掲載（5年以上の技術導入経験・日英語力・出張対応などが条件）</li>
+         <li>SB OAI Japan（ソフトバンク×OpenAI）やマネーフォワードなどが国内でFDE職を募集</li>
+         <li>国内のFDE求人はまだ少なく、<b>年収相場は未確立</b> <span class="tag fact">事実</span></li>
+       </ul>
+     </div>
+     <div class="card"><h3><span class="dot a"></span>構造的な論点（識者の見解）</h3><p>中島聡氏は、日本のシステム開発は「分業」を進めすぎ、要件から実装まで一貫して担える人材が育ちにくいと指摘。自身の役割を「バイオリン奏者から<b>指揮者</b>へ」と表現し、今後はコード量より「AIで顧客課題・技術・業務成果を統合設計する力」が価値になるとする。<span class="tag ana">分析</span></p></div>
+   </div>
+   <div class="card" style="height:100%">
+     <h3><span class="dot t"></span>国内で確認できるFDE想定年収</h3>
+     <table class="t" style="margin-top:10px;box-shadow:none">
+       <thead><tr><th>企業</th><th>想定年収レンジ</th><th>備考</th></tr></thead>
+       <tbody>
+         <tr><td class="hl">SB OAI Japan</td><td class="em">約812万〜2,035万円</td><td>出向前提の理論年収</td></tr>
+         <tr><td class="hl">SB OAI Japan</td><td class="em">1,500万円以上</td><td>直接採用の場合</td></tr>
+         <tr><td class="hl">マネーフォワード</td><td class="em">約791万〜1,500万円</td><td>—</td></tr>
+       </tbody>
+     </table>
+     <p class="src">出典：求人情報（2026年7月時点）／ビジネス＋IT（2026/09/02更新）。</p>
+     <div class="callout" style="margin-top:12px"><h3>示唆</h3><p>高年収＝人材が希少で高価。<b>大手の内製化だけでは供給が追いつかない</b>。ここに、業務知見を持つ専門企業（＝当社のような実装パートナー）の機会がある。</p></div>
+   </div>
+  </div>
+  <div class="foot"><b>11｜国内動向</b><span>供給不足＝パートナーの機会</span><span class="pageno">11 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 12. OVERSEAS CASES ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Overseas cases</span>
+  <h1 class="title">海外企業の導入・活用事例</h1>
+  <div class="grid three" style="margin-top:16px">
+    <div class="card"><h3><span class="dot"></span>Palantir</h3><p>防衛・政府・大企業の複雑なデータ統合を高速化。FDEが現場で機能を作り込むことで、米商用部門の売上が力強く成長。「営業せず、価値で語る」モデルの象徴。<span class="tag fact">事実</span></p></div>
+    <div class="card"><h3><span class="dot t"></span>Ramp（フィンテック）</h3><p>FDEをpod型で編成し、プリセールス〜ポストセールスを横断。約15名から20名へ拡大計画。売上直結の<b>プロフィットセンター</b>として運営。</p></div>
+    <div class="card"><h3><span class="dot a"></span>Salesforce（予約PF事例）</h3><p>FDEがAIエージェントの不具合を<b>1週間で解決</b>。その顧客は2つ目のエージェントを立ち上げ、活用が拡大した。</p></div>
+    <div class="card"><h3><span class="dot g"></span>OpenAI × 大手ブランド</h3><p>買収先Tomoroの顧客にMattel・Red Bull・Tesco・Virgin Atlantic。「PoCから本番へ」の移行支援を欧州でも展開。<span class="tag fact">事実</span></p></div>
+    <div class="card"><h3><span class="dot"></span>Sierra AI</h3><p>「Agent Engineer」としてAIエージェント構築に特化。AI版FDEの代表例。</p></div>
+    <div class="card"><h3><span class="dot r"></span>内製FDEの動き</h3><p>保険・フィンテック・ヘルスケア・ゲーム業界の一部企業が、独自業務プロセスを守るため<b>社内にFDEチーム</b>を構築。<span class="tag ana">分析</span></p></div>
+  </div>
+  <p class="note">共通点：いずれも「<b>現場で成果が出るまで離れない</b>」「成果が次の案件・製品改善につながる」という循環を設計している。</p>
+  <div class="foot"><b>12｜海外事例</b><span>成果→拡大の循環</span><span class="pageno">12 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 13. INDUSTRY AFFINITY ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">Affinity</span>
+  <h1 class="title">業界・業種別の親和性分析</h1>
+  <p class="lead">FDE型（伴走実装）が効くのは、<b>①業務が複雑 ②データ・権限が繊細 ③成果が金額で測れる</b>領域。<span class="tag ana">分析</span></p>
+  <table class="matrix" style="margin-top:14px">
+    <thead><tr><th style="width:20%"></th><th>業務の複雑さ</th><th>規制・セキュリティ</th><th>成果の測定しやすさ</th><th>AI実装の難度</th><th>FDE親和性</th></tr></thead>
+    <tbody>
+      <tr><td class="rh">金融・保険・フィンテック</td><td><div class="cell lv5">高</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv4">高</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv5">◎ 最適</div></td></tr>
+      <tr><td class="rh">EC・小売・D2C</td><td><div class="cell lv3">中</div></td><td><div class="cell lv3">中</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv3">中</div></td><td><div class="cell lv5">◎ 最適</div></td></tr>
+      <tr><td class="rh">広告・マーケティング支援</td><td><div class="cell lv4">やや高</div></td><td><div class="cell lv2">低</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv3">中</div></td><td><div class="cell lv5">◎ 最適</div></td></tr>
+      <tr><td class="rh">製造・物流</td><td><div class="cell lv5">高</div></td><td><div class="cell lv3">中</div></td><td><div class="cell lv4">高</div></td><td><div class="cell lv4">やや高</div></td><td><div class="cell lv4">○ 有望</div></td></tr>
+      <tr><td class="rh">ヘルスケア・医療</td><td><div class="cell lv5">高</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv3">中</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv4">○ 有望</div></td></tr>
+      <tr><td class="rh">公共・自治体</td><td><div class="cell lv4">やや高</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv2">低</div></td><td><div class="cell lv4">やや高</div></td><td><div class="cell lv3">△ 条件付</div></td></tr>
+    </tbody>
+  </table>
+  <p class="note">広告・マーケ領域は規制リスクが相対的に低く、<b>成果（CV・売上・ROAS）が数字で明快</b>。FDE型の「成果まで伴走」と非常に相性が良い。＝当社の主戦場。</p>
+  <div class="foot"><b>13｜業界親和性</b><span>成果が数字で測れる領域ほど有利</span><span class="pageno">13 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 14. PROJECT APPLICATION ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Use cases</span>
+  <h1 class="title">具体的な案件・プロジェクトへの適用例</h1>
+  <div class="grid two" style="margin-top:14px;align-items:start">
+   <div class="card"><h3><span class="dot"></span>案件例A：EC企業のCVR改善 伴走</h3>
+     <p><b>課題</b>：広告流入はあるがCVが伸びない。<br><b>FDE型支援</b>：GA4・広告・CRMを横断し、AIエージェントで「離脱予兆→自動接客→フォーム最適化」を実装。評価設計で効果を定量化。</p>
+     <p style="margin-top:6px"><b>KPI</b>：CVR、CPA、フォーム完了率、実装から成果までの日数。</p>
+   </div>
+   <div class="card"><h3><span class="dot t"></span>案件例B：BtoBのSEO/LLMO 実装</h3>
+     <p><b>課題</b>：検索・AI検索（LLMO）での露出が弱い。<br><b>FDE型支援</b>：コンテンツ生成〜構造化データ〜AI回答での引用監視までを“仕組み”として現場に実装し、内製で回せる状態まで定着。</p>
+     <p style="margin-top:6px"><b>KPI</b>：指名検索数、AI回答での露出・引用、自然流入CV。</p>
+   </div>
+   <div class="card"><h3><span class="dot a"></span>案件例C：広告運用の自動化</h3>
+     <p><b>課題</b>：運用工数が重く、改善サイクルが遅い。<br><b>FDE型支援</b>：レポート生成・入札・クリエイティブ案出し・検索語句精査をAIエージェント化。運用者の“横”に入り、現場仕様で作り込む。</p>
+     <p style="margin-top:6px"><b>KPI</b>：運用工数削減率、ROAS、改善施策の実行数。</p>
+   </div>
+   <div class="card"><h3><span class="dot g"></span>案件例D：顧客の社内AI基盤 立ち上げ</h3>
+     <p><b>課題</b>：全社でAIを使いたいが定着しない。<br><b>FDE型支援</b>：マーケ部門を起点に、ナレッジ検索・問い合わせ対応・資料生成を実装し、成功体験を横展開。</p>
+     <p style="margin-top:6px"><b>KPI</b>：利用率、業務時間削減、内製化の到達度。</p>
+   </div>
+  </div>
+  <p class="note"><span class="tag ana">分析</span> いずれも当社の既存サービス（広告・SEO/LLMO・Web制作・解析）と地続き。違いは「納品して終わり」ではなく「<b>成果が出る運用まで現場で作り切る</b>」点。</p>
+  <div class="foot"><b>14｜適用例</b><span>既存サービスの“伴走実装”化</span><span class="pageno">14 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 15. MARKETING USE ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">Marketing / Ad / Web</span>
+  <h1 class="title">マーケティング・広告・Web領域での活用可能性</h1>
+  <p class="lead">当社の強み（運用型広告・SEO/LLMO・Web制作・データ解析）× FDE型（成果まで伴走）＝<b>新しい提供価値</b>。</p>
+  <div class="grid three" style="margin-top:14px">
+    <div class="card"><h3><span class="dot"></span>市場・競合調査</h3><p>AIエージェントで競合の広告・LP・検索露出を継続監視し、インサイトを顧客現場に実装。</p></div>
+    <div class="card"><h3><span class="dot"></span>広告運用・クリエイティブ</h3><p>入札・検索語句・クリエイティブ生成を自動化し、運用者の隣で“その顧客仕様”に作り込む。</p></div>
+    <div class="card"><h3><span class="dot"></span>SEO・AIO・LLMO対策</h3><p>AI検索での引用獲得を仕組み化。監視→改善→定着まで伴走。</p></div>
+    <div class="card"><h3><span class="dot t"></span>コンテンツ・記事制作</h3><p>ブランドに合わせた生成パイプラインを構築し、量産と品質を両立。</p></div>
+    <div class="card"><h3><span class="dot t"></span>Web制作・改善（CRO）</h3><p>行動データ起点でLP・フォームをAIで継続最適化し、CVまで追う。</p></div>
+    <div class="card"><h3><span class="dot t"></span>CRM・営業支援・自動化</h3><p>リードスコアリング、商談支援、レポート自動生成を顧客環境に実装。</p></div>
+  </div>
+  <div class="callout" style="margin-top:14px"><h3>“新サービス”としての核心</h3><p>これまで提供できなかったのは、<b>「ツール導入」ではなく「顧客の現場に入り、成果が出るAI運用を作り切り、内製化まで見届ける」</b>こと。これはツール販売やスポット制作では代替できない、FDE型だからこその付加価値である。<span class="tag ana">分析</span></p></div>
+  <div class="foot"><b>15｜マーケ活用</b><span>既存の強み × 成果まで伴走</span><span class="pageno">15 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 16. BEFORE / AFTER ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Before / After</span>
+  <h1 class="title">業務プロセスの変化・自動化の可能性</h1>
+  <p class="lead">マーケ支援の提供モデルが「制作・運用の受託」から「<b>AI実装の伴走</b>」へ変わる。<span class="tag ana">分析</span></p>
+  <div class="ba" style="margin-top:18px">
+    <div class="col before">
+      <h4>BEFORE ─ 従来のマーケ支援</h4>
+      <ul>
+        <li>施策ごとにスポットで受託（制作・運用）</li>
+        <li>レポートは手作業で月次作成</li>
+        <li>ノウハウは属人化し、顧客に残らない</li>
+        <li>成果は「納品」まで、運用は顧客任せ</li>
+        <li>工数＝売上。スケールしにくい</li>
+      </ul>
+    </div>
+    <div class="mid">→</div>
+    <div class="col after">
+      <h4>AFTER ─ FDE型 AI実装伴走</h4>
+      <ul>
+        <li>顧客現場にAIワークフローを実装・定着</li>
+        <li>レポート・分析・改善案をエージェントが自動生成</li>
+        <li>ノウハウが“仕組み”として顧客と自社に蓄積</li>
+        <li>成果（CV・売上）が出るまで継続伴走</li>
+        <li>再利用資産化で、工数に依存せず拡張</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid three" style="margin-top:16px">
+    <div class="card"><h3><span class="dot g"></span>社内業務の効率化</h3><p>既存のAIツール・スキルを連携し、レポート・調査・資料作成を自動化。</p></div>
+    <div class="card"><h3><span class="dot"></span>顧客への提供価値</h3><p>「作って終わり」から「成果が出る運用まで」へ。解約されにくい関係へ。</p></div>
+    <div class="card"><h3><span class="dot t"></span>収益モデルの変化</h3><p>スポット受託＋月額伴走（継続課金）＋成果連動。LTV向上。</p></div>
+  </div>
+  <div class="foot"><b>16｜Before/After</b><span>受託から伴走実装へ</span><span class="pageno">16 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 17. MERIT / RISK ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Merit &amp; Risk</span>
+  <h1 class="title">導入メリット・課題・リスク</h1>
+  <div class="grid three" style="margin-top:16px">
+    <div class="card" style="border-top:3px solid var(--green)"><h3><span class="dot g"></span>メリット</h3>
+      <ul class="bul teal">
+        <li>PoC止まりを越え、成果（ROI）を出せる</li>
+        <li>顧客との長期・深い関係（高LTV・低解約）</li>
+        <li>現場知見が自社の再利用資産・製品になる</li>
+        <li>価格競争から抜け、成果で語れる</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--amber)"><h3><span class="dot a"></span>課題（運用負荷）</h3>
+      <ul class="bul">
+        <li>実装×業務理解×折衝を兼ねる人材が希少</li>
+        <li>コストが高く、<b>粗利率を下げうる</b>（WSJ報道）</li>
+        <li>標準化しにくく、属人化しやすい</li>
+        <li>“還元の仕組み”がないと高単価SES化</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--red)"><h3><span class="dot r"></span>リスク</h3>
+      <ul class="bul">
+        <li>顧客データ・権限を扱うセキュリティ責任</li>
+        <li>導入失敗時のレピュテーション</li>
+        <li>AIエージェントの自動化で役割が縮小する可能性<span class="tag pred">予測</span></li>
+        <li>大手・専門ベンダーとの競合激化</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:16px"><h3>対応方針（当社の場合）</h3><p>①最初から「再利用資産化（テンプレ・スキル・社内ナレッジ）」を前提に設計し、属人化と低粗利を回避。②セキュリティ・権限設計を標準パッケージ化。③小さくPoC→成果→拡大の順で始め、過剰投資を避ける。<span class="tag ana">分析</span></p></div>
+  <div class="foot"><b>17｜メリット・リスク</b><span>“還元の仕組み”が成否を分ける</span><span class="pageno">17 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 18. 1 YEAR ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">Outlook · 1 year</span>
+  <h1 class="title">今後1年の技術・市場動向</h1>
+  <div class="grid two" style="margin-top:14px;align-items:start">
+   <div class="card"><h3><span class="dot"></span>確認できる事実・計画 <span class="tag fact">事実</span></h3>
+     <ul class="bul">
+       <li>OpenAI DeployCo（40億ドル超）・Anthropic Ode（15億ドル）が本格始動し、顧客獲得競争が加速</li>
+       <li>Palantirの「AI FDE」一般提供で、FDEの“サービス商品化”が進む</li>
+       <li>Deloitte・Accentureなど大手が自社FDEを拡充（要員10倍計画）</li>
+       <li>日本でもOpenAI・大手SIer・事業会社の採用が継続</li>
+     </ul>
+   </div>
+   <div class="card"><h3><span class="dot a"></span>想定される変化（分析） <span class="tag pred">予測</span></h3>
+     <ul class="bul teal">
+       <li>「AIのROI証明」への市場圧力が強まり、実装支援の需要がさらに拡大</li>
+       <li>FDEの作業の一部（レポート・評価・定型実装）がAIエージェントで自動化</li>
+       <li>国内で「FDE型」を掲げるマーケ・開発支援企業が増加</li>
+       <li>年収相場・職務定義が徐々に固まり始める</li>
+     </ul>
+   </div>
+  </div>
+  <div class="callout" style="margin-top:14px"><h3>当社にとっての1年</h3><p>“様子見”の1年ではなく、<b>小規模PoC案件でFDE型の提供プロセスを確立する1年</b>にすべき。先行事例を1〜2件作れば、国内で希少な「成果まで伴走するマーケ実装パートナー」として差別化できる。</p></div>
+  <p class="src">予測は本レポートの分析であり、確定情報ではない。確認できる計画と明確に区別して記載。</p>
+  <div class="foot"><b>18｜今後1年</b><span>PoCで型を作る年</span><span class="pageno">18 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 19. 3 YEARS ROADMAP ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Outlook · 3 years</span>
+  <h1 class="title">今後3年の技術・市場展望</h1>
+  <div class="road" style="margin-top:14px">
+    <div class="axis"></div>
+    <div class="ri"><div class="rt">〜1年：実装支援の需要が顕在化</div><div class="rb">「PoC→本番」支援が標準メニュー化。マーケ領域でも「成果まで伴走」の引き合いが増える。<span class="tag pred">予測</span></div></div>
+    <div class="ri t2"><div class="rt">1〜2年：AIエージェントによる自動化が進展</div><div class="rb">FDEの定型業務（レポート・評価・一次実装）がエージェント化。FDEは「設計・指揮」に比重が移る（＝“指揮者”化）。</div></div>
+    <div class="ri t2"><div class="rt">2〜3年：役割の再定義・一部は縮小の可能性</div><div class="rb">単純実装の価値は低下。<b>業務設計・成果設計・統合力</b>を持つ人材・企業に価値が集中。物理AI（ロボット等）への需要シフトの見方も。<span class="tag risk">留意</span></div></div>
+  </div>
+  <div class="grid two" style="margin-top:14px">
+    <div class="card"><h3><span class="dot"></span>関連技術との融合</h3><p>AIエージェントの高度化、マルチモーダル、業務システム連携の標準化により、実装の“難所”が移動。人の価値は「どこに価値があるかを見極める力」へ。<span class="tag ana">分析</span></p></div>
+    <div class="card"><h3><span class="dot t"></span>ビジネスモデルへの影響</h3><p>マーケ支援は「時間を売る」から「<b>成果と仕組みを売る</b>」へ。継続課金・成果連動の比率が高まり、受託一本足から脱却できる。</p></div>
+  </div>
+  <div class="foot"><b>19｜今後3年</b><span>実装者から“指揮者”へ</span><span class="pageno">19 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 20. SELF APPLICATION / PRIORITY ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">For Digital Identity</span>
+  <h1 class="title">自社への活用提案と事業化の優先順位</h1>
+  <div class="grid two" style="margin-top:12px;align-items:start">
+   <div>
+     <table class="t"><thead><tr><th>施策</th><th>内容</th><th>優先</th></tr></thead>
+     <tbody>
+       <tr><td class="hl">社内業務</td><td>広告レポート・調査・資料作成をAIエージェント化（既存スキルを連携）</td><td class="em">即着手</td></tr>
+       <tr><td class="hl">提案メニュー化</td><td>「AI実装伴走プラン（月額＋成果連動）」をCRO/SEO/広告に追加</td><td class="em">短期</td></tr>
+       <tr><td class="hl">PoC案件</td><td>既存優良顧客1〜2社で「成果まで伴走」の実績を作る</td><td class="em">短期</td></tr>
+       <tr><td class="hl">新規事業</td><td>FDE型「AIマーケ実装サービス」をブランド化・横展開</td><td>中期</td></tr>
+     </tbody></table>
+     <div class="callout" style="margin-top:12px"><h3>収益化の方法</h3><p>①初期構築フィー＋②月額伴走（継続課金）＋③成果連動。再利用資産（テンプレ・スキル）で粗利を確保。</p></div>
+   </div>
+   <div>
+     <div class="pmap">
+       <div class="ax" style="left:50%;bottom:6px;transform:translateX(-50%)">実現性（自社の近さ）→ 高</div>
+       <div class="ax" style="left:6px;top:50%;transform:rotate(-90deg) translateX(0);transform-origin:left">事業インパクト → 大</div>
+       <div class="ql" style="left:12px">投資検討</div>
+       <div class="ql" style="right:12px">最優先</div>
+       <div style="position:absolute;left:50%;top:8%;bottom:8%;width:1px;background:var(--line)"></div>
+       <div style="position:absolute;top:50%;left:8%;right:8%;height:1px;background:var(--line)"></div>
+       <div class="bub navy" style="left:74%;top:26%">PoC案件で<br>実績づくり</div>
+       <div class="bub" style="left:80%;top:52%">AI伴走プランを<br>提案メニュー化</div>
+       <div class="bub t" style="left:30%;top:30%">FDE型<br>新規事業化</div>
+       <div class="bub g" style="left:64%;top:76%">社内業務の<br>AI自動化</div>
+       <div class="bub a" style="left:26%;top:70%">専任人材の<br>採用・育成</div>
+     </div>
+     <p class="src">優先順位マップは本レポートの分析に基づく位置づけ（定性評価）。</p>
+   </div>
+  </div>
+  <div class="foot"><b>20｜自社への提案</b><span>社内自動化→提案メニュー→PoC→事業化</span><span class="pageno">20 / 21</span></div>
+ </div>
+</section>
+
+<!-- ============ 21. SUMMARY / SOURCES ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Summary &amp; Next actions</span>
+  <h1 class="title">総括・優先アクション・参考資料</h1>
+  <div class="grid two" style="margin-top:12px;align-items:start">
+   <div class="card"><h3><span class="dot"></span>総括</h3>
+     <p>FDEは単なる新職種ではなく、「<b>AIを現場で成果に変える提供モデル</b>」。覇権争いはモデルから実装へ移り、巨額資金が流入している。供給は需要に追いつかず、<b>業務知見を持つ実装パートナーに機会</b>がある。広告・マーケ領域は成果が数字で測れるため、FDE型と特に相性が良い。</p>
+     <h3 style="margin-top:12px"><span class="dot g"></span>優先アクション（90日）</h3>
+     <ul class="bul teal">
+       <li>① 社内のレポート・調査業務をAIエージェント化（即）</li>
+       <li>② 「AI実装伴走プラン」の提案メニュー・見積雛形を作成</li>
+       <li>③ 優良顧客1〜2社にPoCを提案し、成果事例を1件作る</li>
+       <li>④ 必要スキル（実装×業務×折衝）の要件定義と育成計画</li>
+     </ul>
+   </div>
+   <div class="card"><h3><span class="dot a"></span>主な参考資料（出典）</h3>
+     <ul class="bul" style="font-size:11.4px">
+       <li>The Pragmatic Engineer「Forward Deployed Engineers」2025/08</li>
+       <li>TechCrunch「FDEs are the AI industry's latest talent obsession」2026/07</li>
+       <li>TechCrunch「Anthropic, Blackstone bet… implementation not models（Ode）」2026/07</li>
+       <li>eWeek「Why Forward-Deployed Engineers Are in High Demand」</li>
+       <li>The Next Web「OpenAI Deployment Company $4bn」2026/05</li>
+       <li>Salesforce Japan ブログ「Forward Deployed Engineer」2026/09</li>
+       <li>ビジネス＋IT（SBクリエイティブ）FDE解説 2026/09</li>
+       <li>東洋経済オンライン／Forbes JAPAN／Business Insider Japan ほか</li>
+     </ul>
+     <p class="src">調査時点：2026年12月。数値は各社・各調査の定義により差があり、将来予測は本レポートの分析（確定情報ではない）。重要項目は上記一次情報で検証可能。</p>
+   </div>
+  </div>
+  <div class="foot"><b>21｜総括</b><span>Digital Identity Inc. ／ AI推進室</span><span class="pageno">21 / 21</span></div>
+ </div>
+</section>
+
+</div><!-- /deck -->
+
+<div class="hint">← → キーで移動／Pで印刷・PDF</div>
+<nav class="nav">
+  <button id="prev" aria-label="前へ">‹</button>
+  <span class="counter" id="counter">01 / 21</span>
+  <button id="next" aria-label="次へ">›</button>
+  <select id="jump" aria-label="ページ移動"></select>
+</nav>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var i=0, n=slides.length;
+  var counter=document.getElementById('counter');
+  var jump=document.getElementById('jump');
+  var progress=document.getElementById('progress');
+  var titles=["表紙","エグゼクティブサマリー","なぜ今FDEか","基本解説","仕組み","従来との違い","関連概念","市場の過熱","主要プレイヤー","競合比較","国内動向","海外事例","業界親和性","適用例","マーケ活用","Before/After","メリット・リスク","今後1年","今後3年","自社提案","総括・出典"];
+  titles.forEach(function(t,k){var o=document.createElement('option');o.value=k;o.text=(k+1)+'. '+t;jump.appendChild(o);});
+  function pad(x){return (x<9?'0':'')+(x+1);}
+  function show(k){
+    i=Math.max(0,Math.min(n-1,k));
+    slides.forEach(function(s,idx){s.classList.toggle('active',idx===i);});
+    counter.textContent=pad(i)+' / '+n;
+    jump.value=i;
+    progress.style.width=((i+1)/n*100)+'%';
+    window.scrollTo(0,0);
+  }
+  document.getElementById('prev').onclick=function(){show(i-1);};
+  document.getElementById('next').onclick=function(){show(i+1);};
+  jump.onchange=function(){show(parseInt(jump.value,10));};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'){show(i+1);}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){show(i-1);}
+    else if(e.key==='Home'){show(0);}
+    else if(e.key==='End'){show(n-1);}
+    else if(e.key==='p'||e.key==='P'){window.print();}
+  });
+  show(0);
+})();
+</script>
+</body>
+</html>

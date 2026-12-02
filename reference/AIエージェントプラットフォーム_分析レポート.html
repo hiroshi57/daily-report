@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIエージェントプラットフォーム 徹底解説レポート｜「答えるAI」から「働くAI」へ</title>
+<style>
+:root{
+  --navy:#16263A; --navy2:#223247; --muted:#5B6B7E; --accent:#2f7df6; --accent2:#1e63d6;
+  --line:#D4DCE6; --bg:#FAFCFE; --card:#ffffff; --soft:#F2F6FA; --soft2:#EAF1F8;
+  --green:#2E9E6B; --red:#D9534F; --blue:#2F6FB0; --purple:#6C5CE7; --amber:#E0A800;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:#0f1722;font-family:"Noto Sans JP",ui-sans-serif,system-ui,sans-serif;color:var(--navy);-webkit-font-smoothing:antialiased;}
+.deck{max-width:1280px;margin:0 auto;}
+.slide{
+  position:relative;width:1280px;height:720px;background:var(--bg);margin:26px auto;overflow:hidden;
+  box-shadow:0 18px 50px rgba(0,0,0,.35);border-radius:6px;
+  padding:52px 64px 64px;display:flex;flex-direction:column;
+}
+.slide .kicker{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.4px;margin:0 0 6px;}
+.slide .kicker::before{content:"";width:26px;height:3px;background:var(--accent);border-radius:2px;}
+.slide h1{font-size:33px;font-weight:700;line-height:1.25;margin:0 0 4px;color:var(--navy);letter-spacing:.3px;}
+.slide h1 .em{color:var(--accent);}
+.subtitle{font-size:18px;color:var(--muted);font-weight:500;margin:2px 0 0;}
+.pnum{position:absolute;right:28px;bottom:20px;font-size:13px;color:#9AA8B6;font-weight:600;}
+.ptag{position:absolute;left:64px;bottom:20px;font-size:12.5px;color:#9AA8B6;font-weight:600;letter-spacing:.3px;}
+.body{flex:1;min-height:0;margin-top:18px;}
+.lead{font-size:18px;line-height:1.6;color:var(--navy2);}
+.muted{color:var(--muted);}
+.small{font-size:13px;}
+.src{font-size:12px;color:#8A98A6;margin-top:10px;line-height:1.5;}
+.src b{color:var(--muted);font-weight:700;}
+
+.grid{display:grid;gap:18px;}
+.g2{grid-template-columns:1fr 1fr;}
+.g3{grid-template-columns:1fr 1fr 1fr;}
+.g4{grid-template-columns:repeat(4,1fr);}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;}
+.card.soft{background:var(--soft);}
+.card h3{margin:0 0 8px;font-size:17px;color:var(--navy);font-weight:700;}
+.card p{margin:0;font-size:14.5px;line-height:1.6;color:var(--navy2);}
+.card .big{font-size:30px;font-weight:700;color:var(--accent);line-height:1.15;}
+.card .lbl{font-size:13px;color:var(--muted);font-weight:600;margin-top:4px;}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;line-height:1.5;}
+th{background:var(--navy);color:#fff;font-weight:600;font-size:13px;}
+tbody tr:nth-child(even){background:var(--soft);}
+td .hi{color:var(--accent);font-weight:700;}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;}
+.t-hi{background:#FFEBDD;color:#C85A1B;}
+.t-md{background:#E7F0FA;color:#2F6FB0;}
+.t-lo{background:#EEF1F4;color:#7A8896;}
+.t-fact{background:#E2F3EB;color:#1F7A4D;}
+.t-ana{background:#E7F0FA;color:#2F6FB0;}
+.t-pred{background:#F3EEFC;color:#6C5CE7;}
+.t-risk{background:#FBE7E6;color:#B8403C;}
+
+ul.clean{list-style:none;margin:0;padding:0;}
+ul.clean li{position:relative;padding:5px 0 5px 24px;font-size:14.5px;line-height:1.55;color:var(--navy2);}
+ul.clean li::before{content:"";position:absolute;left:3px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--accent);}
+ul.chk li::before{content:"✓";background:none;color:var(--green);font-weight:800;top:4px;left:0;font-size:15px;}
+
+.flow{display:flex;align-items:stretch;gap:0;}
+.flow .step{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px;text-align:center;}
+.flow .arrow{display:flex;align-items:center;justify-content:center;width:30px;color:var(--accent);font-size:20px;font-weight:800;}
+.flow .step .t{font-weight:700;font-size:13.5px;color:var(--navy);}
+.flow .step .d{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4;}
+
+.badge{display:inline-block;background:var(--soft2);border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:600;color:var(--navy2);margin:3px 4px 3px 0;}
+
+.note{background:#EEF4FF;border:1px solid #C4D8F7;border-left:4px solid var(--accent);border-radius:10px;padding:13px 17px;font-size:14px;line-height:1.6;color:var(--navy2);}
+.note b{color:var(--accent2);}
+
+.cover{background:linear-gradient(135deg,#16263A 0%,#1b3a63 55%,#1e63d6 130%);color:#fff;justify-content:center;padding:70px 72px;}
+.cover .kicker{color:#7FB2FF;}
+.cover .kicker::before{background:#7FB2FF;}
+.cover h1{color:#fff;font-size:48px;line-height:1.18;}
+.cover h1 .em{color:#7FB2FF;}
+.cover .sub{font-size:21px;color:#C7D3DF;margin-top:18px;font-weight:500;line-height:1.5;}
+.cover .meta{margin-top:34px;font-size:15px;color:#9FB0C0;line-height:1.9;border-top:1px solid rgba(255,255,255,.18);padding-top:22px;}
+.cover .chips{margin-top:24px;}
+.cover .chip{display:inline-block;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 16px;font-size:14px;color:#D8E2EC;margin:4px 8px 4px 0;}
+
+#nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;
+  background:rgba(22,38,58,.95);backdrop-filter:blur(6px);border-radius:999px;padding:7px 10px;display:flex;align-items:center;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+#nav button{background:transparent;border:none;color:#fff;font-size:17px;cursor:pointer;padding:6px 12px;border-radius:999px;font-weight:700;}
+#nav button:hover{background:rgba(255,255,255,.15);}
+#nav .ind{color:#CBD6E1;font-size:13px;font-weight:600;min-width:62px;text-align:center;letter-spacing:.4px;}
+#jump{background:#223247;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;font-size:12.5px;padding:5px 8px;max-width:190px;}
+
+.diagram-h{display:flex;flex-direction:column;gap:10px;}
+.layer{display:flex;align-items:center;border-radius:12px;padding:12px 18px;color:#fff;font-weight:700;font-size:15px;position:relative;}
+.layer .d{font-weight:500;font-size:12.5px;opacity:.92;margin-left:auto;max-width:62%;text-align:right;line-height:1.4;}
+.l1{background:#28415c;} .l2{background:#35618c;} .l3{background:#2F8F6B;} .l4{background:var(--accent);}
+
+.ba{display:grid;grid-template-columns:1fr 44px 1fr;gap:0;align-items:stretch;}
+.ba .col{border-radius:12px;padding:16px 18px;}
+.ba .before{background:#F0F2F5;border:1px solid var(--line);}
+.ba .after{background:#EEF4FF;border:1px solid #C4D8F7;}
+.ba .mid{display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:26px;font-weight:800;}
+.ba h4{margin:0 0 8px;font-size:14px;letter-spacing:.3px;}
+.ba .before h4{color:var(--muted);} .ba .after h4{color:var(--accent2);}
+.ba ul{margin:0;padding-left:18px;} .ba li{font-size:13px;line-height:1.55;margin-bottom:5px;color:var(--navy2);}
+
+.road{display:flex;gap:16px;}
+.road .ph{flex:1;border-radius:14px;border:1px solid var(--line);overflow:hidden;}
+.road .ph .hd{padding:11px 14px;color:#fff;font-weight:700;font-size:15px;}
+.road .ph .bd{padding:14px 16px;font-size:13px;line-height:1.55;color:var(--navy2);}
+.road .ph.p1 .hd{background:#35618c;} .road .ph.p2 .hd{background:#2F8F6B;} .road .ph.p3 .hd{background:var(--accent);}
+
+.chart{display:flex;align-items:flex-end;gap:26px;height:240px;padding:0 20px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);position:relative;}
+.chart .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+.chart .bar .b{width:64%;background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:7px 7px 0 0;position:relative;}
+.chart .bar .b.alt{background:linear-gradient(180deg,#35618c,#28415c);}
+.chart .bar .v{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px;text-align:center;}
+.chart .bar .x{font-size:12px;color:var(--muted);margin-top:8px;font-weight:600;text-align:center;}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px;text-align:center;}
+.stat .n{font-size:29px;font-weight:800;color:var(--accent);line-height:1.1;}
+.stat .n small{font-size:16px;}
+.stat .l{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.45;font-weight:600;}
+.stat.t .n{color:#35618c;} .stat.g .n{color:#2E9E6B;} .stat.p .n{color:#6C5CE7;}
+
+.prio{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:12px;}
+.prio .q{border-radius:12px;padding:14px 16px;border:1px solid var(--line);position:relative;}
+.prio .q h4{margin:0 0 6px;font-size:14px;}
+.prio .q p{margin:0;font-size:12.5px;line-height:1.5;color:var(--navy2);}
+.prio .q.hot{background:#EEF4FF;border-color:#C4D8F7;}
+.prio .q.hot h4{color:var(--accent2);}
+
+.matrix td.y{background:#E2F3EB;color:#1F7A4D;font-weight:700;text-align:center;}
+.matrix td.m{background:#FFF3E3;color:#C85A1B;font-weight:700;text-align:center;}
+.matrix td.n{background:#F0F2F5;color:#8A98A6;font-weight:700;text-align:center;}
+
+@media print{
+  @page{size:1280px 720px;margin:0;}
+  html,body{background:#fff;}
+  #nav{display:none;}
+  .slide{margin:0;box-shadow:none;border-radius:0;page-break-after:always;break-after:page;}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1 COVER -->
+<section class="slide cover" id="s1">
+  <div class="kicker">AI技術・ビジネス活用分析レポート</div>
+  <h1>AIエージェント<br><span class="em">プラットフォーム</span> 徹底解説</h1>
+  <div class="sub">「質問に答えるAI」から「自律的に業務をこなすAI」へ――<br>2025–26年に本格化した“エージェント基盤”競争の全体像と、当社の事業機会</div>
+  <div class="chips">
+    <span class="chip">AIエージェント（自律実行するAI）</span>
+    <span class="chip">エージェント基盤（構築・運用・統制）</span>
+    <span class="chip">MCP / A2A（連携プロトコル）</span>
+    <span class="chip">マーケティングへの転用</span>
+  </div>
+  <div class="meta">
+    調査時点：2026年12月（市場・製品・事例は各出典の公開時期に準拠）<br>
+    作成：Digital Identity Inc. ／ AI推進室 ・ 全20ページ
+  </div>
+  <div class="pnum">1 / 20</div>
+</section>
+
+<!-- 2 EXEC SUMMARY -->
+<section class="slide" id="s2">
+  <div class="kicker">Executive Summary</div>
+  <h1>エグゼクティブサマリー</h1>
+  <div class="subtitle">2025年後半、主要ベンダーが一斉に「エージェント基盤」を投入した</div>
+  <div class="body">
+    <div class="grid g2" style="gap:14px;">
+      <div class="card soft"><h3>① 何の話か</h3><p>AIエージェントプラットフォームとは、<b>LLMに「道具（ツール）・記憶・判断ループ」を与え、人の代わりにタスクを計画・実行させるAIを、作り・動かし・統制するための基盤</b>。チャットの「答える」から、業務を「こなす」へ。</p></div>
+      <div class="card soft"><h3>② なぜ今か</h3><p>2025年10月前後に、<b>OpenAI（AgentKit）・Google（Gemini Enterprise）・Salesforce（Agentforce 360）</b>が相次いで基盤を発表。<b>MCP・A2A</b>という連携の“共通規格”も整い、PoCから実装の段階へ移った。</p></div>
+      <div class="card soft"><h3>③ 市場の勢い</h3><p>AIエージェント市場は<b>2025年に約78億ドル→2030年に約526億ドル（CAGR46%級）</b>との予測（MarketsandMarkets）。一方Gartnerは<b>「2027年末までに40%超のプロジェクトが中止」</b>と警告。期待と淘汰が同居。</p></div>
+      <div class="card soft"><h3>④ 当社への示唆</h3><p>当社（デジタルマーケ）は巨大基盤の“買い手”ではなく、<b>軽量基盤（Dify・n8n・Claude/DI-MCP等）で顧客の業務を実装し、成果まで伴走する“実装パートナー”</b>になれる。広告運用・解析・SEO/LLMOと親和。</p></div>
+    </div>
+    <div class="note" style="margin-top:14px;"><b>本レポートの結論：</b>「どの基盤が勝つか」を当てる話ではない。重要なのは<b>“エージェントで業務を実行する型”が標準化した</b>こと。当社はこの型を顧客の広告・Web・解析業務に落とし込み、<b>月次レポート自動化→運用自動化→エージェント実装支援サービス</b>へと段階的に事業化すべき（詳細 P15・P19）。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">2 / 20</div>
+</section>
+
+<!-- 3 WHY NOW -->
+<section class="slide" id="s3">
+  <div class="kicker">Why Now</div>
+  <h1>なぜ今、エージェントプラットフォームなのか</h1>
+  <div class="subtitle">「賢いモデル」はそろった。関心は「そのモデルに仕事をさせる仕組み」へ</div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card"><div class="big">道具を持った</div><div class="lbl">LLMが“実行”できるように</div><p style="margin-top:8px;">ツール呼び出し（function calling）とMCPで、LLMが<b>検索・DB操作・外部API・ファイル操作</b>を実行可能に。単なる文章生成から「作業」へ。</p></div>
+      <div class="card"><div class="big">2025年10月</div><div class="lbl">基盤が出そろった月</div><p style="margin-top:8px;">OpenAI <b>AgentKit</b>（10/6）、Google <b>Gemini Enterprise</b>（10/9）、Salesforce <b>Agentforce 360</b>（10/13）が同月に発表。覇権争いが本格化（事実）。</p></div>
+      <div class="card"><div class="big">共通規格</div><div class="lbl">MCP / A2A の普及</div><p style="margin-top:8px;">Anthropic発の<b>MCP</b>（ツール接続）とGoogle発の<b>A2A</b>（エージェント間連携）が業界標準化。基盤間・ツール間の“つなぎ方”が共通化した。</p></div>
+    </div>
+    <div class="card" style="margin-top:18px;background:var(--navy);border:none;">
+      <p style="color:#fff;font-size:16px;line-height:1.6;">
+      <span style="color:#7FB2FF;font-weight:700;">市場の言葉の変化：</span>
+      2023–24年は「どのLLMが賢いか」。2025–26年は<b style="color:#fff;">「どうエージェント化し、業務に組み込み、統制・評価するか」</b>。競争の主戦場が“モデル”から<b style="color:#fff;">“基盤・実装・運用”</b>へ移った。
+      <span class="tag t-ana" style="margin-left:6px;">分析</span></p>
+    </div>
+    <div class="src"><b>出典：</b>OpenAI「Introducing AgentKit」(2025-10-06)／Google Cloud「Introducing Gemini Enterprise」(2025-10-09)／Salesforce「Agentforce 360」(2025-10-13)。論調はレポートの分析。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">3 / 20</div>
+</section>
+
+<!-- 4 BASICS: What is -->
+<section class="slide" id="s4">
+  <div class="kicker">Basics ①</div>
+  <h1>基本解説｜AIエージェントと、その「プラットフォーム」</h1>
+  <div class="subtitle">エージェント＝自律的に動くAI本体。プラットフォーム＝それを量産・統制する工場</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>AIエージェントとは（AI本体）</h3>
+        <p class="small">目標を与えると、<b>①考える（計画）→②道具を使う（実行）→③結果を見る（観察）→④やり直す（反復）</b>を自分で回し、タスクを完了まで持っていくAI。例：「競合3社を調べて表にまとめて」と頼むと、検索→抽出→表作成まで一人で行う。</p>
+        <div style="margin-top:8px;"><span class="badge">計画(Planning)</span><span class="badge">道具(Tools)</span><span class="badge">記憶(Memory)</span><span class="badge">反復(Loop)</span></div>
+      </div>
+      <div class="card"><h3>エージェントプラットフォームとは（基盤）</h3>
+        <p class="small">エージェントを<b>作る（開発）・つなぐ（連携）・動かす（実行）・見張る（統制・評価）</b>を一括提供する土台。個人が1体を作るのは容易だが、<b>企業が何十体も安全に本番運用する</b>にはこの基盤が要る。</p>
+        <div style="margin-top:8px;"><span class="badge">構築ツール</span><span class="badge">コネクタ/ツール登録</span><span class="badge">権限・ガードレール</span><span class="badge">評価・監視</span></div>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-top:16px;gap:12px;">
+      <div class="card soft" style="padding:14px 16px;"><h3 style="font-size:14px;">解決する課題①</h3><p class="small">人手の定型・調査・一次対応業務を<b>24時間・大量</b>にこなす。</p></div>
+      <div class="card soft" style="padding:14px 16px;"><h3 style="font-size:14px;">解決する課題②</h3><p class="small">複数システムをまたぐ作業を<b>人の手作業なしに連結</b>。</p></div>
+      <div class="card soft" style="padding:14px 16px;"><h3 style="font-size:14px;">解決する課題③</h3><p class="small">PoC止まりだったAIを<b>本番業務へ安全に載せる</b>。</p></div>
+      <div class="card soft" style="padding:14px 16px;"><h3 style="font-size:14px;">解決する課題④</h3><p class="small">AIの暴走・情報漏えいを<b>統制・監査</b>で抑える。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>各社公式ドキュメント（OpenAI/Anthropic/Google）に基づくレポートの整理。用語の平易化はレポートによる。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">4 / 20</div>
+</section>
+
+<!-- 5 HOW IT WORKS -->
+<section class="slide" id="s5">
+  <div class="kicker">Basics ②</div>
+  <h1>技術の仕組みと動作イメージ</h1>
+  <div class="subtitle">エージェントは「考える→道具を使う→結果を見る」を自分で繰り返す</div>
+  <div class="body">
+    <div class="flow">
+      <div class="step"><div class="t">① 目標受領</div><div class="d">人が目的を指示（例：問い合わせに回答し記録して）</div></div>
+      <div class="arrow">▶</div>
+      <div class="step"><div class="t">② 計画</div><div class="d">LLMが手順を分解し、使う道具を選ぶ</div></div>
+      <div class="arrow">▶</div>
+      <div class="step"><div class="t">③ ツール実行</div><div class="d">検索・DB・API・ファイル操作をMCP経由で実行</div></div>
+      <div class="arrow">▶</div>
+      <div class="step"><div class="t">④ 観察・判断</div><div class="d">結果を評価し、足りなければ②へ戻る（反復）</div></div>
+      <div class="arrow">▶</div>
+      <div class="step"><div class="t">⑤ 完了・記録</div><div class="d">成果物を出力。権限・監査ログを残す</div></div>
+    </div>
+    <div class="grid g3" style="margin-top:18px;">
+      <div class="card soft"><h3>頭脳：LLM</h3><p class="small">GPT・Gemini・Claude等。「次に何をするか」を判断する推論エンジン。モデルを差し替え可能にする基盤が主流。</p></div>
+      <div class="card soft"><h3>手足：ツール／コネクタ</h3><p class="small">社内DB・SaaS・Web検索・コード実行などの“道具”。<b>MCP</b>で標準的に接続。ここが実行力の源泉。</p></div>
+      <div class="card soft"><h3>秩序：オーケストレーション＆ガードレール</h3><p class="small">複数エージェントの連携・再試行・権限制御・PII保護・評価。暴走と漏えいを防ぐ“安全装置”。</p></div>
+    </div>
+    <div class="note" style="margin-top:14px;font-size:13px;"><b>要点：</b>賢さ（LLM）だけでは業務は回らない。<b>「正しい道具（ツール）に、正しい権限で、安全につなぐ」</b>設計こそがプラットフォームの価値。多くの企業の失敗は、モデル選びでなく“道具と統制の設計不足”で起きる。</div>
+    <div class="src"><b>出典：</b>Anthropic「Building agents with the Claude Agent SDK」／各社エージェント設計ドキュメント。図はレポートによる模式化。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">5 / 20</div>
+</section>
+
+<!-- 6 VS TRADITIONAL -->
+<section class="slide" id="s6">
+  <div class="kicker">Basics ③</div>
+  <h1>従来技術との違い・比較</h1>
+  <div class="subtitle">チャットボット・RPA・単体生成AIと、何がどう違うのか</div>
+  <div class="body">
+    <table>
+      <thead><tr><th style="width:17%;">対象</th><th style="width:38%;">何を担うか</th><th>AIエージェント基盤との違い</th></tr></thead>
+      <tbody>
+        <tr><td><b>従来のチャットボット</b><br>（シナリオ型）</td><td>あらかじめ決めた分岐で定型回答する</td><td>エージェントは<b>台本がなくても状況に応じて判断・実行</b>。想定外の依頼にも手順を自分で組む</td></tr>
+        <tr><td><b>RPA</b><br>（業務自動化）</td><td>決められた画面操作・手順を機械的に反復</td><td>RPAは手順が1つでも変わると壊れる。エージェントは<b>判断を含む“揺らぐ業務”</b>をこなし、例外に強い</td></tr>
+        <tr><td><b>単体の生成AI</b><br>（素のLLMチャット）</td><td>質問に文章・画像で“それっぽく”回答</td><td>素のLLMは外部に手を出せない。エージェントは<b>道具を使って実データを取得し、実際に処理まで実行</b></td></tr>
+        <tr><td><b>RAG</b><br>（社内文書検索AI）</td><td>社内文書を検索して回答に根拠を付ける</td><td>RAGは「調べて答える」まで。エージェントは<b>RAGを“道具の一つ”として使い、その先の作業</b>まで行う</td></tr>
+        <tr><td><b>ワークフロー自動化</b><br>（iPaaS等）</td><td>人が組んだ固定フローでデータを連携</td><td>固定フローに<b>AIの判断（分岐・要約・生成）を挿入</b>でき、n8n等は両者の中間として普及</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>一言でいうと：</b>チャットボット＝台本を読む／RPA＝手順を繰り返す／単体生成AI＝答えるだけ／<b>エージェント＝目標を渡すと自分で段取りして“やり切る”</b>。違いの本質は「<b>判断</b>」と「<b>実行力</b>」をあわせ持つこと。</div>
+    <div class="src"><b>出典：</b>各種技術ドキュメント・比較記事に基づくレポートの整理。分類は相対的・定性的評価。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">6 / 20</div>
+</section>
+
+<!-- 7 RELATED TECH -->
+<section class="slide" id="s7">
+  <div class="kicker">Basics ④</div>
+  <h1>関連技術・ツールとの関係性</h1>
+  <div class="subtitle">エージェントは単独技術ではなく、複数の要素技術の“組み合わせ”で成り立つ</div>
+  <div class="body">
+    <div class="diagram-h" style="margin-bottom:14px;">
+      <div class="layer l4">実行・自律ループ（Agent）<span class="d">計画→ツール実行→観察→反復。LangGraph / ADK / Agents SDK 等が担う</span></div>
+      <div class="layer l3">連携プロトコル層<span class="d">MCP＝ツール接続の共通規格 ／ A2A＝エージェント同士の会話の共通規格</span></div>
+      <div class="layer l2">知識・記憶層<span class="d">RAG（文書検索）／ベクトルDB／短期・長期メモリで“文脈”を供給</span></div>
+      <div class="layer l1">基盤モデル層（LLM）<span class="d">GPT / Gemini / Claude / Llama 等。差し替え可能にするのが潮流</span></div>
+    </div>
+    <div class="grid g3">
+      <div class="card soft"><h3>MCP（Model Context Protocol）</h3><p class="small">Anthropicが2024年末に公開。AIと外部ツール／データを<b>“USB-C端子”のように標準接続</b>。主要ベンダーが続々採用し、事実上の標準に。</p></div>
+      <div class="card soft"><h3>A2A（Agent2Agent）</h3><p class="small">Googleが2025年に公開し<b>Linux Foundationへ寄贈</b>。異なるベンダーのエージェント同士が役割分担して協働するための共通言語。</p></div>
+      <div class="card soft"><h3>RAG・ベクトルDB</h3><p class="small">社内知識をAIに与える仕組み。エージェント時代には<b>“検索という道具”</b>として組み込まれ、単独利用から部品化へ。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>Anthropic（MCP仕様）／Google Cloud・Linux Foundation（A2A）公開情報。層構造はレポートによる模式化。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">7 / 20</div>
+</section>
+
+<!-- 8 PLAYERS -->
+<section class="slide" id="s8">
+  <div class="kicker">Market ①</div>
+  <h1>主要企業・プレイヤーの動向</h1>
+  <div class="subtitle">「基盤を押さえたい4陣営」が、それぞれの強みで参入している</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>① ハイパースケーラ／LLMベンダー</h3>
+        <div style="margin-top:6px;"><span class="badge">OpenAI (AgentKit / Agents SDK)</span><span class="badge">Google (Gemini Enterprise)</span><span class="badge">Microsoft (Copilot Studio / Agent 365)</span><span class="badge">AWS (Bedrock AgentCore)</span><span class="badge">Anthropic (Claude Agent SDK)</span></div>
+        <p style="margin-top:8px;" class="small">モデル＋クラウド＋基盤を<b>垂直統合</b>。既存のクラウド・LLM顧客基盤が武器。覇権の本命。</p>
+      </div>
+      <div class="card"><h3>② 業務SaaS（既存業務に組込み）</h3>
+        <div style="margin-top:6px;"><span class="badge">Salesforce (Agentforce 360)</span><span class="badge">ServiceNow (AI Agents)</span><span class="badge">SAP (Joule)</span><span class="badge">Workday</span><span class="badge">Adobe</span></div>
+        <p style="margin-top:8px;" class="small">CRM・ITSM・人事など<b>既存の業務データと画面</b>にエージェントを直接埋め込む。導入のしやすさが強み。</p>
+      </div>
+      <div class="card"><h3>③ 開発フレームワーク（技術者向け）</h3>
+        <div style="margin-top:6px;"><span class="badge">LangChain / LangGraph</span><span class="badge">LlamaIndex</span><span class="badge">CrewAI</span><span class="badge">Microsoft AutoGen</span><span class="badge">Google ADK</span></div>
+        <p style="margin-top:8px;" class="small">コードで自由に組む。LangChainは<b>2025年10月に評価額12.5億ドル（ユニコーン化）</b>（事実）。OSSが基盤を席巻。</p>
+      </div>
+      <div class="card"><h3>④ ノーコード／業務自動化（現場向け）</h3>
+        <div style="margin-top:6px;"><span class="badge">Dify</span><span class="badge">n8n</span><span class="badge">Make</span><span class="badge">Zapier (Agents)</span><span class="badge">Flowise</span></div>
+        <p style="margin-top:8px;" class="small">非エンジニアが画面操作で構築。<b>当社・中小顧客の現実的な実装先</b>。日本でもDify・n8nの採用が拡大。</p>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>各社公式発表／TechCrunch「LangChain hits $1.25B valuation」(2025-10-21)。分類はレポートによる整理。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">8 / 20</div>
+</section>
+
+<!-- 9 COMPETITIVE COMPARE -->
+<section class="slide" id="s9">
+  <div class="kicker">Market ②</div>
+  <h1>競合各社の製品・サービス比較</h1>
+  <div class="subtitle">「垂直統合の大手」か「自由度の開発系」か「手軽なノーコード」か</div>
+  <div class="body">
+    <table>
+      <thead><tr><th style="width:15%;">製品</th><th style="width:16%;">主な利用者</th><th style="width:36%;">強み・差別化</th><th>弱み・留意点</th></tr></thead>
+      <tbody>
+        <tr><td><b>OpenAI</b><br>AgentKit / Agents SDK</td><td>開発者・PoC担当</td><td>最有力モデル群／ChatKitで自社アプリ組込み／Guardrails標準</td><td><b>ノーコードのAgent Builderは2026/11末で終了</b>→SDK中心に。方針変更リスク</td></tr>
+        <tr><td><b>Google</b><br>Gemini Enterprise</td><td>大企業・業務部門</td><td>社内データ横断検索＋ノーコード構築＋ADK。Workspace密連携</td><td>Google Cloud前提。細かな統制は発展途上</td></tr>
+        <tr><td><b>Microsoft</b><br>Copilot Studio</td><td>既存MS環境の企業</td><td>M365/Teams/Azureと一体。Agent 365で統制。導入障壁が低い</td><td>MS環境依存。ライセンス体系が複雑</td></tr>
+        <tr><td><b>Salesforce</b><br>Agentforce 360</td><td>営業・サポート・CS</td><td>CRMの顧客データと密結合。導入実績が豊富（事例多数）</td><td>CRM領域中心。従量課金でコスト読みにくい</td></tr>
+        <tr><td><b>LangChain</b><br>LangGraph</td><td>エンジニア</td><td>OSSで自由度最大／評価・監視（LangSmith）／マルチモデル</td><td>要開発力。非技術者には不向き</td></tr>
+        <tr><td><b>Dify / n8n</b></td><td>現場・中小・代理店</td><td>ノーコード〜ローコードで安価・高速／OSS・自社ホスト可</td><td>大規模統制・SLAは自前。エンプラ要件には設計が必要</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:10px;font-size:13px;"><b>見極めの軸：</b>「既存SaaSの中で完結」ならSalesforce/Microsoft、「自由に作り込む」ならLangChain、「<b>安く速く現場で回す</b>」ならDify/n8n。<b>当社の提案先は右2列が現実的</b>（P15・P19）。</div>
+    <div class="src"><b>出典：</b>各社公式／OpenAI「Introducing AgentKit」更新(2026-06, Agent Builder終了告知)／G2比較。価格・機能は変動が速く要一次確認。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">9 / 20</div>
+</section>
+
+<!-- 10 MARKET SIZE -->
+<section class="slide" id="s10">
+  <div class="kicker">Market ③</div>
+  <h1>市場規模・成長性</h1>
+  <div class="subtitle">年46%級の高成長予測。ただし“定義次第”で数字は大きくぶれる</div>
+  <div class="body">
+    <div class="stats" style="margin-bottom:16px;">
+      <div class="stat"><div class="n">$78<small>億</small></div><div class="l">2025年の市場規模<br>（MarketsandMarkets）<span class="tag t-fact" style="margin-top:4px;">事実</span></div></div>
+      <div class="stat t"><div class="n">$526<small>億</small></div><div class="l">2030年予測<br>CAGR 46.3%<span class="tag t-pred" style="margin-top:4px;">予測</span></div></div>
+      <div class="stat g"><div class="n">~$2,360<small>億</small></div><div class="l">2034年の強気予測<br>（CAGR 45.8%）<span class="tag t-pred" style="margin-top:4px;">予測</span></div></div>
+      <div class="stat p"><div class="n">40<small>%超</small></div><div class="l">2027年末までに中止<br>（Gartner・プロジェクト）<span class="tag t-risk" style="margin-top:4px;">警告</span></div></div>
+    </div>
+    <div class="grid g2" style="gap:24px;align-items:start;">
+      <div>
+        <p class="small muted" style="margin:0 0 6px;font-weight:700;">世界のAIエージェント市場規模の予測（単位：億ドル）</p>
+        <div class="chart" style="height:200px;">
+          <div class="bar"><span class="v">54</span><div class="b alt" style="height:12%;"></div><span class="x">2024</span></div>
+          <div class="bar"><span class="v">78</span><div class="b alt" style="height:17%;"></div><span class="x">2025</span></div>
+          <div class="bar"><span class="v">526</span><div class="b" style="height:100%;"></div><span class="x">2030<br>(予測)</span></div>
+        </div>
+        <p class="src" style="margin-top:8px;">※2024＝$5.4B（Grand View）、2025＝$7.84B／2030＝$52.6B（MarketsandMarkets）。2034年には$236Bとの予測もあるが、調査会社ごとに「エージェント」の定義が異なり数値の幅は大きい。</p>
+      </div>
+      <div class="card"><h3>数字の読み方（重要）</h3>
+        <ul class="clean small">
+          <li>高成長は<b>方向性としては各社一致</b>（年40〜46%級）</li>
+          <li>絶対額は<b>$526億〜$2,360億</b>と定義次第で4倍以上ぶれる</li>
+          <li>Gartnerは過熱に警鐘：<b>多くがPoC止まり・コスト過大で中止</b></li>
+          <li>示唆：市場は伸びるが<b>「成果を出せる実装力」こそ希少価値</b>（分析）</li>
+        </ul>
+        <div class="note small" style="margin-top:10px;"><b>当社の勝ち筋：</b>基盤を売るのでなく、<b>“中止される40%側”に落ちない実装・運用</b>を提供する側に回る。</div>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>MarketsandMarkets／Grand View Research／techjury市場分析(2025)／Gartner「40%超が2027年末までに中止」(2025-06-25)。確定値と予測を区別。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">10 / 20</div>
+</section>
+
+<!-- 11 DOMESTIC CASES -->
+<section class="slide" id="s11">
+  <div class="kicker">Case ① 国内</div>
+  <h1>国内企業の導入・活用事例</h1>
+  <div class="subtitle">金融・通信・小売を中心に、顧客対応と社内業務の自動化が先行</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>アフラック生命｜顧客対応・社内支援</h3><p class="small">Salesforce Agentforceを活用し、問い合わせ対応や社員の情報検索を支援（Salesforce公式の顧客事例として公表）。保険の<b>大量・定型の一次対応</b>をエージェントで効率化する国内の代表例。<span class="muted">※効果数値は要一次確認。</span></p></div>
+      <div class="card"><h3>Salesforce自社｜サポート431万件</h3><p class="small">Salesforceは自社サポートでAgentforceを運用し、<b>多数の問い合わせをAIが一次対応</b>。ITmediaは「431万件対応」の取り組みとして報道（2026）。“使えるエージェント”の設計条件を示す事例。</p></div>
+      <div class="card"><h3>国内大手の全社展開｜Copilot / Gemini</h3><p class="small">多くの日本企業が<b>Microsoft 365 Copilot・Google Gemini</b>を全社導入し、資料作成・議事録・メール草案の自動化から着手。エージェント化（業務実行）はこれから本格化する段階（分析）。</p></div>
+      <div class="card"><h3>ノーコード基盤｜Dify・n8nの採用拡大</h3><p class="small">国内のSIer・事業会社・代理店で、<b>Dify・n8n</b>を使った社内エージェント内製が増加。問い合わせ対応・社内ナレッジ検索・定型レポート生成などで成果報告が相次ぐ（業界動向）。</p></div>
+    </div>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>国内の傾向：</b>まず「全社でCopilot/Gemini」→次に「部門で特化エージェント」→「業務に組み込んだ自律実行」の順。<b>多くの企業は第2段階</b>で、ここが当社の提案の“伸びしろ”（分析）。</div>
+    <div class="src"><b>出典：</b>Salesforce「顧客事例：アフラック」／ITmedia「セールスフォースが431万件対応で導いた正解」(2026-08)／各社公表。効果数値は一次ソースでの確認を推奨。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">11 / 20</div>
+</section>
+
+<!-- 12 OVERSEAS CASES -->
+<section class="slide" id="s12">
+  <div class="kicker">Case ② 海外</div>
+  <h1>海外企業の導入・活用事例</h1>
+  <div class="subtitle">カスタマーサポート・社内ナレッジ・開発支援で“実運用”が進む</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>カスタマーサポート｜一次対応の自動化</h3><p class="small">Salesforce Agentforceは、通信・小売・金融など<b>多数の企業で問い合わせの一次対応・自己解決</b>を担う。有人対応の前さばきをAIが行い、処理件数と解決率を改善する運用が標準化しつつある（公式事例多数）。</p></div>
+      <div class="card"><h3>社内の“働く入口”｜Gemini Enterprise</h3><p class="small">Googleは<b>「社内データとAIへの新しい正面玄関」</b>としてGemini Enterpriseを提供（2025-10）。社員が社内文書を横断検索し、ノーコードで自分用エージェントを作る使い方を推進。</p></div>
+      <div class="card"><h3>ソフトウェア開発｜コーディングエージェント</h3><p class="small">Claude・GPT系のコーディングエージェントが、<b>実際のコード修正・テスト・PR作成</b>まで担うように。開発生産性の領域はエージェント活用が最も先行（業界動向）。</p></div>
+      <div class="card"><h3>業務横断｜Microsoft Agent 365</h3><p class="small">Microsoftは企業内の多数のエージェントを<b>一元的に登録・権限管理・監視</b>する「Agent 365」構想を提示（2025）。“エージェントの人事・統制”という新領域が立ち上がる。</p></div>
+    </div>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>海外の傾向：</b>成果が出ているのは<b>「範囲を絞った定型・大量業務」</b>（サポート一次対応、社内検索、コード修正）。逆に「全業務を任せる万能エージェント」はまだ難しい。<b>“狭く深く”が成功の鍵</b>（分析）。</div>
+    <div class="src"><b>出典：</b>Salesforce公式事例／Google Cloud「Introducing Gemini Enterprise」(2025-10-09)／Microsoft公表。導入効果は個別事例で、一般化には注意。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">12 / 20</div>
+</section>
+
+<!-- 13 INDUSTRY AFFINITY -->
+<section class="slide" id="s13">
+  <div class="kicker">Fit ①</div>
+  <h1>業界・業種別の親和性分析</h1>
+  <div class="subtitle">「問い合わせが多い・定型作業が多い・データがデジタル化済み」ほど相性が良い</div>
+  <div class="body">
+    <table class="matrix">
+      <thead><tr><th style="width:16%;">業界</th><th style="width:9%;">親和性</th><th style="width:40%;">相性の良い業務</th><th>想定KPI</th></tr></thead>
+      <tbody>
+        <tr><td><b>EC・小売</b></td><td class="y">高</td><td>問い合わせ対応・商品説明・注文処理・在庫/需要の確認・CRM更新</td><td>一次解決率、対応時間、CVR、LTV</td></tr>
+        <tr><td><b>金融・保険</b></td><td class="y">高</td><td>一次対応・書類チェック・審査支援・不正検知・コンプラ照合</td><td>処理時間、自己解決率、誤り率</td></tr>
+        <tr><td><b>IT・ソフトウェア</b></td><td class="y">高</td><td>コード修正・テスト・障害一次対応・社内ナレッジ検索</td><td>開発速度、解決時間、工数削減</td></tr>
+        <tr><td><b>広告・マーケ／代理店</b></td><td class="y">高</td><td>レポート作成・入稿チェック・競合/市場調査・コンテンツ量産</td><td>作業工数、運用件数、提案数（P14–15）</td></tr>
+        <tr><td><b>製造・物流</b></td><td class="m">中</td><td>需給問い合わせ・調達一次対応・文書処理（現場はデータ整備が前提）</td><td>調達リードタイム、問合せ対応数</td></tr>
+        <tr><td><b>医療・公共</b></td><td class="m">中</td><td>案内・一次トリアージ・申請支援（規制・個人情報の壁が高い）</td><td>案内解決率、待ち時間（要統制）</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>当社視点：</b>広告・マーケ業界は<b>親和性“高”</b>。定型・大量・デジタル化済みの業務が多く、エージェント化の効果が出やすい。当社は<b>自社業務で実証→顧客へ横展開</b>できる好位置にいる（P14・P19）。</div>
+    <div class="src"><b>出典：</b>P11–12の事例に基づくレポートの分析。親和性は定性的な相対評価。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">13 / 20</div>
+</section>
+
+<!-- 14 PROJECT SCENARIOS -->
+<section class="slide" id="s14">
+  <div class="kicker">Fit ②</div>
+  <h1>具体的な案件・プロジェクトへの適用例</h1>
+  <div class="subtitle">「どんな案件になるか」を、当社が組める3つのシナリオで具体化</div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card"><h3>A. 広告運用｜レポート＆監視エージェント</h3>
+        <ul class="clean small"><li>課題：媒体横断のレポート・異常検知が手作業で重い</li><li>施策：各広告API（DI-MCP）＋GA4を道具に、<b>日次で異常を検知し草案レポートを自動生成</b></li><li>KPI：レポート工数▲、異常の早期発見、運用社数/人</li></ul></div>
+      <div class="card"><h3>B. Web制作｜問い合わせ対応エージェント</h3>
+        <ul class="clean small"><li>課題：顧客サイトの問い合わせ一次対応が人手頼み</li><li>施策：RAG＋エージェントで<b>サイトFAQを自己解決、要有人のみ振り分け</b>。CRM記録まで自動</li><li>KPI：一次解決率、応答時間、CVへの寄与</li></ul></div>
+      <div class="card"><h3>C. 調査・提案｜市場/競合リサーチエージェント</h3>
+        <ul class="clean small"><li>課題：提案前の競合・市場・SEO/LLMO調査に時間がかかる</li><li>施策：検索・解析ツールを束ね、<b>競合比較表・キーワード・提案骨子を自動下書き</b></li><li>KPI：提案リードタイム、提案件数、受注率</li></ul></div>
+    </div>
+    <div class="note" style="margin-top:18px;"><b>案件化のコツ：</b>いきなり「全自動」を狙わず、<b>「人が承認する半自動」から始める</b>。①痛みの大きい1業務を選ぶ→②人の承認付きで実装→③効果を測る→④自律度と範囲を広げる。当社はこの型を<b>月額運用＋初期構築</b>で商品化できる。</div>
+    <div class="src"><b>出典：</b>P11–13および当社ツール群（DI-MCP等）の機能に基づくレポートの案件設計。効果は想定で、実案件での検証が前提。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">14 / 20</div>
+</section>
+
+<!-- 15 MARKETING -->
+<section class="slide" id="s15">
+  <div class="kicker">Marketing</div>
+  <h1>マーケティング・広告・Web領域での活用可能性</h1>
+  <div class="subtitle">既存業務の効率化だけでなく、「新しい顧客サービス」を生み出せる</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>① 既存業務の効率化（まず自社で）</h3>
+        <ul class="clean small">
+          <li><b>市場・競合調査</b>：検索＋解析エージェントで調査を自動下書き</li>
+          <li><b>広告運用</b>：異常検知・予算アラート・レポート草案の自動化</li>
+          <li><b>SEO/AIO/LLMO</b>：キーワード抽出・記事骨子・被リンク調査を半自動化</li>
+          <li><b>コンテンツ制作</b>：構成案・初稿・バリエーション量産</li>
+          <li><b>アクセス解析・CRM</b>：GA4集計→示唆抽出→記録まで連結</li>
+        </ul>
+      </div>
+      <div class="card"><h3>② 新しい顧客向けサービス（事業化の芽）</h3>
+        <ul class="clean small">
+          <li><b>“顧客専用エージェント”構築支援</b>：サイト問い合わせ対応AIをDify/n8nで提供</li>
+          <li><b>運用自動化パッケージ</b>：広告レポート＆監視エージェントを月額提供</li>
+          <li><b>AIガバナンス支援</b>：権限・評価・監査を備えた安全なAI活用の型を提供</li>
+          <li><b>LLMO×エージェント</b>：AI検索時代のブランド露出監視・改善を自動運用</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px;"><b>当社の強みとの接続：</b>当社は既に<b>DI-MCP（広告・解析の各API群）</b>を保有。これは<b>そのまま“エージェントの道具箱”</b>になる。つまり当社は「道具を持つ実装パートナー」として、他代理店が真似しにくいエージェントサービスを組める（分析）。</div>
+    <div class="src"><b>出典：</b>当社保有ツール（DI-MCP）の機能と本レポートの技術分析に基づく転用提案。各社公式の用途ではなく当社の解釈。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">15 / 20</div>
+</section>
+
+<!-- 16 BEFORE AFTER -->
+<section class="slide" id="s16">
+  <div class="kicker">Impact</div>
+  <h1>業務プロセスの変化・自動化の可能性</h1>
+  <div class="subtitle">エージェント導入前後で、マーケ業務の“回り方”はこう変わる</div>
+  <div class="body">
+    <div class="ba">
+      <div class="col before">
+        <h4>BEFORE ── 人がツールを順番に操作</h4>
+        <ul>
+          <li>各媒体の管理画面を人が1つずつ開いて数字を収集</li>
+          <li>Excelに転記→グラフ化→コメント作成まで手作業</li>
+          <li>異常や予算超過は、人が気づいたときだけ発覚</li>
+          <li>調査・一次対応・記録が属人的で、夜間・大量は不可</li>
+          <li>AIは「下書き補助」止まりで、実作業は人が実行</li>
+        </ul>
+      </div>
+      <div class="mid">▶</div>
+      <div class="col after">
+        <h4>AFTER ── エージェントが段取りして実行</h4>
+        <ul>
+          <li>エージェントが各APIを横断し、数字を自動収集・集計</li>
+          <li><b>レポート草案・示唆コメントまで自動生成→人が確認</b></li>
+          <li>異常・予算超過を<b>24時間監視し自動アラート</b></li>
+          <li>問い合わせ一次対応・調査・記録を<b>大量・夜間も自動</b></li>
+          <li>人は<b>判断・戦略・顧客対話など高付加価値</b>に集中</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>注意：</b>自動化は「人を外す」ことではなく<b>「人の役割を上流（判断・設計・関係構築）へ移す」</b>こと。承認と例外対応は人が担い続ける設計が、品質と信頼を保つ。</div>
+    <div class="src"><b>出典：</b>P14–15の適用例に基づく代表像。効果は想定で、全業務に一律には当てはまらない。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">16 / 20</div>
+</section>
+
+<!-- 17 MERIT RISK -->
+<section class="slide" id="s17">
+  <div class="kicker">Decision</div>
+  <h1>導入メリット・課題・リスク</h1>
+  <div class="subtitle">強力さと“痛み”を正直に並べて判断する（Gartnerは40%超の中止を警告）</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card" style="border-color:#BFE3CF;"><h3 style="color:#1F7A4D;">✓ 導入メリット</h3>
+        <ul class="clean chk small">
+          <li><b>大量・定型・夜間</b>の業務を人手なしで処理</li>
+          <li><b>複数システムをまたぐ作業</b>を自動で連結</li>
+          <li><b>24時間の監視・一次対応</b>で機会損失を削減</li>
+          <li>人を<b>判断・戦略・顧客対話</b>に再配置できる</li>
+          <li>当社は<b>保有ツール（DI-MCP）を即戦力化</b>できる</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#F3C9C7;"><h3 style="color:#B8403C;">⚠ 課題・リスク</h3>
+        <ul class="clean small" style="--accent:#D9534F;">
+          <li><b>PoC止まり・コスト過大</b>：Gartner「2027年末までに40%超が中止」</li>
+          <li><b>誤作動・暴走</b>：誤ったツール実行が実害に直結。承認設計が必須</li>
+          <li><b>情報漏えい・権限</b>：社内データ接続でPII・機密の管理が重要</li>
+          <li><b>ベンダー方針変更</b>：例）OpenAIがAgent Builderを2026/11末で終了</li>
+          <li><b>運用負荷・評価</b>：精度の継続監視・改善に体制が要る</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>鉄則：</b>①狭い業務から始める ②人の承認を挟む ③効果を数値で測る ④特定ベンダーに深く依存しない（モデル/基盤を差し替え可能に）。<b>「成果が出る40%以外」に居続ける設計</b>が、導入成否を分ける。</div>
+    <div class="src"><b>出典：</b>Gartner「40%超が2027年末までに中止」(2025-06-25)／OpenAI「AgentKit」更新(2026-06)。リスク整理はレポートによる。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">17 / 20</div>
+</section>
+
+<!-- 18 OUTLOOK -->
+<section class="slide" id="s18">
+  <div class="kicker">Outlook</div>
+  <h1>今後1年・3年の技術・市場展望</h1>
+  <div class="subtitle">「作れる」競争から「安全に運用し、連携させる」競争へ</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card soft"><h3>確認できる動向（事実ベース）</h3>
+        <ul class="clean small">
+          <li>主要3社が2025年10月に<b>基盤を一斉投入</b>（OpenAI/Google/Salesforce）</li>
+          <li><b>MCP・A2A</b>が標準化し、ツール/エージェント連携の土台が整備</li>
+          <li>OpenAIが<b>ノーコードAgent Builderを終了</b>→SDK中心へ（方針の流動性）</li>
+          <li>LangChainが<b>ユニコーン化</b>、OSS開発基盤が資金を集める</li>
+        </ul>
+      </div>
+      <div class="card soft"><h3>想定される変化（分析・予測）<span class="tag t-pred">予測</span></h3>
+        <ul class="clean small">
+          <li>評価軸が「作れるか」から<b>「安全に運用・評価できるか」</b>へ</li>
+          <li><b>エージェント同士の協働（A2A）</b>が実用段階に入る</li>
+          <li>Gartner警告どおり<b>淘汰が進み、“実装力”が選別</b>される</li>
+          <li>日本は<b>サポート・社内業務の特化エージェント</b>から普及</li>
+        </ul>
+      </div>
+    </div>
+    <div class="road" style="margin-top:16px;">
+      <div class="ph p1"><div class="hd">〜2026末（現在地）</div><div class="bd">基盤出そろい。全社Copilot/Geminiの次に、部門特化エージェントが立ち上がる。</div></div>
+      <div class="ph p2"><div class="hd">2027（選別期）</div><div class="bd">成果の出ない案件が中止され、「狭く深い実装」と運用・評価が標準要件に。</div></div>
+      <div class="ph p3"><div class="hd">2028〜（連携期）</div><div class="bd">複数エージェントが協働し業務を横断。実装・運用を握る企業が優位を確立。</div></div>
+    </div>
+    <div class="src"><b>出典：</b>各社公式発表／Gartner予測(2025)。右側「予測」はレポートの分析で確定情報ではない。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">18 / 20</div>
+</section>
+
+<!-- 19 OUR BUSINESS -->
+<section class="slide" id="s19">
+  <div class="kicker">Action ①</div>
+  <h1>自社への活用提案・事業化の可能性</h1>
+  <div class="subtitle">「基盤を買う」のではなく「基盤を使って顧客の業務を実装し、成果まで伴走する」</div>
+  <div class="body">
+    <div class="grid g3" style="gap:14px;">
+      <div class="card"><h3>A. 社内業務への活用</h3>
+        <ul class="clean small">
+          <li>保有する<b>DI-MCPを道具箱に、月次広告レポートを自動化</b></li>
+          <li>競合・市場・SEO/LLMO調査を<b>調査エージェント化</b></li>
+          <li>まず1業務で実証し、<b>社内事例＝提案の武器</b>に</li>
+        </ul></div>
+      <div class="card"><h3>B. 顧客提案・案件化</h3>
+        <ul class="clean small">
+          <li><b>サイト問い合わせ対応エージェント</b>（Dify/n8n＋RAG）</li>
+          <li><b>広告運用の監視・レポート自動化</b>を月額で提供</li>
+          <li>KPI例：一次解決率、作業工数▲、運用件数/人</li>
+        </ul></div>
+      <div class="card"><h3>C. 新規サービス・事業</h3>
+        <ul class="clean small">
+          <li><b>「AIエージェント実装・運用支援」</b>をパッケージ化</li>
+          <li>初期構築＋<b>月額運用・評価改善</b>で継続収益</li>
+          <li>差別化：広告×解析×SEO/LLMO×実装の<b>統合提供</b></li>
+        </ul></div>
+    </div>
+    <div class="prio" style="margin-top:16px;">
+      <div class="q hot"><h4>最優先（高効果×低難度）</h4><p>自社の月次広告レポートを監視・自動生成エージェント化。実績を提案資料に転用。</p></div>
+      <div class="q"><h4>先行投資（高効果×高難度）</h4><p>顧客向け「エージェント実装・運用支援」をサービス化。人材育成と事例づくりが前提。</p></div>
+      <div class="q"><h4>足場固め（中効果×低難度）</h4><p>Dify/n8nでの問い合わせ対応エージェントを“型”化し、既存顧客に横展開。</p></div>
+      <div class="q"><h4>見極め（要検証）</h4><p>特定基盤（Salesforce等）の導入パートナー化。需要・採算・体制を要検証。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>P15・P18の分析に基づくレポートの提言。優先度は実現性×事業価値の相対評価。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート</div>
+  <div class="pnum">19 / 20</div>
+</section>
+
+<!-- 20 SUMMARY + SOURCES -->
+<section class="slide" id="s20">
+  <div class="kicker">Conclusion</div>
+  <h1>総括・優先アクション・参考資料</h1>
+  <div class="subtitle">「技術を知る」から「エージェントで顧客のビジネスを動かす」へ</div>
+  <div class="body">
+    <div class="grid g2" style="gap:18px;align-items:start;">
+      <div>
+        <div class="card soft" style="margin-bottom:12px;"><h3>総括（3行）</h3><p class="small">① エージェント基盤＝<b>LLMに道具・判断・統制を与えて“業務を実行”させる土台</b>。2025年10月に主要3社が一斉投入し、MCP/A2Aで連携も標準化。<br>② 市場は年46%級で高成長の一方、Gartnerは<b>40%超の中止</b>を警告。“実装力”が希少価値に。<br>③ 当社は基盤の買い手でなく、<b>DI-MCPを道具箱にした「実装・運用の伴走パートナー」</b>として事業化すべき。</p></div>
+        <div class="card" style="border-color:#C4D8F7;background:#EEF4FF;"><h3 style="color:var(--accent2);">次の30日の優先アクション</h3>
+          <ul class="clean small">
+            <li>自社の<b>月次広告レポートを監視・自動生成エージェント化</b>で実証</li>
+            <li>「エージェントで業務を実行する型」を<b>営業資料化</b>（本レポートを核に）</li>
+            <li>既存顧客1社で<b>問い合わせ対応エージェント</b>のPoCを提案</li>
+          </ul></div>
+      </div>
+      <div class="card">
+        <h3>主要参考資料（出典URL）</h3>
+        <ul class="clean small" style="line-height:1.4;">
+          <li>OpenAI「Introducing AgentKit」(2025-10-06／2026-06更新) — openai.com</li>
+          <li>Google Cloud「Introducing Gemini Enterprise」(2025-10-09) — cloud.google.com</li>
+          <li>Salesforce「Agentforce 360」(2025-10-13) — salesforce.com</li>
+          <li>TechCrunch「LangChain hits $1.25B valuation」(2025-10-21)</li>
+          <li>Gartner「40%超の agentic AI が2027年末までに中止」(2025-06-25)</li>
+          <li>MarketsandMarkets／Grand View Research 市場規模予測</li>
+          <li>Anthropic「Building agents with the Claude Agent SDK」／MCP仕様</li>
+          <li>ITmedia「セールスフォースが431万件対応で導いた正解」(2026-08)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="src"><b>注記：</b>本レポートは2026年12月時点のWeb公開情報に基づく。<b>事実</b>（出典明記）／<b>分析</b>（本レポートの解釈）／<b>予測</b>（将来見通し）を区別して記載。マーケ活用は各社公式の用途ではなく当社の転用分析。「要確認」と記した数値は一次ソース未突合。市場規模は調査会社により定義・数値が大きく異なる。</div>
+  </div>
+  <div class="ptag">AIエージェントプラットフォーム 徹底解説レポート｜Digital Identity Inc.</div>
+  <div class="pnum">20 / 20</div>
+</section>
+
+</div>
+
+<div id="nav">
+  <button onclick="go(-1)" aria-label="前へ">‹</button>
+  <span class="ind" id="ind">1 / 20</span>
+  <button onclick="go(1)" aria-label="次へ">›</button>
+  <select id="jump" onchange="jump(this.value)">
+    <option value="1">1. 表紙</option>
+    <option value="2">2. サマリー</option>
+    <option value="3">3. なぜ今か</option>
+    <option value="4">4. 基本解説</option>
+    <option value="5">5. 仕組み</option>
+    <option value="6">6. 従来技術との違い</option>
+    <option value="7">7. 関連技術・規格</option>
+    <option value="8">8. 主要プレイヤー</option>
+    <option value="9">9. 競合比較</option>
+    <option value="10">10. 市場規模</option>
+    <option value="11">11. 国内事例</option>
+    <option value="12">12. 海外事例</option>
+    <option value="13">13. 業界親和性</option>
+    <option value="14">14. 案件適用例</option>
+    <option value="15">15. マーケ活用</option>
+    <option value="16">16. 業務の変化</option>
+    <option value="17">17. メリット/リスク</option>
+    <option value="18">18. 今後1年・3年</option>
+    <option value="19">19. 自社活用提案</option>
+    <option value="20">20. 総括/出典</option>
+  </select>
+</div>
+
+<script>
+var total=20, cur=1;
+var slides=[];
+for(var i=1;i<=total;i++){slides.push(document.getElementById('s'+i));}
+function show(n){
+  cur=Math.max(1,Math.min(total,n));
+  slides[cur-1].scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('ind').textContent=cur+' / '+total;
+  document.getElementById('jump').value=cur;
+}
+function go(d){show(cur+d);}
+function jump(v){show(parseInt(v,10));}
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(1);}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(-1);}
+});
+var obs=new IntersectionObserver(function(ents){
+  ents.forEach(function(en){
+    if(en.isIntersecting){
+      var id=parseInt(en.target.id.replace('s',''),10);
+      cur=id;document.getElementById('ind').textContent=cur+' / '+total;document.getElementById('jump').value=cur;
+    }
+  });
+},{threshold:0.5});
+slides.forEach(function(s){obs.observe(s);});
+</script>
+</body>
+</html>

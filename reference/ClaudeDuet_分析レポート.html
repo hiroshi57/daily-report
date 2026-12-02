@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Duet 徹底解説レポート｜「あなたから聞かれる前に動く」プロアクティブAIの衝撃</title>
+<style>
+:root{
+  --navy:#16263A; --navy2:#223247; --muted:#5B6B7E; --accent:#C9792E; --accent2:#B5651D;
+  --line:#D4DCE6; --bg:#FAFCFE; --card:#ffffff; --soft:#F2F6FA; --soft2:#EAF1F8;
+  --green:#2E9E6B; --red:#D9534F; --blue:#2F6FB0; --purple:#6C5CE7; --amber:#E0A800;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:#0f1722;font-family:"Noto Sans JP",ui-sans-serif,system-ui,sans-serif;color:var(--navy);-webkit-font-smoothing:antialiased;}
+.deck{max-width:1280px;margin:0 auto;}
+.slide{
+  position:relative;width:1280px;height:720px;background:var(--bg);margin:26px auto;overflow:hidden;
+  box-shadow:0 18px 50px rgba(0,0,0,.35);border-radius:6px;
+  padding:52px 64px 64px;display:flex;flex-direction:column;
+}
+.slide .kicker{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.4px;margin:0 0 6px;}
+.slide .kicker::before{content:"";width:26px;height:3px;background:var(--accent);border-radius:2px;}
+.slide h1{font-size:34px;font-weight:700;line-height:1.25;margin:0 0 4px;color:var(--navy);letter-spacing:.3px;}
+.slide h1 .em{color:var(--accent);}
+.subtitle{font-size:18px;color:var(--muted);font-weight:500;margin:2px 0 0;}
+.pnum{position:absolute;right:28px;bottom:20px;font-size:13px;color:#9AA8B6;font-weight:600;}
+.ptag{position:absolute;left:64px;bottom:20px;font-size:12.5px;color:#9AA8B6;font-weight:600;letter-spacing:.3px;}
+.body{flex:1;min-height:0;margin-top:20px;}
+.lead{font-size:18px;line-height:1.6;color:var(--navy2);}
+.muted{color:var(--muted);}
+.small{font-size:13px;}
+.src{font-size:12px;color:#8A98A6;margin-top:10px;line-height:1.5;}
+.src b{color:var(--muted);font-weight:700;}
+
+.grid{display:grid;gap:18px;}
+.g2{grid-template-columns:1fr 1fr;}
+.g3{grid-template-columns:1fr 1fr 1fr;}
+.g4{grid-template-columns:repeat(4,1fr);}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;}
+.card.soft{background:var(--soft);}
+.card h3{margin:0 0 8px;font-size:17px;color:var(--navy);font-weight:700;}
+.card p{margin:0;font-size:14.5px;line-height:1.6;color:var(--navy2);}
+.card .big{font-size:30px;font-weight:700;color:var(--accent);line-height:1.15;}
+.card .lbl{font-size:13px;color:var(--muted);font-weight:600;margin-top:4px;}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;line-height:1.5;}
+th{background:var(--navy);color:#fff;font-weight:600;font-size:13px;}
+tbody tr:nth-child(even){background:var(--soft);}
+td .hi{color:var(--accent);font-weight:700;}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;}
+.t-hi{background:#FFEBDD;color:#C85A1B;}
+.t-md{background:#E7F0FA;color:#2F6FB0;}
+.t-lo{background:#EEF1F4;color:#7A8896;}
+.t-fact{background:#E2F3EB;color:#1F7A4D;}
+.t-ana{background:#E7F0FA;color:#2F6FB0;}
+.t-pred{background:#F3EEFC;color:#6C5CE7;}
+.t-risk{background:#FBE7E6;color:#B8403C;}
+
+ul.clean{list-style:none;margin:0;padding:0;}
+ul.clean li{position:relative;padding:5px 0 5px 24px;font-size:14.5px;line-height:1.55;color:var(--navy2);}
+ul.clean li::before{content:"";position:absolute;left:3px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--accent);}
+ul.chk li::before{content:"✓";background:none;color:var(--green);font-weight:800;top:4px;left:0;font-size:15px;}
+
+.flow{display:flex;align-items:stretch;gap:0;}
+.flow .step{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px;text-align:center;}
+.flow .arrow{display:flex;align-items:center;justify-content:center;width:30px;color:var(--accent);font-size:20px;font-weight:800;}
+.flow .step .t{font-weight:700;font-size:13.5px;color:var(--navy);}
+.flow .step .d{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4;}
+
+.badge{display:inline-block;background:var(--soft2);border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:600;color:var(--navy2);margin:3px 4px 3px 0;}
+
+.note{background:#FFF6EE;border:1px solid #FBD9BC;border-left:4px solid var(--accent);border-radius:10px;padding:13px 17px;font-size:14px;line-height:1.6;color:var(--navy2);}
+.note b{color:#B5651D;}
+
+.cover{background:linear-gradient(135deg,#16263A 0%,#20344c 55%,#28415c 100%);color:#fff;justify-content:center;padding:70px 72px;}
+.cover .kicker{color:var(--accent);}
+.cover h1{color:#fff;font-size:48px;line-height:1.18;}
+.cover h1 .em{color:var(--accent);}
+.cover .sub{font-size:21px;color:#C7D3DF;margin-top:18px;font-weight:500;line-height:1.5;}
+.cover .meta{margin-top:38px;font-size:15px;color:#9FB0C0;line-height:1.9;border-top:1px solid rgba(255,255,255,.18);padding-top:22px;}
+.cover .chips{margin-top:24px;}
+.cover .chip{display:inline-block;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 16px;font-size:14px;color:#D8E2EC;margin:4px 8px 4px 0;}
+
+#nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;
+  background:rgba(22,38,58,.95);backdrop-filter:blur(6px);border-radius:999px;padding:7px 10px;display:flex;align-items:center;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+#nav button{background:transparent;border:none;color:#fff;font-size:17px;cursor:pointer;padding:6px 12px;border-radius:999px;font-weight:700;}
+#nav button:hover{background:rgba(255,255,255,.15);}
+#nav .ind{color:#CBD6E1;font-size:13px;font-weight:600;min-width:62px;text-align:center;letter-spacing:.4px;}
+#jump{background:#223247;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;font-size:12.5px;padding:5px 8px;max-width:190px;}
+
+.diagram-h{display:flex;flex-direction:column;gap:10px;}
+.layer{display:flex;align-items:center;border-radius:12px;padding:12px 18px;color:#fff;font-weight:700;font-size:15px;position:relative;}
+.layer .d{font-weight:500;font-size:12.5px;opacity:.92;margin-left:auto;max-width:62%;text-align:right;line-height:1.4;}
+.l1{background:#28415c;} .l2{background:#35618c;} .l3{background:#2F8F6B;} .l4{background:var(--accent);}
+
+.matrix td.y{background:#E2F3EB;color:#1F7A4D;font-weight:700;text-align:center;}
+.matrix td.m{background:#FFF3E3;color:#C85A1B;font-weight:700;text-align:center;}
+.matrix td.n{background:#F0F2F5;color:#8A98A6;font-weight:700;text-align:center;}
+
+.ba{display:grid;grid-template-columns:1fr 44px 1fr;gap:0;align-items:stretch;}
+.ba .col{border-radius:12px;padding:16px 18px;}
+.ba .before{background:#F0F2F5;border:1px solid var(--line);}
+.ba .after{background:#FFF6EE;border:1px solid #FBD9BC;}
+.ba .mid{display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:26px;font-weight:800;}
+.ba h4{margin:0 0 8px;font-size:14px;letter-spacing:.3px;}
+.ba .before h4{color:var(--muted);} .ba .after h4{color:#B5651D;}
+.ba ul{margin:0;padding-left:18px;} .ba li{font-size:13px;line-height:1.55;margin-bottom:5px;color:var(--navy2);}
+
+.road{display:flex;gap:16px;}
+.road .ph{flex:1;border-radius:14px;border:1px solid var(--line);overflow:hidden;}
+.road .ph .hd{padding:11px 14px;color:#fff;font-weight:700;font-size:15px;}
+.road .ph .bd{padding:14px 16px;font-size:13px;line-height:1.55;color:var(--navy2);}
+.road .ph.p1 .hd{background:#35618c;} .road .ph.p2 .hd{background:#2F8F6B;} .road .ph.p3 .hd{background:var(--accent);}
+
+.chart{display:flex;align-items:flex-end;gap:30px;height:240px;padding:0 20px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);position:relative;}
+.chart .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+.chart .bar .b{width:66%;background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:7px 7px 0 0;position:relative;}
+.chart .bar .b.alt{background:linear-gradient(180deg,#35618c,#28415c);}
+.chart .bar .v{font-size:13.5px;font-weight:700;color:var(--navy);margin-bottom:6px;}
+.chart .bar .x{font-size:12.5px;color:var(--muted);margin-top:8px;font-weight:600;text-align:center;}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px;text-align:center;}
+.stat .n{font-size:30px;font-weight:800;color:var(--accent);line-height:1.1;}
+.stat .n small{font-size:16px;}
+.stat .l{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.45;font-weight:600;}
+.stat.t .n{color:#35618c;} .stat.g .n{color:#2E9E6B;} .stat.p .n{color:#6C5CE7;}
+
+.prio{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:12px;}
+.prio .q{border-radius:12px;padding:14px 16px;border:1px solid var(--line);position:relative;}
+.prio .q h4{margin:0 0 6px;font-size:14px;}
+.prio .q p{margin:0;font-size:12.5px;line-height:1.5;color:var(--navy2);}
+.prio .q.hot{background:#FFF6EE;border-color:#FBD9BC;}
+.prio .q.hot h4{color:#B5651D;}
+
+@media print{
+  @page{size:1280px 720px;margin:0;}
+  html,body{background:#fff;}
+  #nav{display:none;}
+  .slide{margin:0;box-shadow:none;border-radius:0;page-break-after:always;break-after:page;}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1 COVER -->
+<section class="slide cover" id="s1">
+  <div class="kicker">AI技術・ビジネス活用分析レポート</div>
+  <h1>Claude <span class="em">Duet</span><br>徹底解説</h1>
+  <div class="sub">チャットAIの次は「あなたから聞かれる前に動く」AI――<br>Anthropicが示す“プロアクティブ・エージェント”とは何か</div>
+  <div class="chips">
+    <span class="chip">Proactive Agent（先回り型）</span>
+    <span class="chip">Claude Opus 5.5</span>
+    <span class="chip">自律稼働する専用クラウドPC</span>
+    <span class="chip">6,000+連携</span>
+  </div>
+  <div class="meta">
+    調査時点：2026年12月（発表・機能・市場は各出典の公開時期に準拠）<br>
+    作成：Digital Identity Inc. ／ AI推進室 ・ 全20ページ
+  </div>
+  <div class="pnum">1 / 20</div>
+</section>
+
+<!-- 2 EXEC SUMMARY -->
+<section class="slide" id="s2">
+  <div class="kicker">Executive Summary</div>
+  <h1>エグゼクティブサマリー</h1>
+  <div class="subtitle">AIの主戦場は「質問に答える」から「先回りして実行する」へ移った</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card soft"><h3>① 何者か</h3><p>Claude Duet（クロード・デュエット）は、2026年10月21日にAnthropicが発表した<b>「プロアクティブ・エージェント」アプリ</b>。従来のClaudeが“聞かれたら答える”のに対し、Duetは<b>毎朝ブリーフを届け、連携アプリを巡回し、必要な時だけ声をかける</b>。中核モデルはClaude Opus 5.5。</p></div>
+      <div class="card soft"><h3>② なぜ今か</h3><p>2026年秋、OpenAI「Dots」・Meta「Muse」・xAI「Grok Bots」が相次ぎ投入され、<b>“常時稼働の個人エージェント”競争</b>が一気に本格化。Duetはその中でAnthropicの回答。AIエージェント市場は<b>2030年に526億ドル（CAGR46.3%）</b>へ拡大見込み。</p></div>
+      <div class="card soft"><h3>③ 技術の肝</h3><p>各ユーザーに<b>専用のクラウド仮想マシン＋ブラウザ</b>を割り当て、PCやスマホを閉じても作業を継続。送信・支払・署名・削除は<b>必ず人の承認</b>を要し、証券取引・口座間送金は承認後も不可。認証情報はモデルに見せない設計。</p></div>
+      <div class="card soft"><h3>④ 自社への含意</h3><p>当社（デジタルマーケ企業）が学ぶべきは製品そのものより<b>「先回り×承認付き自動化」という業務設計</b>。朝の運用ブリーフ、異常検知、レポート自動化に転用でき、<b>顧客への“AI運用代行・ガバナンス”提案</b>の核になる（詳細 P14・P19）。</p></div>
+    </div>
+    <div class="note" style="margin-top:16px;"><b>本レポートの結論：</b>Claude Duetは「万能の魔法」ではなく、<b>研究プレビュー段階の“先回り秘書”</b>。精度・緊急度判定にはまだ限界があり重要業務は人の最終確認が前提。しかし<b>「リアクティブ（受動）→プロアクティブ（能動）」というAIの構造転換</b>は確実で、当社は“使う側”と“提案する側”の両面で今から備えるべき。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">2 / 20</div>
+</section>
+
+<!-- 3 WHY NOW -->
+<section class="slide" id="s3">
+  <div class="kicker">Why Now</div>
+  <h1>なぜ今、Claude Duetが注目されるのか</h1>
+  <div class="subtitle">2026年秋、「あなたに話しかけてくるAI」が各社から一斉に登場した</div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card"><div class="big">受動→能動</div><div class="lbl">AIの構造転換</div><p style="margin-top:8px;">チャットAIは<b>人が開いて質問する</b>まで何もしない。Duetらは<b>常時稼働し、必要を察知して先に動く</b>。AIが“ツール”から“同僚・秘書”へと役割を変える転換点。</p></div>
+      <div class="card"><div class="big">3社競合</div><div class="lbl">わずか6週間の集中投下</div><p style="margin-top:8px;">Meta「Muse」(9/8)、OpenAI「Dots」(9/29)、Anthropic「Claude Duet」(10/21)が<b>立て続けに登場</b>。xAI・Appleも参入。“個人エージェント元年”の様相。</p></div>
+      <div class="card"><div class="big">46.3%</div><div class="lbl">AIエージェント市場のCAGR</div><p style="margin-top:8px;">市場は2025年<b>78億ドル→2030年526億ドル</b>へ急拡大見込み（MarketsandMarkets）。Gartnerは<b>2026年に企業アプリの40%</b>がタスク特化型AIエージェントを搭載と予測。</p></div>
+    </div>
+    <div class="card" style="margin-top:18px;background:var(--navy);border:none;">
+      <p style="color:#fff;font-size:16px;line-height:1.6;">
+      <span style="color:var(--accent);font-weight:700;">市場の言葉の変化：</span>
+      これまでのAI評価軸は「どれだけ賢く答えるか（モデル性能）」。2026年の軸は<b style="color:#fff;">「頼まなくても、どれだけ役に立つ仕事を先回りで片付けるか（自律実行力）」</b>へ。各社は“チャット窓”を捨て、ユーザーの生活・業務に常駐する入口を奪い合い始めた。
+      <span class="tag t-ana" style="margin-left:6px;">分析</span></p>
+    </div>
+    <div class="src"><b>出典：</b>Anthropic「Introducing Claude Duet」(2026-10-21)／Axios・9to5Mac(2026-09〜10)／MarketsandMarkets「AI Agents Market」／Gartner(2025-08)。右下の論調は本レポートの分析。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">3 / 20</div>
+</section>
+
+<!-- 4 BASICS: What is Claude Duet -->
+<section class="slide" id="s4">
+  <div class="kicker">Basics ①</div>
+  <h1>専門用語・技術の基本解説｜Claude Duetとは</h1>
+  <div class="subtitle">「人に話しかけるように話しかけられる」Claudeの新しい姿</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>正式名称・位置づけ</h3>
+        <ul class="clean small">
+          <li><b>Claude Duet（クロード・デュエット）</b>／Anthropic提供</li>
+          <li><b>研究プレビュー</b>（research preview）＝実験的な先行公開版</li>
+          <li>通常のClaudeアプリとは<b>別アプリ</b>（iOS・Android・Web）</li>
+          <li>中核モデルは<b>Claude Opus 5.5</b>（モデル選択は不可）</li>
+          <li>発表：<b>2026年10月21日</b></li>
+        </ul>
+      </div>
+      <div class="card"><h3>何ができるのか（3つの核）</h3>
+        <ul class="clean small">
+          <li><b>必要を察知する</b>：毎朝ブリーフを届け、次の一手を下書きし、用がない時は黙っている</li>
+          <li><b>大きな仕事を任せられる</b>：会議調整〜ダッシュボード構築まで実行し、結果を報告</li>
+          <li><b>いつものClaude</b>：既存のmemory・skills・連携アプリを1つのスレッドに引き継ぐ</li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid g3" style="margin-top:16px;">
+      <div class="card soft"><h3>“Duet（二重奏）”の意味</h3><p class="small">人とAIが<b>対等なパートナーとして協奏する</b>というコンセプト。あなたが指揮者、Duetが先回りして動く演奏者、という関係性を名前に込めている（分析）。</p></div>
+      <div class="card soft"><h3>どう使うか</h3><p class="small">テキストでも音声でも、<b>人にメッセージを送る感覚</b>で指示。履歴は1本のスレッドに集約され、過去の文脈を記憶。プロンプトの作り込みは不要。</p></div>
+      <div class="card soft"><h3>誰のためか</h3><p class="small">公式は<b>プロフェッショナルと小規模事業主</b>を主対象に。経理・採用・営業・経営資料づくりなど“雑多だが重要な業務”の代行を想定。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>Anthropic「Introducing Claude Duet」公式ページ・claude.com/duet(2026)／9to5Mac(2026-10-21)。「Duet」の語義解釈は本レポートの分析。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">4 / 20</div>
+</section>
+
+<!-- 5 HOW IT WORKS -->
+<section class="slide" id="s5">
+  <div class="kicker">Basics ②</div>
+  <h1>技術の仕組みと動作イメージ</h1>
+  <div class="subtitle">自分専用の“クラウドPC”が、あなたの代わりに働き続ける</div>
+  <div class="body">
+    <div class="flow">
+      <div class="step"><div class="t">① 常駐・巡回</div><div class="d">専用クラウドVMが連携アプリを数時間ごとに巡回（常時監視ではなく利用枠を節約）</div></div>
+      <div class="arrow">▶</div>
+      <div class="step"><div class="t">② 察知・起案</div><div class="d">重要事項を検知し、朝のブリーフや次の一手の下書きを用意</div></div>
+      <div class="arrow">▶</div>
+      <div class="step"><div class="t">③ 通知</div><div class="d">対応が必要な時だけユーザーに連絡（Chatスレッドへ）</div></div>
+      <div class="arrow">▶</div>
+      <div class="step"><div class="t">④ 実行</div><div class="d">承認を得てタスク実行。クラウド上のブラウザで操作し作業</div></div>
+      <div class="arrow">▶</div>
+      <div class="step"><div class="t">⑤ 納品</div><div class="d">doc・sheet・deck・ダッシュボード等を「Make」タブへ納品</div></div>
+    </div>
+    <div class="grid g3" style="margin-top:18px;">
+      <div class="card soft"><h3>専用クラウドVM＋ブラウザ</h3><p class="small">各ユーザーに<b>独立した仮想マシンと専用ブラウザ</b>を割り当て。手元の端末を閉じても作業が進み、完了・要判断の時に通知。連携のない外部サイトはクラウドのブラウザで操作。</p></div>
+      <div class="card soft"><h3>3つのタブ</h3><p class="small"><b>Chat</b>（1本の連続スレッドで対話）／<b>Tasks</b>（進行中タスクの追跡。完了はユーザーだけが確定）／<b>Make</b>（完成ファイル置き場）。</p></div>
+      <div class="card soft"><h3>memory・skills・connectors継承</h3><p class="small">Claudeアカウントの<b>記憶・スキル・連携設定をそのまま利用</b>。Stripe Link／Shop Payで決済も可能（仮想カード経由、米国など対象地域）。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>Anthropic公式・claude.com/duet／BetaNews・techi(2026-10)。図はレポートによる動作の模式化。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">5 / 20</div>
+</section>
+
+<!-- 6 VS TRADITIONAL -->
+<section class="slide" id="s6">
+  <div class="kicker">Basics ③</div>
+  <h1>従来技術との違い・比較</h1>
+  <div class="subtitle">「チャットAI」「RPA」「通知アプリ」と、Duetは何が決定的に違うのか</div>
+  <div class="body">
+    <table>
+      <thead><tr><th style="width:18%;">対象</th><th style="width:40%;">動き方</th><th>Claude Duetとの違い</th></tr></thead>
+      <tbody>
+        <tr><td><b>通常のチャットAI</b><br>（素のClaude/ChatGPT）</td><td>人が開いて質問するまで何もしない（<b>受動的</b>）</td><td>Duetは<b>常時稼働し先回り</b>。察知→起案→（承認後）実行まで担う</td></tr>
+        <tr><td><b>RPA</b><br>（業務自動化ロボ）</td><td>決められた手順を機械的に反復。例外に弱い</td><td>Duetは<b>状況を解釈してAIが判断</b>。手順が固定でなくても柔軟に対応</td></tr>
+        <tr><td><b>通知・アラートアプリ</b></td><td>条件に合う情報を“知らせる”だけ</td><td>Duetは<b>知らせた上で下書き・実行まで</b>。対応案をセットで提示</td></tr>
+        <tr><td><b>iPaaS/ワークフロー</b><br>（Zapier等）</td><td>「AならB」の連携を事前設計して自動化</td><td>Duetは<b>都度の文脈で何をすべきか自ら考える</b>。設計不要で会話で指示</td></tr>
+        <tr><td><b>秘書・アシスタント(人)</b></td><td>幅広く対応できるが、コスト・稼働時間に限界</td><td>Duetは<b>24時間・低コスト</b>だが緊急度判定や機微な判断は人に劣る</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>一言でいうと：</b>チャットAI（答える）→RPA（決まった作業を繰り返す）→<b>Duet（状況を察して、考えて、承認を得て実行する）</b>。Duetの本質は「判断を含む自動化」を“先回り”で行う点にある。</div>
+    <div class="src"><b>出典：</b>Anthropic公式に基づく本レポートの比較整理。各カテゴリの一般的特徴との相対評価。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">6 / 20</div>
+</section>
+
+<!-- 7 RELATED TECH / CONNECTORS -->
+<section class="slide" id="s7">
+  <div class="kicker">Basics ④</div>
+  <h1>関連技術・ツールとの関係性｜6,000+の連携で“手足”を持つ</h1>
+  <div class="subtitle">Duetの力は「どれだけ現実の業務システムに触れられるか」で決まる</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>主要コネクタ（Claude Marketplace）</h3>
+        <div style="margin-top:4px;">
+          <span class="badge">Gmail</span><span class="badge">Google Calendar</span><span class="badge">Slack</span><span class="badge">Google Drive</span><span class="badge">Microsoft 365</span><span class="badge">Notion</span><span class="badge">Stripe</span><span class="badge">Shopify</span><span class="badge">QuickBooks</span><span class="badge">HubSpot</span><span class="badge">Gusto</span><span class="badge">Ramp</span><span class="badge">DocuSign</span><span class="badge">Canva</span><span class="badge">LinkedIn</span><span class="badge">1Password</span>
+        </div>
+        <p class="small" style="margin-top:8px;"><b>6,000以上</b>のコネクタ・プラグインに対応。連携がないサイトも<b>クラウド上のブラウザ</b>で操作する。</p>
+      </div>
+      <div class="card"><h3>決済・認証の仕組み</h3>
+        <ul class="clean small">
+          <li><b>決済</b>：Stripeの「Link」ウォレット（仮想カード）やShop Payで購入まで可能（対象地域）</li>
+          <li><b>認証</b>：1Password連携や各種サインインを<b>クラウドVM内</b>で処理。<b>モデルはパスワード/トークンを見ない</b>設計</li>
+          <li><b>今後予定</b>：1Passwordサインイン、Shopifyストアの視覚的編集など</li>
+        </ul>
+      </div>
+    </div>
+    <div class="diagram-h" style="margin-top:16px;">
+      <div class="layer l4"><span>Claude Duet（Opus 5.5・先回りの判断と起案）</span><span class="d">毎朝ブリーフ／巡回／下書き／実行</span></div>
+      <div class="layer l3"><span>memory・skills・connectors（アカウント共通資産）</span><span class="d">記憶・スキル・連携設定を継承</span></div>
+      <div class="layer l2"><span>専用クラウドVM＋ブラウザ＋承認ゲート</span><span class="d">端末を閉じても稼働／機微操作は承認制</span></div>
+      <div class="layer l1"><span>6,000+の業務アプリ・外部サイト</span><span class="d">メール・暦・会計・CRM・EC・デザイン…</span></div>
+    </div>
+    <div class="src"><b>出典：</b>Anthropic公式・claude.com/duet（連携・決済・認証の記載）(2026)。図はレポートによる階層の模式化。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">7 / 20</div>
+</section>
+
+<!-- 8 PLAYERS -->
+<section class="slide" id="s8">
+  <div class="kicker">Market ①</div>
+  <h1>主要企業・プレイヤーの動向</h1>
+  <div class="subtitle">2026年秋、「常時稼働の個人エージェント」は主要AI各社の最重要戦線に</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>Anthropic｜Claude Duet <span class="tag t-hi">本レポート主役</span></h3><p class="small">2026/10/21発表。<b>安全性・ガバナンスを前面</b>に、プロ・小規模事業主向け。承認ゲート、認証情報の非開示、禁止アクション（証券取引・送金）など“統制された自律”が設計思想。既存Claude資産を継承。</p></div>
+      <div class="card"><h3>OpenAI｜Dots</h3><p class="small">2026/9/29 DevDayで発表。モデルは<b>GPT-6 Astra</b>。<b>4,000+アプリ</b>連携、ChatGPT/Slack/Teamsから操作。Pro・Business Premium向けで<b>専門特化型Dotの複数運用</b>を予告。プロ・開発チーム志向。</p></div>
+      <div class="card"><h3>Meta｜Muse</h3><p class="small">2026/9/8投入。モデルは<b>Muse Spark</b>。<b>無料枠</b>を武器に一般消費者を取り込み、スマートグラスや専用デバイス「Muse Charm」まで展開。買い物・個人用途に強い。米国・カナダ。</p></div>
+      <div class="card"><h3>xAI・Apple ほか</h3><p class="small">xAIは<b>Grok Bots</b>で常時稼働エージェントに参入。Appleも個人エージェント路線が報じられる。<b>“誰がユーザーの生活の入口を押さえるか”</b>の覇権争いに（分析）。</p></div>
+    </div>
+    <div class="note" style="margin-top:14px;font-size:13px;"><b>構図：</b>Metaは<b>消費者×無料</b>、OpenAIは<b>プロ/開発×ChatGPT同梱</b>、Anthropicは<b>ビジネス×安全性</b>で差別化。同じ“先回りエージェント”でも狙う層と訴求が三者三様。</div>
+    <div class="src"><b>出典：</b>Anthropic公式／Axios(2026-09-29)／Daily Sabah・MacRumors／Tom's Guide・Digital Trends(2026)。分類は本レポートの整理。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">8 / 20</div>
+</section>
+
+<!-- 9 COMPETITIVE COMPARE -->
+<section class="slide" id="s9">
+  <div class="kicker">Market ②</div>
+  <h1>競合各社の製品・サービス比較</h1>
+  <div class="subtitle">Claude Duet × OpenAI Dots × Meta Muse ── 似て非なる3つの設計</div>
+  <div class="body">
+    <table>
+      <thead><tr><th style="width:17%;"></th><th style="width:28%;">Claude Duet</th><th style="width:28%;">OpenAI Dots</th><th>Meta Muse</th></tr></thead>
+      <tbody>
+        <tr><td><b>提供元・発表</b></td><td>Anthropic／2026-10-21</td><td>OpenAI／2026-09-29</td><td>Meta／2026-09-08</td></tr>
+        <tr><td><b>モデル</b></td><td class="hi">Claude Opus 5.5</td><td>GPT-6 Astra</td><td>Muse Spark</td></tr>
+        <tr><td><b>実行環境</b></td><td>専用クラウドVM＋ブラウザ</td><td>専用クラウドPC＋ブラウザ</td><td>Muse Secure VM＋ブラウザ</td></tr>
+        <tr><td><b>連携数</b></td><td class="hi">6,000+</td><td>4,000+</td><td>主要業務アプリ（Asana/Slack/Shopify等）</td></tr>
+        <tr><td><b>料金</b></td><td>Pro/Max/Ultraに同梱（追加課金なし・プレビュー中）</td><td>Pro 100：$100/月〜／Business Premium $125/人・月</td><td class="hi">無料枠＋$20・$100/月</td></tr>
+        <tr><td><b>提供地域</b></td><td>米・日・印・尼・ブラジル※</td><td>対象市場のPro/Business（EEA等は一部不可）</td><td>米国・カナダ</td></tr>
+        <tr><td><b>狙う層</b></td><td>プロ・小規模事業主（安全性重視）</td><td>プロ・開発/業務チーム</td><td>一般消費者・小規模事業</td></tr>
+        <tr><td><b>特徴</b></td><td>承認ゲート・認証非開示・禁止操作で“統制された自律”</td><td>専門特化Dotの複数運用／ChatGPT同梱</td><td>無料・スマートグラス・専用デバイス連携</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:10px;font-size:12.5px;"><b>見極めの軸：</b>「無料で試したい・個人用途」ならMuse、「ChatGPT環境・チーム運用」ならDots、「<b>ビジネスで安全に業務代行させたい</b>」ならDuet。<b>※</b>Duetは当初米国のみ→2026年12月時点の公式ページでは日本を含む複数国に拡大（下段P11で詳述）。</div>
+    <div class="src"><b>出典：</b>Anthropic公式／Tom's Guide「Meta Muse vs ChatGPT Dots」／Digital Trends(2026)。<span class="tag t-risk">留意</span>各社の仕様・価格は変動しうるため導入前に一次情報の再確認を推奨。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">9 / 20</div>
+</section>
+
+<!-- 10 USE CASES (official demos) -->
+<section class="slide" id="s10">
+  <div class="kicker">Case ① 公式ユースケース</div>
+  <h1>活用事例｜公式が示す“先回り業務代行”の具体像</h1>
+  <div class="subtitle">研究プレビュー段階のため実導入事例は限定的。まずは公式デモ例で用途を把握</div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card"><h3>経理・資金繰り</h3><ul class="clean small"><li>QuickBooks/Stripeから<b>未払い請求を抽出</b>し督促文を下書き</li><li>Gustoで<b>給与計算を準備</b>し、人の確認に回す</li><li>経費・入出金の異常を朝のブリーフで通知</li></ul></div>
+      <div class="card"><h3>営業・顧客対応</h3><ul class="clean small"><li>HubSpotの商談履歴から<b>案件別フォロー文</b>を作成</li><li>受信トレイ・暦を巡回し<b>要対応メールに返信案</b></li><li>会議の日程調整を代行（送信は承認制）</li></ul></div>
+      <div class="card"><h3>経営・資料</h3><ul class="clean small"><li>売上データを集約し<b>経営ダッシュボード</b>を構築</li><li>財務モデル・プレゼン資料を組み立て</li><li>例：日次ダッシュボードが<b>毎朝5:30に自動更新</b></li></ul></div>
+      <div class="card"><h3>採用・契約</h3><ul class="clean small"><li>求人原稿を下書き→編集後<b>LinkedIn投稿</b>を支援</li><li>DocuSignで<b>契約書を準備</b>し署名依頼へ（送信は承認）</li></ul></div>
+      <div class="card"><h3>マーケ制作</h3><ul class="clean small"><li>Canvaで<b>ローンチ用SNS素材</b>を作成</li><li>Shopifyのストア運営タスクと組み合わせ</li></ul></div>
+      <div class="card soft"><h3>テスターの声</h3><p class="small">ある小規模事業主は、Duetが予定の衝突を自発的に指摘したことに対し「頼まなくても拾ってほしかった、まさにそういうもの」と評価（公式紹介）。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>Anthropic公式・claude.com/duet のデモ・紹介事例(2026)。<span class="tag t-risk">留意</span>これらは公式が示す想定/デモであり、第三者の定量的な導入効果ではない。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">10 / 20</div>
+</section>
+
+<!-- 11 JAPAN STATUS -->
+<section class="slide" id="s11">
+  <div class="kicker">Case ② 国内</div>
+  <h1>国内（日本）での提供状況と留意点</h1>
+  <div class="subtitle">「当初は米国限定」から急速に拡大。ただし“業務本格利用”にはまだ壁</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>提供状況（時系列で区別）</h3>
+        <ul class="clean small">
+          <li><b>2026/10/21（発表時）</b>：米国のPro/Maxのみ・ウェイトリスト制（国内メディアも「日本は未提供」と報道）</li>
+          <li><b>2026/12時点（調査時）の公式ページ</b>：対象地域に<b>米国・日本・インド・インドネシア・ブラジル</b>を明記 <span class="tag t-fact">事実</span></li>
+          <li><b>Team/Enterpriseプランは引き続き対象外</b></li>
+          <li>日本語UI・日本語サポートの正式対応範囲は要確認</li>
+        </ul>
+        <div class="note small" style="margin-top:8px;"><b>注意：</b>提供地域はプレビュー中に短期間で変化している。<b>導入検討時は必ず公式の最新対象地域・プランを確認</b>すること。</div>
+      </div>
+      <div class="card"><h3>日本企業が“今”やるべき準備</h3>
+        <ul class="clean small">
+          <li>Claudeの<b>memory・skillsを先に育てておく</b>（Duetはこれを継承するため立ち上がりが速くなる）</li>
+          <li><b>社内運用ルールを先に策定</b>：承認権限・禁止アクション・扱ってよいデータの線引き</li>
+          <li><b>機密データは自社テナント内で動く国内エージェント基盤と併用</b>（DuetはクラウドVMで外部稼働）</li>
+          <li>重要業務は<b>人の最終確認を必須</b>とする運用を前提に</li>
+        </ul>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>claude.com/duet 公式(2026-12時点)／AI総研「Claude Duetとは」・ai-revolution(2026-10)。提供地域はプレビュー中に変動しており、確定情報は公式参照。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">11 / 20</div>
+</section>
+
+<!-- 12 MARKET SIZE -->
+<section class="slide" id="s12">
+  <div class="kicker">Market ③</div>
+  <h1>市場規模・成長予測（海外含む）</h1>
+  <div class="subtitle">「エージェント」は今後5年でAI投資の主戦場になる</div>
+  <div class="body">
+    <div class="stats" style="margin-bottom:16px;">
+      <div class="stat"><div class="n">$78<small>億</small></div><div class="l">AIエージェント市場<br>2025年<span class="tag t-fact" style="margin-top:4px;">事実/推計</span></div></div>
+      <div class="stat t"><div class="n">$526<small>億</small></div><div class="l">同市場 2030年予測<br>CAGR 46.3%<span class="tag t-pred" style="margin-top:4px;">予測</span></div></div>
+      <div class="stat g"><div class="n">40<small>%</small></div><div class="l">企業アプリがAIエージェント搭載<br>2026年（25年は&lt;5%）<span class="tag t-pred" style="margin-top:4px;">予測</span></div></div>
+      <div class="stat p"><div class="n">60<small>%</small></div><div class="l">ブランドがエージェンティックAIで<br>1対1体験を提供／2028年<span class="tag t-pred" style="margin-top:4px;">予測</span></div></div>
+    </div>
+    <div class="grid g2" style="gap:24px;align-items:start;">
+      <div>
+        <p class="small muted" style="margin:0 0 6px;font-weight:700;">AIエージェント市場規模の推移（単位：億ドル）</p>
+        <div class="chart" style="height:200px;">
+          <div class="bar"><span class="v">52.6</span><div class="b alt" style="height:28%;"></div><span class="x">2024</span></div>
+          <div class="bar"><span class="v">78.4</span><div class="b alt" style="height:42%;"></div><span class="x">2025</span></div>
+          <div class="bar"><span class="v">—</span><div class="b" style="height:62%;opacity:.5;"></div><span class="x">2027<br>(通過点)</span></div>
+          <div class="bar"><span class="v">526.2</span><div class="b" style="height:100%;"></div><span class="x">2030<br>予測</span></div>
+        </div>
+        <p class="src" style="margin-top:8px;">※2024=52.6億ドル、2025=78.4億ドル、2030=526.2億ドルはMarketsandMarkets値。2027は成長曲線上の通過イメージ（具体値は非掲載）。</p>
+      </div>
+      <div class="card"><h3>見逃せない“逆風”の数字</h3>
+        <ul class="clean small">
+          <li>Gartner調査：マーテック責任者の<b>45%が「ベンダー提供のAIエージェントは期待した業務成果に届いていない」</b>と回答（2025-10）</li>
+          <li>＝市場は急拡大だが<b>“過熱と幻滅”が同居</b>。導入＝成果ではない</li>
+        </ul>
+        <div class="note small" style="margin-top:10px;"><b>示唆：</b>だからこそ<b>「成果を出す運用設計・ガバナンス」ができる支援者</b>に価値が生まれる。当社の事業機会はここ（P19）。</div>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>MarketsandMarkets「AI Agents Market」／Gartner(2025-08「40%」・2026-01「60%」・2025-10「45%」)。市場規模は調査会社により定義・数値が異なる点に留意。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">12 / 20</div>
+</section>
+
+<!-- 13 INDUSTRY AFFINITY -->
+<section class="slide" id="s13">
+  <div class="kicker">Fit ①</div>
+  <h1>業界・業種別の親和性分析</h1>
+  <div class="subtitle">「定型・反復的な事務が多く、SaaSが整っている」業種ほど相性が良い</div>
+  <div class="body">
+    <table class="matrix">
+      <thead><tr><th style="width:16%;">業界・業種</th><th style="width:9%;">親和性</th><th style="width:42%;">Duetが効く業務</th><th>想定KPI</th></tr></thead>
+      <tbody>
+        <tr><td><b>士業・コンサル・小規模事業</b></td><td class="y">高</td><td>請求/督促・契約準備・日程調整・顧客フォロー・資料作成</td><td>事務工数、請求回収日数、対応漏れ件数</td></tr>
+        <tr><td><b>EC・小売</b></td><td class="y">高</td><td>Shopify運営・在庫/受注の巡回・SNS素材制作・売上ダッシュボード</td><td>欠品対応時間、投稿本数、粗利可視化</td></tr>
+        <tr><td><b>SaaS・スタートアップ</b></td><td class="y">高</td><td>CRM更新・リード対応・KPIレポート自動化・採用オペ</td><td>リード反応速度、レポート工数、採用LT</td></tr>
+        <tr><td><b>広告・マーケ代理店</b></td><td class="m">中〜高</td><td>媒体横断の異常検知・日次運用ブリーフ・レポート下書き（P14で詳述）</td><td>運用工数、異常検知の早さ、提案数</td></tr>
+        <tr><td><b>製造・医療・金融（大企業）</b></td><td class="m">中</td><td>定型事務には有効だが、<b>機密・規制・監査要件</b>でクラウド外部稼働に制約</td><td>要セキュリティ審査。自社基盤併用が前提</td></tr>
+        <tr><td><b>機密性が極めて高い領域</b></td><td class="n">低</td><td>外部VMでの処理・承認フローが要件に合わない場合は不適</td><td>（国内・テナント内基盤を選ぶべき）</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>当社視点：</b>Duetは<b>「SaaSが整った小〜中規模の事務集約業務」に刺さる</b>。逆に機密・規制が重い大企業基幹は現時点で慎重。当社顧客にはEC・士業・スタートアップ・自社マーケ業務が有望な入口。</div>
+    <div class="src"><b>出典：</b>P10の公式ユースケース＋連携アプリ構成に基づく本レポートの分析。親和性は定性的な相対評価。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">13 / 20</div>
+</section>
+
+<!-- 14 MARKETING USE -->
+<section class="slide" id="s14">
+  <div class="kicker">Marketing</div>
+  <h1>マーケティング・広告・Web領域での活用可能性</h1>
+  <div class="subtitle">“先回りエージェント”は、運用型マーケの日常業務を変えうる</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>① Duet的エージェントで効く業務 <span class="tag t-ana">分析</span></h3>
+        <ul class="clean small">
+          <li><b>日次運用ブリーフ</b>：各媒体・GA・Search Consoleを巡回し「今日見るべき異常/機会」を朝イチで要約</li>
+          <li><b>異常検知→一次対応案</b>：CPA急騰・配信停止・リンク切れを察知し対処案を下書き</li>
+          <li><b>レポート自動化</b>：月次/週次レポートの素案作成、コメント下書き</li>
+          <li><b>コンテンツ制作補助</b>：Canva素材・SNS投稿案・記事構成の先回り提案</li>
+          <li><b>顧客コミュニケーション</b>：定例連絡・FAQ返信の下書き（送信は承認）</li>
+        </ul>
+      </div>
+      <div class="card"><h3>② 新しい顧客向けサービスの芽</h3>
+        <ul class="clean small">
+          <li><b>「AI運用アシスタント」導入支援</b>：顧客の業務にエージェントを設計・定着させる伴走</li>
+          <li><b>AIガバナンス設計</b>：承認フロー・禁止アクション・データ境界の“型”を提供</li>
+          <li><b>AIO/LLMO連動</b>：Gartnerが予測する<b>「2028年に60%のブランドが1対1体験をエージェンティックAIで提供」</b>を見据えた提案</li>
+          <li><b>“先回り運用”のパッケージ化</b>：当社のDI-MCP群と組み合わせ差別化</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px;font-size:13px;"><b>率直な注意：</b>DuetはクラウドVMで外部稼働するため、<b>広告アカウントや顧客データの取り扱いはセキュリティ審査が必須</b>。実務では「Duet的な先回り設計」を、<b>当社の自社テナント基盤（DI-MCP等）で再現する</b>のが現実的で安全な勝ち筋。Duetは“あるべき体験”の教科書として使う。</div>
+    <div class="src"><b>出典：</b>Anthropic公式ユースケース／Gartner(2026-01)に基づく本レポートの転用分析。マーケ活用はAnthropic公式の用途保証ではなく当社の解釈。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">14 / 20</div>
+</section>
+
+<!-- 15 BEFORE AFTER -->
+<section class="slide" id="s15">
+  <div class="kicker">Impact</div>
+  <h1>業務プロセスの変化・自動化の可能性</h1>
+  <div class="subtitle">「先回りエージェント」導入前後で、1日の仕事の始まり方はこう変わる</div>
+  <div class="body">
+    <div class="ba">
+      <div class="col before">
+        <h4>BEFORE ── AIは“呼ばれて初めて動く道具”</h4>
+        <ul>
+          <li>朝、複数のツールを自分で開いて状況確認（メール・暦・CRM・広告…）</li>
+          <li>何が重要か・何が異常かを人が毎回判断</li>
+          <li>定型の請求・督促・日程調整・レポートに時間を奪われる</li>
+          <li>AIに頼むにも「何をどう頼むか」を毎回考える必要</li>
+          <li>見落とし・対応漏れが属人的に発生</li>
+        </ul>
+      </div>
+      <div class="mid">▶</div>
+      <div class="col after">
+        <h4>AFTER ── AIが“先回りして準備する同僚”に</h4>
+        <ul>
+          <li>朝イチで<b>優先事項の要約と下書きが届く</b>（morning brief）</li>
+          <li>連携アプリを巡回し<b>要対応だけを通知</b>、平時は静か</li>
+          <li>請求・督促・調整・資料づくりを<b>承認付きで代行</b></li>
+          <li>端末を閉じても<b>クラウドVMで作業が進む</b></li>
+          <li>人は「判断と承認」に集中、作業は任せる</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>本質的な変化：</b>自動化の対象が「決まった手順（RPA）」から<b>「状況判断を含む準備作業」</b>へ広がる。人の役割は“実行者”から<b>“承認者・編集者”</b>へシフトする。</div>
+    <div class="src"><b>出典：</b>Anthropic公式ユースケースに基づく代表像。効果は業務・運用設計により異なる。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">15 / 20</div>
+</section>
+
+<!-- 16 MERIT RISK + SAFETY -->
+<section class="slide" id="s16">
+  <div class="kicker">Decision</div>
+  <h1>導入メリット・課題・リスク（安全設計を含む）</h1>
+  <div class="subtitle">強みと“痛み・論点”を正直に並べて判断する</div>
+  <div class="body">
+    <div class="grid g3" style="gap:14px;">
+      <div class="card" style="border-color:#BFE3CF;"><h3 style="color:#1F7A4D;">✓ メリット</h3>
+        <ul class="clean chk small">
+          <li><b>先回りで対応漏れを防ぐ</b></li>
+          <li><b>端末を閉じても稼働</b>（クラウドVM）</li>
+          <li>6,000+連携で<b>実務に接続</b></li>
+          <li>既存Claude資産を<b>そのまま継承</b></li>
+          <li>追加課金なし（プレビュー中）</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#BcD6EC;"><h3 style="color:#2F6FB0;">🛡 安全・統制設計</h3>
+        <ul class="clean small" style="--accent:#2F6FB0;">
+          <li><b>承認ゲート</b>：送信・支払・署名・削除は人の承認必須</li>
+          <li><b>禁止操作</b>：証券取引・口座間送金は承認後も不可</li>
+          <li><b>認証情報をモデルに見せない</b>設計</li>
+          <li>機微データ（カード番号・政府ID）の送信を<b>分類器でブロック</b></li>
+          <li>レッドチーム・外部監査・バグ報奨金で検証</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#F3C9C7;"><h3 style="color:#B8403C;">⚠ 課題・リスク</h3>
+        <ul class="clean small" style="--accent:#D9534F;">
+          <li><b>研究プレビュー</b>＝精度・緊急度判定に限界</li>
+          <li>巡回の<b>間に起きた事象を見落とす</b>可能性</li>
+          <li><b>操作中のブラウザ画面が見えない</b></li>
+          <li><b>個人の用事（予約等）は苦手</b></li>
+          <li>クラウド外部稼働＝<b>機密データ取扱いに審査必須</b>／Team・Enterprise未対応／利用枠を消費</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px;font-size:13px;"><b>鉄則：</b>①重要業務は<b>人の最終確認を必須</b>に。②<b>承認権限・禁止事項・データ境界を事前に社内ルール化</b>。③機密は<b>自社テナント基盤と併用</b>。④小さな非機密業務から試し、効果測定して広げる。</div>
+    <div class="src"><b>出典：</b>Anthropic公式（安全性・2026-10-23のセキュリティ更新含む）／AI総研・ai-revolution(2026-10)。リスク整理は本レポートによる。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">16 / 20</div>
+</section>
+
+<!-- 17 OUTLOOK 1YR -->
+<section class="slide" id="s17">
+  <div class="kicker">Outlook ①</div>
+  <h1>今後1年の技術・市場動向</h1>
+  <div class="subtitle">「プレビューの先回りAI」が“使える業務ツール”へ成熟していく1年</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card soft"><h3>確認できる動向（事実ベース）</h3>
+        <ul class="clean small">
+          <li>Duetは<b>研究プレビュー→提供地域を段階拡大</b>中（米→日・印・尼・ブラジル）</li>
+          <li>OpenAI・Meta・xAIが<b>同領域で高速に機能追加</b>（専門特化エージェント等）</li>
+          <li>Gartner予測：<b>2026年に企業アプリの40%</b>がタスク特化型AIエージェント搭載</li>
+          <li>Anthropicは<b>1Passwordサインインやストア編集など機能拡張を予告</b></li>
+        </ul>
+      </div>
+      <div class="card soft"><h3>想定される変化（分析・予測）<span class="tag t-pred">予測</span></h3>
+        <ul class="clean small">
+          <li><b>Team/Enterprise対応</b>が進み、組織利用・権限管理が実用域へ</li>
+          <li>緊急度判定・精度が改善し<b>“任せられる範囲”が拡大</b></li>
+          <li>日本語サポート・国内連携が整い<b>国内導入の入口が広がる</b>可能性</li>
+          <li>「導入したが成果が出ない（Gartner45%）」への反動で<b>運用支援の需要が顕在化</b></li>
+        </ul>
+      </div>
+    </div>
+    <div class="road" style="margin-top:16px;">
+      <div class="ph p1"><div class="hd">〜2027前半</div><div class="bd">各社が提供地域・連携・精度を競い拡充。先回りAIが“日常のツール”に。</div></div>
+      <div class="ph p2"><div class="hd">組織対応</div><div class="bd">Team/Enterprise・監査・権限管理が整備され、企業の正式導入が始まる。</div></div>
+      <div class="ph p3"><div class="hd">支援市場</div><div class="bd">「導入より定着・成果」が課題化。設計・運用を担う支援者に機会。</div></div>
+    </div>
+    <div class="src"><b>出典：</b>Anthropic公式／Gartner(2025-08)／各社報道(2026)。右側「予測」は本レポートの分析で確定情報ではない。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">17 / 20</div>
+</section>
+
+<!-- 18 OUTLOOK 3YR -->
+<section class="slide" id="s18">
+  <div class="kicker">Outlook ②</div>
+  <h1>今後3年の技術・市場展望</h1>
+  <div class="subtitle">「AIに話しかける」から「AIが先回りする」が当たり前になる</div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card"><h3>① 体験の標準が変わる</h3><p class="small">チャット窓で質問する体験は<b>“旧世代”</b>になり、<b>先回り型が主流</b >に。Gartnerは<b>2028年に60%のブランド</b>がエージェンティックAIで1対1体験を提供と予測。マーケは“チャネル型”から“常駐エージェント型”へ。</p></div>
+      <div class="card"><h3>② 評価軸は「信頼」へ</h3><p class="small">Gartnerは成功指標が<b>「エンゲージメント」から「信頼（trust）」</b>へ移ると指摘。AIが勝手に動く以上、<b>承認設計・透明性・ガバナンス</b>が競争力の中核になる（事実＋分析）。</p></div>
+      <div class="card"><h3>③ “協業する組織”が優位に</h3><p class="small">人＝判断/承認、AI＝準備/実行という<b>分業が定着</b>。先回りAIを早く業務に織り込み、<b>運用ルールとデータ基盤を整えた組織</b>が生産性で先行する（予測）。</p></div>
+    </div>
+    <div class="note" style="margin-top:18px;"><b>3年後の構図（分析）：</b>プロダクト単体（Duet/Dots/Muse）の優劣より、<b>「どの企業が、安全に、自社業務へ先回りAIを定着させられたか」</b>が成果を分ける。技術はコモディティ化し、<b>“実装と運用設計”が差別化要因</b>になる。これは当社のようなマーケ×実装企業に追い風。</div>
+    <div class="note small" style="margin-top:10px;background:#F3EEFC;border-color:#D7CCF2;border-left-color:#6C5CE7;"><b style="color:#6C5CE7;">予測の扱い：</b>上記は確認できる予測（Gartner等）と本レポートの分析を含む。実際の普及速度は規制・セキュリティ・各社の対応に左右され、確定ではない。</div>
+    <div class="src"><b>出典：</b>Gartner(2026-01「60%」「信頼」)／各社動向に基づく本レポートの展望。将来予測であり確定情報ではない。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">18 / 20</div>
+</section>
+
+<!-- 19 OUR BUSINESS -->
+<section class="slide" id="s19">
+  <div class="kicker">Action ①</div>
+  <h1>自社への活用提案・事業化の可能性</h1>
+  <div class="subtitle">「Duetを使う」だけでなく「先回りAIの設計を、当社の強みで提供する」</div>
+  <div class="body">
+    <div class="grid g3" style="gap:14px;">
+      <div class="card"><h3>A. 社内業務への活用</h3>
+        <ul class="clean small">
+          <li>自社の<b>広告運用に“日次ブリーフ＋異常検知”</b>を先回りで（DI-MCP連携）</li>
+          <li><b>月次レポートの素案自動化</b>から小さく実証</li>
+          <li>Claudeの<b>memory・skillsを整備</b>し将来のDuet本格利用に備える</li>
+        </ul></div>
+      <div class="card"><h3>B. 顧客提案・案件化</h3>
+        <ul class="clean small">
+          <li><b>「AI運用アシスタント導入支援」</b>：顧客業務に先回りエージェントを設計・定着</li>
+          <li><b>AIガバナンス設計</b>（承認・禁止・データ境界）の型を提供</li>
+          <li>KPI例：事務工数削減、異常検知の早さ、対応漏れ件数、レポート工数</li>
+        </ul></div>
+      <div class="card"><h3>C. 新規サービス・事業</h3>
+        <ul class="clean small">
+          <li><b>「先回り運用」パッケージ</b>：マーケ×実装×ガバナンスの統合提供</li>
+          <li>自社テナント基盤で<b>安全に再現</b>し高単価・継続課金</li>
+          <li>差別化：運用型広告×解析×LLMO×AIエージェント実装</li>
+        </ul></div>
+    </div>
+    <div class="prio" style="margin-top:16px;">
+      <div class="q hot"><h4>最優先（高効果×低難度）</h4><p>自社広告運用の日次ブリーフ／月次レポート素案を先回りAI化し、事例として提案に転用。</p></div>
+      <div class="q"><h4>先行投資（高効果×高難度）</h4><p>顧客向け「AI運用アシスタント＋ガバナンス設計」支援をサービス化。人材育成が前提。</p></div>
+      <div class="q"><h4>足場固め（中効果×低難度）</h4><p>本レポートを核に「先回りAIで業務が変わる」営業資料を作成し、既存顧客に教育・提案。</p></div>
+      <div class="q"><h4>見極め（要検証）</h4><p>Duet等の外部エージェント活用。機密・規制・提供地域の制約を踏まえ採算と体制を検証。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>P14・P18の分析に基づく本レポートの提言。優先度は実現性×事業価値の相対評価。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート</div>
+  <div class="pnum">19 / 20</div>
+</section>
+
+<!-- 20 SUMMARY + SOURCES -->
+<section class="slide" id="s20">
+  <div class="kicker">Conclusion</div>
+  <h1>総括・優先アクション・参考資料</h1>
+  <div class="subtitle">「AIに聞く」から「AIが先回りする」へ――構造転換に今から備える</div>
+  <div class="body">
+    <div class="grid g2" style="gap:18px;align-items:start;">
+      <div>
+        <div class="card soft" style="margin-bottom:12px;"><h3>総括（3行）</h3><p class="small">① Claude Duet＝<b>毎朝ブリーフ・巡回・承認付き実行を行う“先回りエージェント”</b>（Opus 5.5／専用クラウドVM）。2026年秋のDots・Museとの三つ巴の一角。<br>② 強みは<b>安全・統制設計</b>、弱みは<b>プレビュー段階の精度・外部稼働・機密制約</b>。市場は2030年526億ドルへ急拡大するが「導入=成果」ではない。<br>③ 当社は<b>“先回り×承認付き自動化”を自社テナント基盤で再現し、顧客への運用支援・ガバナンス提案</b>に昇華すべき。</p></div>
+        <div class="card" style="border-color:#FBD9BC;background:#FFF6EE;"><h3 style="color:#B5651D;">次の30日の優先アクション</h3>
+          <ul class="clean small">
+            <li>自社広告運用の<b>日次ブリーフ／月次レポート素案</b>を先回りAIで小さく実証</li>
+            <li>「先回りAIで業務が変わる」<b>営業資料化</b>（本レポートを核に）</li>
+            <li>Claudeの<b>memory・skills整備</b>＋社内のAI運用ルール（承認・禁止・データ境界）を策定</li>
+          </ul></div>
+      </div>
+      <div class="card">
+        <h3>主要参考資料（出典URL）</h3>
+        <ul class="clean small" style="line-height:1.4;">
+          <li>Anthropic「Introducing Claude Duet」(2026-10-21) — claude.com/resources/articles/claude-duet</li>
+          <li>Claude Duet 製品ページ — claude.com/duet（提供地域・連携・タブ）</li>
+          <li>Tom's Guide「Meta Muse vs ChatGPT Dots」／Digital Trends「OpenAI Dots」(2026)</li>
+          <li>Axios・9to5Mac・MacRumors（Dots/Muse/Duet 発表報道, 2026-09〜10）</li>
+          <li>MarketsandMarkets「AI Agents Market」（2024=52.6億/2030=526.2億・CAGR46.3%）</li>
+          <li>Gartner：企業アプリ40%(2025-08)／ブランド60%・信頼(2026-01)／martech45%(2025-10)</li>
+          <li>AI総研・ai-revolution・AIsmiley（日本提供状況, 2026-10）</li>
+        </ul>
+      </div>
+    </div>
+    <div class="src"><b>注記：</b>本レポートは2026年12月時点のWeb公開情報に基づく。<b>事実</b>（出典明記）／<b>分析</b>（本レポートの解釈）／<b>予測</b>（将来見通し）を区別して記載。マーケ・自社活用はAnthropic公式の用途保証ではなく当社の転用分析。提供地域・価格・仕様はプレビュー中に変動するため、導入検討時は一次情報の再確認が必須。市場規模は調査会社により定義・数値が異なる。</div>
+  </div>
+  <div class="ptag">Claude Duet 徹底解説レポート｜Digital Identity Inc.</div>
+  <div class="pnum">20 / 20</div>
+</section>
+
+
+</div>
+
+<div id="nav">
+  <button onclick="go(-1)" aria-label="前へ">‹</button>
+  <span class="ind" id="ind">1 / 20</span>
+  <button onclick="go(1)" aria-label="次へ">›</button>
+  <select id="jump" onchange="jump(this.value)">
+    <option value="1">1. 表紙</option>
+    <option value="2">2. サマリー</option>
+    <option value="3">3. なぜ今か</option>
+    <option value="4">4. Duetとは</option>
+    <option value="5">5. 仕組み</option>
+    <option value="6">6. 従来技術との違い</option>
+    <option value="7">7. 連携・関連技術</option>
+    <option value="8">8. 主要プレイヤー</option>
+    <option value="9">9. 競合比較</option>
+    <option value="10">10. 公式ユースケース</option>
+    <option value="11">11. 日本の提供状況</option>
+    <option value="12">12. 市場規模</option>
+    <option value="13">13. 業界親和性</option>
+    <option value="14">14. マーケ活用</option>
+    <option value="15">15. 業務の変化</option>
+    <option value="16">16. メリット/リスク/安全</option>
+    <option value="17">17. 今後1年</option>
+    <option value="18">18. 今後3年</option>
+    <option value="19">19. 自社活用提案</option>
+    <option value="20">20. 総括/出典</option>
+  </select>
+</div>
+
+<script>
+var total=20, cur=1;
+var slides=[];
+for(var i=1;i<=total;i++){slides.push(document.getElementById('s'+i));}
+function show(n){
+  cur=Math.max(1,Math.min(total,n));
+  slides[cur-1].scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('ind').textContent=cur+' / '+total;
+  document.getElementById('jump').value=cur;
+}
+function go(d){show(cur+d);}
+function jump(v){show(parseInt(v,10));}
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(1);}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(-1);}
+});
+var obs=new IntersectionObserver(function(ents){
+  ents.forEach(function(en){
+    if(en.isIntersecting){
+      var id=parseInt(en.target.id.replace('s',''),10);
+      cur=id;document.getElementById('ind').textContent=cur+' / '+total;document.getElementById('jump').value=cur;
+    }
+  });
+},{threshold:0.5});
+slides.forEach(function(s){obs.observe(s);});
+</script>
+</body>
+</html>

@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>マシン・カスタマー 市場動向・ビジネス活用分析レポート</title>
+<style>
+  :root{
+    --navy:#0f2747; --navy2:#16365e; --blue:#1b4b8f; --blue-l:#4a79c4;
+    --accent:#e8873a; --accent-d:#c96d24; --teal:#1f8a7a;
+    --line:#dbe2ec; --bg:#eef1f6; --ink:#1a2332; --mut:#5a6b82;
+    --ok:#2e7d52; --warn:#c0392b; --soft:#f6f9fc;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{background:var(--bg);color:var(--ink);font-family:"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased;}
+  .deck{max-width:1180px;margin:0 auto;padding:22px 16px 110px;}
+  .slide{
+    position:relative; background:#fff; border-radius:14px; margin:0 auto 26px;
+    width:100%; aspect-ratio:16/9; box-shadow:0 6px 24px rgba(15,39,71,.10);
+    overflow:hidden; display:flex; flex-direction:column;
+  }
+  .pad{padding:40px 52px 56px;flex:1;display:flex;flex-direction:column;min-height:0;}
+  .slide .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent-d);text-transform:uppercase;margin-bottom:8px;}
+  .slide h2{font-size:27px;color:var(--navy);font-weight:800;line-height:1.3;margin-bottom:4px;}
+  .slide h2 .u{border-bottom:4px solid var(--accent);padding-bottom:3px;}
+  .lead{font-size:15px;color:var(--mut);margin:8px 0 18px;max-width:92%;}
+  .pageno{position:absolute;right:22px;bottom:14px;font-size:12px;color:#9aa8bc;font-variant-numeric:tabular-nums;}
+  .brandbar{position:absolute;left:0;top:0;height:6px;width:100%;background:linear-gradient(90deg,var(--navy),var(--blue),var(--accent));}
+  .foot{position:absolute;left:22px;bottom:14px;font-size:11px;color:#b3bdca;}
+
+  .cols{display:flex;gap:22px;flex:1;min-height:0;}
+  .col{flex:1;min-width:0;}
+  .card{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px 18px;}
+  .card h3{font-size:15px;color:var(--navy);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+  .chip{display:inline-block;background:var(--navy);color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:2px 11px;}
+  .chip.b{background:var(--blue);} .chip.o{background:var(--accent-d);} .chip.t{background:var(--teal);} .chip.g{background:#6b7b92;}
+  ul{list-style:none;}
+  ul.lst li{position:relative;padding:3px 0 3px 18px;font-size:13.5px;}
+  ul.lst li::before{content:"";position:absolute;left:2px;top:12px;width:6px;height:6px;border-radius:50%;background:var(--accent);}
+  ul.num{counter-reset:n;}
+  ul.num li{position:relative;padding:4px 0 4px 30px;font-size:13.5px;counter-increment:n;}
+  ul.num li::before{content:counter(n);position:absolute;left:0;top:4px;width:20px;height:20px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff;}
+  th{background:var(--navy);color:#fff;padding:8px 10px;text-align:left;font-weight:600;font-size:12px;}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tr:nth-child(even) td{background:#f8fafc;}
+  .hl{color:var(--accent-d);font-weight:700;}
+  .mut{color:var(--mut);} .sm{font-size:12px;} .xs{font-size:11px;}
+  .pill{display:inline-block;padding:1px 7px;border-radius:5px;font-size:11px;font-weight:700;}
+  .p-ok{background:#e4f3ea;color:var(--ok);} .p-mid{background:#fdf0dd;color:var(--accent-d);} .p-low{background:#fde8e6;color:var(--warn);}
+  .src{font-size:10.5px;color:#9aa8bc;margin-top:auto;padding-top:10px;}
+  .kpi{display:flex;gap:14px;flex-wrap:wrap;}
+  .kpi .box{flex:1;min-width:120px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:9px;padding:12px 14px;}
+  .kpi .box .n{font-size:22px;font-weight:800;color:var(--navy);}
+  .kpi .box .l{font-size:11.5px;color:var(--mut);}
+
+  .cover{background:radial-gradient(1200px 600px at 80% -10%,#1d4b8c 0%,#0f2747 55%,#0a1b33 100%);color:#fff;}
+  .cover .pad{justify-content:center;}
+  .cover .eyebrow{font-size:14px;letter-spacing:.22em;color:#9bc0f0;font-weight:700;margin-bottom:18px;}
+  .cover h1{font-size:46px;line-height:1.22;font-weight:800;margin-bottom:10px;}
+  .cover h1 em{font-style:normal;color:var(--accent);}
+  .cover .sub{font-size:17px;color:#cfe0f5;max-width:82%;margin-bottom:28px;}
+  .cover .metaline{font-size:13px;color:#9db6d6;border-top:1px solid rgba(255,255,255,.18);padding-top:16px;}
+  .cover .series{position:absolute;right:52px;top:40px;text-align:right;font-size:12px;color:#8fb0da;}
+
+  .flow{display:flex;align-items:stretch;gap:0;}
+  .flow .n{flex:1;background:#fff;border:1.5px solid var(--blue-l);border-radius:9px;padding:10px 8px;text-align:center;font-size:12px;font-weight:600;color:var(--navy);display:flex;flex-direction:column;justify-content:center;}
+  .flow .n small{display:block;font-weight:400;color:var(--mut);font-size:10.5px;margin-top:3px;}
+  .flow .ar{display:flex;align-items:center;color:var(--accent);font-weight:800;padding:0 7px;}
+  .stack{display:flex;flex-direction:column;gap:7px;}
+  .layer{border-radius:8px;padding:9px 13px;color:#fff;font-size:13px;font-weight:600;}
+  .barrow{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:12.5px;}
+  .barrow .lbl{width:150px;flex:none;color:var(--navy);font-weight:600;}
+  .barrow .track{flex:1;background:#eef2f7;border-radius:8px;overflow:hidden;}
+  .barrow .fill{height:15px;border-radius:8px;background:linear-gradient(90deg,var(--blue-l),var(--accent));}
+
+  .matrix td,.matrix th{text-align:center;}
+  .m5{background:#1f8a7a;color:#fff;font-weight:700;}
+  .m4{background:#49a58f;color:#fff;font-weight:700;}
+  .m3{background:#f0c674;color:#5a4a1a;font-weight:700;}
+  .m2{background:#eaa05a;color:#fff;font-weight:700;}
+  .m1{background:#d98b86;color:#fff;font-weight:700;}
+
+  .road{display:flex;gap:14px;}
+  .road .ph{flex:1;border-radius:10px;padding:14px;color:#fff;}
+  .road .ph h4{font-size:14px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.3);padding-bottom:6px;}
+  .road .ph ul li{font-size:12px;padding:2px 0 2px 14px;}
+  .road .ph ul li::before{background:#fff;}
+
+  .tl{display:flex;flex-direction:column;gap:9px;}
+  .tl .row{display:flex;align-items:center;gap:14px;}
+  .tl .yr{flex:none;width:92px;font-weight:800;color:var(--navy);font-size:15px;text-align:right;}
+  .tl .bar{flex:1;background:#fff;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;padding:9px 14px;font-size:13px;}
+  .tl .bar b{color:var(--accent-d);}
+
+  .phase{display:flex;gap:14px;align-items:stretch;}
+  .phase .p{flex:1;border-radius:11px;padding:14px 16px;color:#fff;display:flex;flex-direction:column;}
+  .phase .p .lv{font-size:11px;font-weight:700;letter-spacing:.08em;opacity:.85;margin-bottom:4px;}
+  .phase .p h4{font-size:16px;margin-bottom:8px;}
+  .phase .p ul li{font-size:12px;padding:2px 0 2px 13px;position:relative;}
+  .phase .p ul li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:#fff;}
+  .phase .arw{display:flex;align-items:center;color:var(--accent);font-weight:800;font-size:20px;}
+
+  .navbar{position:fixed;left:0;right:0;bottom:0;background:rgba(15,39,71,.96);backdrop-filter:blur(6px);color:#fff;display:flex;align-items:center;gap:14px;padding:9px 18px;z-index:50;box-shadow:0 -2px 14px rgba(0,0,0,.2);}
+  .navbar .title{font-size:12.5px;font-weight:600;color:#cfe0f5;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .navbar button{background:var(--accent);color:#fff;border:none;border-radius:7px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;}
+  .navbar button:disabled{opacity:.4;cursor:default;}
+  .navbar .idx{font-size:12.5px;min-width:70px;text-align:center;font-variant-numeric:tabular-nums;}
+  .navbar select{background:#1b365e;color:#fff;border:1px solid #2f4d79;border-radius:7px;padding:6px 8px;font-size:12px;max-width:260px;}
+  .mode{background:#1b365e!important;}
+
+  @media print{
+    body{background:#fff;}
+    .deck{max-width:none;padding:0;}
+    .navbar{display:none;}
+    .slide{box-shadow:none;border:1px solid #ccc;border-radius:0;margin:0;page-break-after:always;width:100%;aspect-ratio:auto;height:100vh;}
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 COVER -->
+<section class="slide cover" data-title="表紙">
+  <span class="brandbar"></span>
+  <div class="series">AIバズワード解説シリーズ<br>Vol.18 ／ 2026-12-02</div>
+  <div class="pad">
+    <div class="eyebrow">AI TECHNOLOGY × BUSINESS INSIGHT</div>
+    <h1>マシン・カスタマー<br><em>Machine Customers / Custobot</em></h1>
+    <div class="sub">「人が買う」から「AIが買う」へ。AIエージェントが情報を集め、比較・交渉し、支払いまで行う"非人間の顧客"が、2030年に18兆ドル規模の購買に関与するとされる次の巨大潮流。</div>
+    <div class="metaline">市場動向調査およびビジネス活用分析レポート ／ 全20ページ<br>調査時点：2026年12月2日 ／ 対象：経営層・マーケティング責任者・営業担当者</div>
+  </div>
+  <div class="foot">Digital Identity Inc. ／ AI推進室</div>
+</section>
+
+<!-- 2 EXEC SUMMARY -->
+<section class="slide" data-title="エグゼクティブサマリー">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Executive Summary</span>
+    <h2>結論：買い手が<span class="u">「人」から「AIエージェント」</span>へ。顧客の再定義が始まる</h2>
+    <div class="cols">
+      <div class="col" style="flex:1.15">
+        <div class="card" style="margin-bottom:12px;">
+          <h3><span class="chip o">要点</span>3行サマリー</h3>
+          <ul class="num">
+            <li><b>マシン・カスタマー</b>とは、Gartnerが提唱した概念で「商品・サービスを購入し対価を支払う、人間以外の経済主体」。AIエージェントが買い手になる世界を指す（俗称：<b>Custobot／カストボット</b>）。</li>
+            <li>2025〜2026年に<b>エージェンティック・コマース</b>（AIが代理購買する仕組み）の決済基盤が一気に整備。OpenAI・Google・Mastercardなどが規格を発表し、概念が「実装」段階に入った。</li>
+            <li>Gartnerは<b>2030年までにマシン・カスタマーが直接・間接に関与する購買は18兆ドル</b>、大企業CEOは売上の<b>15〜20%</b>を占めると回答。「この10年で最大級の成長機会」と位置づける。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span class="chip b">示唆</span>自社（デジタルマーケ企業）への含意</h3>
+          <ul class="lst">
+            <li>検索・広告・Web制作・SEO/LLMOの「最適化の相手」が<b>人間からAIエージェントへ</b>拡張される。新たな最適化領域（AIO/機械可読対応）が事業機会になる。</li>
+            <li>感情に動かされないマシンには従来のブランド広告が効きにくく、<b>「選ばれる設計」そのものを支援する受託</b>が付加価値の中心になる。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="kpi" style="flex-direction:column;">
+          <div class="box"><div class="n">18兆ドル</div><div class="l">2030年までにマシン・カスタマーが直接・間接に関与する購買総額（Gartner予測）</div></div>
+          <div class="box" style="border-top-color:var(--accent)"><div class="n">15〜20%</div><div class="l">2030年までにマシン・カスタマーが占める売上割合（大企業CEO回答／Gartner）</div></div>
+          <div class="box" style="border-top-color:var(--teal)"><div class="n">20%</div><div class="l">2026年までに問い合わせ受電量のうちマシン・カスタマー由来となる割合（Gartner 2023予測）</div></div>
+        </div>
+        <div class="card" style="margin-top:12px;">
+          <h3><span class="chip g">注意</span>前提</h3>
+          <p class="sm mut">数値はGartnerの公表予測（一部は二次情報）。予測値であり確定ではない点、定義（購買総額／売上割合）により意味が異なる点に留意。出典はP20。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：Gartner「When Machines Become Customers」, @IT Gartner Insights Pickup（2023–2025）。詳細・URLはP20。</div>
+  </div>
+  <span class="pageno">2 / 20</span>
+</section>
+
+<!-- 3 WHY NOW -->
+<section class="slide" data-title="なぜ今注目されるのか">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Context</span>
+    <h2>なぜ今、<span class="u">「AIが買い物をする」</span>が現実味を帯びたのか</h2>
+    <p class="lead">マシン・カスタマーの概念自体は2020年頃からGartnerが提唱していたが、長く「未来の話」だった。2025年に代理購買を可能にする"決済と規格"が揃い、一気に実装フェーズへ移行した。</p>
+    <div class="cols">
+      <div class="col">
+        <div class="card">
+          <h3><span class="chip">背景①</span>エージェンティックAIの実用化</h3>
+          <ul class="lst">
+            <li>目標を渡せば自律的に調べ・比較・実行するAIエージェントが2025年に実用水準へ（既存レポートVol.17）。</li>
+            <li>「探す→選ぶ→買う」を人の代わりに完遂できる土台ができた。</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top:12px;">
+          <h3><span class="chip b">背景②</span>決済・商取引プロトコルの整備</h3>
+          <ul class="lst">
+            <li>2025年にOpenAI・Google・Mastercard等が、AIが安全に支払う規格を相次ぎ発表（P8で詳述）。</li>
+            <li>「AIがカートに入れて決済」が技術的に可能に。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3><span class="chip o">背景③</span>消費者行動の変化</h3>
+          <ul class="lst">
+            <li>ChatGPT等での「相談しながら買う」が定着し、検索・比較の入口がAIに移り始めた。</li>
+            <li>国内モール（楽天・LINEヤフー等）もAIエージェント経由の購買を本格展開（P11）。</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top:12px;background:#0f2747;color:#fff;border-color:#0f2747;">
+          <h3 style="color:#fff"><span class="chip o">だから</span>結論</h3>
+          <p class="sm" style="color:#d6e3f5">「AIが人の作業を助ける」段階を超え、<b style="color:var(--accent)">AIが顧客そのものになる</b>段階へ。これがマシン・カスタマーが"次の megatrend"として注目される理由。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：Gartner各予測, IBM「Agentic commerce heats up」(2025/10), 各社発表（2025–2026）／分析：当社。</div>
+  </div>
+  <span class="pageno">3 / 20</span>
+</section>
+
+<!-- 4 DEFINITION -->
+<section class="slide" data-title="基本解説（定義）">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Basics</span>
+    <h2>基本解説：<span class="u">マシン・カスタマーとは</span></h2>
+    <div class="cols">
+      <div class="col" style="flex:1.1">
+        <div class="card">
+          <h3><span class="chip">定義</span>ひとことで</h3>
+          <p style="font-size:15px;">Gartnerの定義では、<b>商品・サービスの購入と決済という経済活動を行う、人間以外のアクター（主体）</b>。AIエージェントやスマート機器が「顧客」として振る舞う。</p>
+          <p class="sm mut" style="margin-top:8px;">※俗称<b>Custobot（カストボット）</b>＝Customer＋robot。「従業員の代わりに働くAI」ではなく「顧客の代わりに買うAI」である点がポイント。</p>
+        </div>
+        <div class="card" style="margin-top:12px;">
+          <h3><span class="chip b">たとえ</span>「AIアシスタント」と「AIバイヤー」の違い</h3>
+          <p class="sm">社内で資料を作るAIは<b>従業員側の道具</b>。マシン・カスタマーは、あなたの会社の商品を<b>値踏みし・比較し・買うかどうか決める取引相手</b>。売り手から見れば、相手が人からAIに変わるということ。</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="height:100%;">
+          <h3><span class="chip o">何ができるか</span>購買機能の段階的拡張</h3>
+          <table style="margin-top:4px;">
+            <tr><th>機能</th><th>内容</th></tr>
+            <tr><td><b>① 情報取得</b></td><td>需要を判断し、商品・価格情報を集める</td></tr>
+            <tr><td><b>② 選択・購入</b></td><td>比較し、交渉し、合意して支払う</td></tr>
+            <tr><td><b>③ サービス要求</b></td><td>問い合わせ・返品・保守を要求する</td></tr>
+            <tr><td><b>④ 経験の共有</b></td><td>評価・レビューをスコアとして残す</td></tr>
+          </table>
+          <p class="sm mut" style="margin-top:8px;">Gartnerは、マシンがこの順に高度な購買行動を担えるようになると整理している。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：Gartner「When Machines Become Customers」, @IT「マシンカスタマーとは?」(2023/12), 「AIが"太客"になる時代」(2025/12)。</div>
+  </div>
+  <span class="pageno">4 / 20</span>
+</section>
+
+<!-- 5 HOW IT WORKS -->
+<section class="slide" data-title="仕組みと動作イメージ">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">How it works</span>
+    <h2>仕組み：<span class="u">AIが「探す→選ぶ→交渉→支払う」を代行する</span></h2>
+    <p class="lead">マシン・カスタマーは「エージェンティックAI（頭脳）」と「商取引・決済プロトコル（手続き）」の組み合わせで成立する。消費者が条件を伝えると、以降をAIが自走する。</p>
+    <div class="flow" style="margin-bottom:16px;">
+      <div class="n">① 需要の発生<small>人が目的・予算を提示</small></div>
+      <div class="ar">→</div>
+      <div class="n">② 探索・比較<small>商品/価格/条件を横断収集</small></div>
+      <div class="ar">→</div>
+      <div class="n">③ 選定・交渉<small>最適解を判断（交渉含む）</small></div>
+      <div class="ar">→</div>
+      <div class="n">④ 決済<small>認可された範囲で支払い</small></div>
+      <div class="ar">→</div>
+      <div class="n" style="border-color:var(--accent);background:#fff6ee;">⑤ 受領・評価<small>受取・返品・再発注</small></div>
+    </div>
+    <div class="cols">
+      <div class="col">
+        <div class="card">
+          <h3><span class="chip b">頭脳</span>AIエージェント</h3>
+          <p class="sm">需要の判断・比較・選定を担う。<b>推論モデル＋ツール呼び出し</b>で、Webやモールを横断して候補を集め、条件に照らして選ぶ。</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3><span class="chip t">手続き</span>決済プロトコル</h3>
+          <p class="sm">AIが安全に支払うための規格。<b>利用者が設定した上限・権限の範囲内</b>でのみ決済し、どのAIがどこで買ったかを記録する（P8）。</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3><span class="chip o">接点</span>機械可読な商品情報</h3>
+          <p class="sm">AIに「見つけてもらう」には、<b>APIやフィード、構造化データ</b>で商品情報を機械可読にしておく必要がある。ここが売り手側の最適化ポイント。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：Gartner各資料, OpenAI/Google/Mastercard 各規格発表（2025）／図解：当社整理。</div>
+  </div>
+  <span class="pageno">5 / 20</span>
+</section>
+
+<!-- 6 THREE PHASES -->
+<section class="slide" data-title="3段階の進化">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Evolution</span>
+    <h2>進化の3段階：<span class="u">束縛された顧客 → 適応する顧客 → 自律的な顧客</span></h2>
+    <p class="lead">Gartnerはマシン・カスタマーの自律度を3段階で整理する。現在は第1段階が普及し、第2段階へ移行中。第3段階が「本番」の巨大市場。</p>
+    <div class="phase">
+      <div class="p" style="background:#6b7b92;">
+        <div class="lv">PHASE 1 ／ 現在普及</div>
+        <h4>束縛された顧客<br><span class="xs" style="font-weight:400">Bound customers</span></h4>
+        <ul>
+          <li>人が決めた固定ルールで購入</li>
+          <li>HP Instant Ink（インク自動配送）</li>
+          <li>家電の消耗品自動補充</li>
+          <li>裁量はほぼゼロ</li>
+        </ul>
+      </div>
+      <div class="arw">›</div>
+      <div class="p" style="background:#1b4b8f;">
+        <div class="lv">PHASE 2 ／ 移行中</div>
+        <h4>適応する顧客<br><span class="xs" style="font-weight:400">Adaptable customers</span></h4>
+        <ul>
+          <li>人が定めた枠内でAIが選ぶ</li>
+          <li>条件に応じて銘柄・店を比較選択</li>
+          <li>ChatGPT等での相談型購買</li>
+          <li>一定の判断をAIに委譲</li>
+        </ul>
+      </div>
+      <div class="arw">›</div>
+      <div class="p" style="background:#c96d24;">
+        <div class="lv">PHASE 3 ／ 将来</div>
+        <h4>自律的な顧客<br><span class="xs" style="font-weight:400">Autonomous customers</span></h4>
+        <ul>
+          <li>AIが需要を予測し自ら調達</li>
+          <li>交渉・契約まで自律実行</li>
+          <li>自動運転車が自ら給電・支払</li>
+          <li>bot同士が取引する世界</li>
+        </ul>
+      </div>
+    </div>
+    <p class="sm mut" style="margin-top:14px;">※実現時期は段階により異なる。Gartnerは「一夜では起きず、今後10年かけて進展する」としており、第3段階は分析上の将来像。</p>
+    <div class="src">出典：Gartner「machine customers」3段階フレーム, @IT Gartner Insights Pickup（2023–2024）／整理：当社。段階区分はGartnerの枠組み。</div>
+  </div>
+  <span class="pageno">6 / 20</span>
+</section>
+
+<!-- 7 VS -->
+<section class="slide" data-title="従来技術との違い">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Comparison</span>
+    <h2>従来との違い：<span class="u">IoT自動購入・従来ECとの比較</span></h2>
+    <p class="lead">「機械が発注する」自体は従来のIoT自動補充でもあった。マシン・カスタマーの新しさは、<b>AIが自ら判断し、比較・交渉して選ぶ</b>自律性にある。</p>
+    <table>
+      <tr><th style="width:17%">観点</th><th>従来のIoT自動購入</th><th>従来のEC（人が操作）</th><th>マシン・カスタマー</th></tr>
+      <tr><td><b>買い手</b></td><td>固定ルールの機器</td><td>人間（画面を操作）</td><td class="hl">自律判断するAIエージェント</td></tr>
+      <tr><td><b>銘柄選択</b></td><td><span class="pill p-low">事前設定の1択を再発注</span></td><td><span class="pill p-mid">人が都度選ぶ</span></td><td><span class="pill p-ok">AIが比較・交渉して選ぶ</span></td></tr>
+      <tr><td><b>判断基準</b></td><td>残量などの単純条件</td><td>価格・ブランド・感情</td><td class="hl">価格妥当性・信頼性・納期（論理）</td></tr>
+      <tr><td><b>広告の効き方</b></td><td>効かない</td><td>効く（情緒訴求が有効）</td><td>効きにくい（機械可読性が鍵）</td></tr>
+      <tr><td><b>最適化の相手</b></td><td>—</td><td>人間（UI/コピー/クリエイティブ）</td><td>AI（API/構造化データ/フィード）</td></tr>
+      <tr><td><b>関与の深さ</b></td><td>単機能</td><td>単発の購買</td><td class="hl">需要予測〜調達〜評価まで</td></tr>
+    </table>
+    <p class="sm mut" style="margin-top:10px;">※三者は排他ではなく併存。ポイントは「売り手が最適化すべき相手に"AI"が加わる」こと。人間向けとAI向けの両対応が必要になる。</p>
+    <div class="src">出典：Gartner各資料, @IT（2023–2025）／整理：当社。</div>
+  </div>
+  <span class="pageno">7 / 20</span>
+</section>
+
+<!-- 8 RELATED / PROTOCOLS -->
+<section class="slide" data-title="関連技術・標準">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Related tech</span>
+    <h2>関連技術・標準：<span class="u">2025年に出揃った"エージェント決済"規格</span></h2>
+    <p class="lead">マシン・カスタマーを実装可能にしたのが、AIが安全に支払うための商取引・決済プロトコル。2025年に主要各社が相次いで発表した。</p>
+    <div class="cols">
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;">
+          <h3><span class="chip o">OpenAI</span>Instant Checkout / ACP</h3>
+          <p class="sm">ChatGPT内で直接購入できる機能と、代理購買のオープン規格<b>Agentic Commerce Protocol（ACP）</b>。Stripeが決済を担い、Etsy→Shopifyへ対象拡大（2025/9）。</p>
+        </div>
+        <div class="card">
+          <h3><span class="chip t">Google</span>Agent Payments Protocol（AP2）</h3>
+          <p class="sm">AIエージェントが安全に支払う枠組み。<b>60社超のパートナー</b>が参画し、エージェント間規格A2Aの拡張として機能。不正購買の責任所在を重視（2025）。</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;">
+          <h3><span class="chip b">Mastercard</span>Agent Pay / Agentic Tokens</h3>
+          <p class="sm">AIが安全に取引するための<b>動的な認証情報（Agentic Tokens）</b>。利用者設定の上限内でのみ決済し、どのエージェントが買ったかを記録。「決済ではなく信頼レイヤー」と位置づけ（2025/4・9）。</p>
+        </div>
+        <div class="card" style="background:#fff6ee;border-color:#f2d2ae;">
+          <h3><span class="chip o">土台</span>MCP / A2A</h3>
+          <p class="sm">AIと外部ツール/データを繋ぐ<b>MCP</b>、エージェント間を繋ぐ<b>A2A</b>（既存レポート参照）。決済規格はこの上に乗り、Visaも同種の枠組み（Intelligent Commerce）を発表（2025）。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：IBM「Agentic commerce heats up」(2025/10), Mastercard「agentic commerce momentum」(2025/9/30), 各社発表。※Visaの詳細仕様は本調査では未精査。</div>
+  </div>
+  <span class="pageno">8 / 20</span>
+</section>
+
+<!-- 9 PLAYERS -->
+<section class="slide" data-title="主要プレイヤー動向">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Players</span>
+    <h2>主要プレイヤーの動向：<span class="u">「AIの面」「決済」「売り手」の三層で競争</span></h2>
+    <p class="lead">マシン・カスタマー経済は、顧客接点となるAI、支払いを支える決済、そしてAIに選ばれる売り手の三層で構成される。各層でポジション争いが始まっている（各社発表による）。</p>
+    <div class="cols">
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;"><h3><span class="chip">AIの面（入口）</span>誰のAIが買い物の窓口か</h3>
+          <ul class="lst sm">
+            <li><b>OpenAI（ChatGPT）：</b>Instant Checkoutで対話から直接購入。買い物の入口を押さえにいく。</li>
+            <li><b>Google：</b>検索・Geminiと決済規格AP2を接続。</li>
+            <li><b>Amazon：</b>Alexa・自動補充など、自社経済圏でのエージェント購買を推進。</li>
+          </ul>
+        </div>
+        <div class="card"><h3><span class="chip b">決済（基盤）</span>AIの支払いを誰が担保</h3>
+          <ul class="lst sm">
+            <li><b>Mastercard（Agent Pay）・Visa：</b>カード会社が"信頼レイヤー"を提供。</li>
+            <li><b>Stripe・PayPal：</b>決済処理と規格でエージェント取引を下支え。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;"><h3><span class="chip t">売り手（供給）</span>AIに選ばれる側</h3>
+          <ul class="lst sm">
+            <li><b>Amazon・HP・Tesla・Bosch・Siemens等：</b>Gartnerが「既に行動を開始」と挙げる先行企業。</li>
+            <li><b>Walmart：</b>AI調達システム<b>Pactum</b>で、botが約2000社のサプライヤーと自律交渉（最終承認は人）。</li>
+          </ul>
+        </div>
+        <div class="card" style="background:#0f2747;color:#fff;border-color:#0f2747;"><h3 style="color:#fff"><span class="chip o">構図</span>"顧客の奪い合い"から"AIの奪い合い"へ</h3>
+          <p class="sm" style="color:#d6e3f5">Gartnerは「マシン・カスタマーがその取引相手を決める」とし、<b style="color:var(--accent)">AIに選ばれる企業になれるか</b>が勝敗を分けると警告する。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：Gartner「When Machines Become Customers」, @IT(2025/12), IBM(2025/10)／整理：当社。企業別詳細はP10。</div>
+  </div>
+  <span class="pageno">9 / 20</span>
+</section>
+
+<!-- 10 COMPARISON TABLE -->
+<section class="slide" data-title="規格・サービス比較">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Vendor map</span>
+    <h2>主要な商取引・決済規格の比較</h2>
+    <table>
+      <tr><th style="width:15%">提供</th><th style="width:22%">規格・サービス</th><th>役割（何を担うか）</th><th style="width:24%">特徴・時期</th></tr>
+      <tr><td><b>OpenAI</b></td><td>Instant Checkout / Agentic Commerce Protocol</td><td>ChatGPT内での直接購入と、代理購買のオープン規格</td><td>Stripe連携・Etsy→Shopify・2025/9</td></tr>
+      <tr><td><b>Google</b></td><td>Agent Payments Protocol（AP2）</td><td>AIエージェントの安全な支払い枠組み</td><td>60社超参画・A2A拡張・2025</td></tr>
+      <tr><td><b>Mastercard</b></td><td>Agent Pay / Agentic Tokens</td><td>AI取引の認証・権限制御・追跡（信頼レイヤー）</td><td>FIDO/Citi/US Bank連携・2025/4・9</td></tr>
+      <tr><td><b>Visa</b></td><td>Intelligent Commerce（同種枠組み）</td><td>AIエージェント決済の認可・保護</td><td>2025発表・詳細は未精査</td></tr>
+      <tr><td><b>Stripe</b></td><td>決済基盤</td><td>ACPの決済処理を担う</td><td>OpenAI規格を下支え</td></tr>
+      <tr><td><b>Amazon</b></td><td>Alexa・自動補充等</td><td>自社経済圏での代理購買</td><td>先行企業としてGartnerが言及</td></tr>
+    </table>
+    <p class="sm mut" style="margin-top:10px;">※各社公開情報に基づく定性整理。規格は競合・併存しつつ標準化が進行中で、更新が速い。採用時は最新の公式情報の確認が必要。優劣ランキングではない。</p>
+    <div class="src">出典：各社公式発表・IBM(2025/10)・Mastercard(2025/9)。※一部仕様・価格は未精査（確認できず）。</div>
+  </div>
+  <span class="pageno">10 / 20</span>
+</section>
+
+<!-- 11 DOMESTIC -->
+<section class="slide" data-title="国内の導入・活用事例">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Japan</span>
+    <h2>国内の動向：<span class="u">モールが先行、"AIエージェント経由"で既に売れている</span></h2>
+    <p class="lead">国内では大手モールが2025年末〜2026年にAIエージェント型コマースを本格展開。モール内で完結させる動きと、ChatGPT等の外部AI面に出る動きが並行する（各社公表による）。</p>
+    <table>
+      <tr><th style="width:16%">企業</th><th style="width:30%">取り組み（時期）</th><th>効果・規模（公表値）</th></tr>
+      <tr><td><b>楽天</b></td><td>市場/ファッション/ラクマ横断のAIエージェント全面展開（2025/12）、アプリに「Rakuten AI」搭載（2026/1）、出店者向け分析エージェント（2026/4）</td><td>平均注文額<b>約+26%</b>、出店者の<b>72.9%</b>が活用。約5億点から提案。自社LLM「Rakuten AI 3.0」(700B)</td></tr>
+      <tr><td><b>LINEヤフー</b></td><td>Yahoo!ショッピングにAIエージェント提供（2026/2）、統合ブランド「Agent i」立ち上げ（2026/4）、「AIおまかせ比較」</td><td>AIエージェント経由の取扱高が<b>全体の15%超</b>、購買率は非利用者の<b>1.5倍</b></td></tr>
+      <tr><td><b>ZOZO</b></td><td>ChatGPTの「Apps in ChatGPT」で公式アプリ提供（2026/3）、WEAR・ZOZOTOWNが参加</td><td>WEARの<b>1,400万件超</b>のコーデ投稿を活用。会員登録不要</td></tr>
+      <tr><td><b>メルカリ</b></td><td>ChatGPT上で商品検索・出品文下書き（2026/6）、生成AIの絞り込み検索（2026/3）</td><td>多言語検索に対応</td></tr>
+    </table>
+    <p class="sm mut" style="margin-top:9px;">※国内の自社EC基盤（futureshop・EC-CUBE等）の外部プロトコル対応は公式発表が確認できず。中小ECの対応はこれからの段階。</p>
+    <div class="src">出典：Impress Watch ネットショップ担当者フォーラム(2026/1・5), stellagent/agenticcommercedaily「日本のAIコマース勢力図」, 各社発表。</div>
+  </div>
+  <span class="pageno">11 / 20</span>
+</section>
+
+<!-- 12 GLOBAL / INDUSTRY FIT -->
+<section class="slide" data-title="業界別親和性">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Industry fit</span>
+    <h2>業界・業種別の親和性<span class="mut sm" style="font-weight:400"> （定性評価：5＝高 〜 1＝低）</span></h2>
+    <p class="lead">「購買が反復的で」「仕様で選べ」「機械可読化しやすい」商材ほど、マシン・カスタマー化が早い。情緒や体験が決め手の商材は人間顧客が主導し続ける。</p>
+    <table class="matrix">
+      <tr><th style="width:24%;text-align:left">業界・業種</th><th>反復購買</th><th>仕様で選べる</th><th>機械可読化</th><th>親和性</th><th style="text-align:left;width:30%">主な使いどころ</th></tr>
+      <tr><td style="text-align:left"><b>消耗品・MRO/間接材</b></td><td class="m5">5</td><td class="m5">5</td><td class="m4">4</td><td class="m5">5</td><td style="text-align:left">自動補充・自律調達・価格交渉</td></tr>
+      <tr><td style="text-align:left"><b>EC・小売（日用品）</b></td><td class="m5">5</td><td class="m4">4</td><td class="m4">4</td><td class="m5">5</td><td style="text-align:left">AIエージェント経由の再発注・比較購買</td></tr>
+      <tr><td style="text-align:left"><b>製造・卸（B2B調達）</b></td><td class="m4">4</td><td class="m5">5</td><td class="m3">3</td><td class="m4">4</td><td style="text-align:left">部材調達の自律交渉（例：Walmart Pactum）</td></tr>
+      <tr><td style="text-align:left"><b>金融・保険・SaaS</b></td><td class="m3">3</td><td class="m4">4</td><td class="m5">5</td><td class="m4">4</td><td style="text-align:left">条件比較・乗り換えのAI代行</td></tr>
+      <tr><td style="text-align:left"><b>旅行・予約</b></td><td class="m3">3</td><td class="m4">4</td><td class="m4">4</td><td class="m4">4</td><td style="text-align:left">条件探索・予約・決済の一括代行</td></tr>
+      <tr><td style="text-align:left"><b>高付加価値・体験/ラグジュアリー</b></td><td class="m2">2</td><td class="m2">2</td><td class="m2">2</td><td class="m2">2</td><td style="text-align:left">情緒・体験が主導、人間顧客が中心</td></tr>
+    </table>
+    <div class="src">分析：当社による定性評価（Gartner整理と公開事例の傾向からの推定）。確定的な市場データではない。</div>
+  </div>
+  <span class="pageno">12 / 20</span>
+</section>
+
+<!-- 13 PROJECT APPLICATION -->
+<section class="slide" data-title="案件への適用例">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Use cases</span>
+    <h2>具体的な案件・プロジェクトへの適用例</h2>
+    <p class="lead">マシン・カスタマー時代に、デジタルマーケ企業が顧客に提供しうる案件シナリオ。要点は「AIに見つけられ・選ばれる状態」を作ること。</p>
+    <table>
+      <tr><th style="width:24%">案件シナリオ</th><th style="width:32%">提供内容</th><th>想定KPI</th><th style="width:12%">難易度</th></tr>
+      <tr><td><b>エージェント・コマース対応診断</b></td><td>商品情報の機械可読性・フィード・構造化データ・外部規格対応を監査し改善計画を提示</td><td>AI経由の露出・被選択率↑</td><td><span class="pill p-ok">低〜中</span></td></tr>
+      <tr><td><b>機械可読データ整備（商品フィード/API）</b></td><td>商品DBを構造化データ・API・フィードとして整備し、AIが解釈できる形に</td><td>フィード網羅率、エラー率▲</td><td><span class="pill p-mid">中</span></td></tr>
+      <tr><td><b>AIO/LLMO対策（ショッピングAI向け）</b></td><td>AI回答・AIショッピングでの推奨獲得。言及・比較での選択率を監視・改善</td><td>AI回答内の露出・推奨率↑</td><td><span class="pill p-mid">中</span></td></tr>
+      <tr><td><b>マシン向けブランド/訴求設計</b></td><td>価格妥当性・信頼性・納期など、AIが評価する項目を明確化し情報設計</td><td>比較条件での勝率↑</td><td><span class="pill p-mid">中</span></td></tr>
+      <tr><td><b>自律調達エージェント構築（B2B）</b></td><td>間接材・MRO調達を自律化（比較・交渉・承認フロー付き）</td><td>調達工数▲、コスト▲</td><td><span class="pill p-low">高</span></td></tr>
+    </table>
+    <p class="sm mut" style="margin-top:10px;">共通の成功条件：<b>①商品情報を機械可読に整える ②AIに評価される項目（価格・在庫・納期・信頼）を構造化 ③人間向けとAI向けの二重最適化</b>。この設計力が受託価値の中核になる。</p>
+    <div class="src">分析：当社による想定シナリオ。KPIは一般的な期待値であり保証値ではない。</div>
+  </div>
+  <span class="pageno">13 / 20</span>
+</section>
+
+<!-- 14 MARKETING -->
+<section class="slide" data-title="マーケ・広告・Web活用">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Marketing / Ad / Web</span>
+    <h2>マーケティング・広告・Web領域での活用<span class="mut sm" style="font-weight:400"> ＝最も影響が大きい領域</span></h2>
+    <p class="lead">当社の本業に直撃するテーマ。「人に選ばれる最適化（SEO/広告/UI）」に加え、<b>「AIに選ばれる最適化」</b>という新領域が立ち上がる。</p>
+    <div class="cols">
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;">
+          <h3><span class="chip b">何が変わるか</span>最適化の相手がAIに拡張</h3>
+          <ul class="lst sm">
+            <li><b>検索→AIO/LLMO/GEO：</b>検索やAI回答の先に「AIショッピング」が加わる。AIに引用・推奨されるかが流入を左右。</li>
+            <li><b>広告：</b>感情に動かないマシンに情緒広告は効きにくい。<b>構造化情報・在庫・価格・納期の正確さ</b>が"広告"になる。</li>
+            <li><b>ブランド：</b>Gartnerは「人間向けとマシン向けで2つのブランドを持つ可能性」を指摘。マシンには価格妥当性・信頼・納期を約束する。</li>
+            <li><b>Web制作：</b>人間向けUIに加え、<b>機械可読層（構造化データ・API・フィード）</b>の設計が必須に。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;">
+          <h3><span class="chip o">新サービス創出</span>これまで売れなかった商品</h3>
+          <ul class="lst sm">
+            <li><b>エージェント・コマース対応支援：</b>商品フィード/構造化データ/外部規格対応をパッケージで受託。</li>
+            <li><b>AIO/LLMOの対象拡張：</b>既存のLLMO監視を"ショッピングAIでの被推奨"まで拡張（当社DI-MCPのllmo機能と地続き）。</li>
+            <li><b>マシン向け情報設計コンサル：</b>AIが評価する項目を定義し、勝てる条件を設計。</li>
+          </ul>
+        </div>
+        <div class="card" style="background:#eef6f3;border-color:#bfe0d7;">
+          <h3><span class="chip t">キモ</span>"人向け"と"AI向け"の二刀流</h3>
+          <p class="sm">人間の購買が消えるわけではない。<b>人間向けの情緒設計とAI向けの論理設計を両立</b>させられる事業者が、次の最適化市場を取る。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：Gartner「When Machines Become Customers」(ブランド/広告への示唆), @IT(2025/12)／活用仮説：当社（プロジェクト指示④に基づく整理）。</div>
+  </div>
+  <span class="pageno">14 / 20</span>
+</section>
+
+<!-- 15 BEFORE AFTER -->
+<section class="slide" data-title="購買プロセスの変化">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Before / After</span>
+    <h2>購買プロセスの変化と、売り手側の対応の変化</h2>
+    <div class="cols">
+      <div class="col">
+        <div class="card" style="height:100%;border-top:3px solid #b3bdca;">
+          <h3><span class="chip g">Before</span>人間が検索し、比較し、買う</h3>
+          <ul class="lst sm">
+            <li>人が検索・SNS・店頭で情報を集める。</li>
+            <li>ブランド・デザイン・口コミ・広告が購買を左右。</li>
+            <li>最適化の相手は「人間」＝UI・コピー・クリエイティブ。</li>
+            <li>情緒的訴求・プロモーションが有効。</li>
+            <li>価格以外の付加価値で差別化できる。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col" style="flex:0.2;display:flex;align-items:center;justify-content:center;">
+        <div style="font-size:30px;color:var(--accent);font-weight:800;">→</div>
+      </div>
+      <div class="col">
+        <div class="card" style="height:100%;border-top:3px solid var(--accent);background:#fff6ee;">
+          <h3><span class="chip o">After</span>AIが探し、比較・交渉し、買う</h3>
+          <ul class="lst sm">
+            <li>AIエージェントがAPI/フィードから情報を取得。</li>
+            <li>価格妥当性・信頼性・在庫・納期など論理で選ぶ。</li>
+            <li>最適化の相手に「AI」が加わる＝機械可読性・構造化データ。</li>
+            <li>情緒広告は効きにくく、情報の正確さ・接続性が勝負。</li>
+            <li>価格・条件の透明化が進み、差別化軸が変わる。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="barrow" style="margin-top:14px;"><span class="lbl">マシン購買の射程（定性）</span><div class="track"><div class="fill" style="width:60%"></div></div><span class="sm mut">反復・仕様購買は高、体験・ラグジュアリー・高関与購買は人間が主導</span></div>
+    <div class="src">分析：当社による整理。影響度はカテゴリ・商材特性に依存し、確定値ではない。</div>
+  </div>
+  <span class="pageno">15 / 20</span>
+</section>
+
+<!-- 16 MERIT / RISK -->
+<section class="slide" data-title="メリット・課題・リスク">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Pros &amp; Cons</span>
+    <h2>導入メリット・課題・リスク</h2>
+    <div class="cols">
+      <div class="col">
+        <div class="card" style="border-top:3px solid var(--ok);">
+          <h3><span class="chip t">メリット（機会）</span></h3>
+          <ul class="lst sm">
+            <li>AIに選ばれれば<b>新しい販路・需要</b>を獲得できる。</li>
+            <li>調達・購買の自律化で<b>コスト・工数を削減</b>。</li>
+            <li>マシンは論理的で<b>効率的・安定した取引</b>が期待できる。</li>
+            <li>対応支援・データ整備という<b>新規受託領域</b>が生まれる。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="border-top:3px solid var(--accent);">
+          <h3><span class="chip o">課題・コスト</span></h3>
+          <ul class="lst sm">
+            <li><b>ブランド力の無効化：</b>価格・条件で比較され、情緒プレミアムが効きにくい。</li>
+            <li><b>データ整備負荷：</b>商品情報の構造化・API化・フィード整備が必要。</li>
+            <li><b>規格の乱立・流動性：</b>複数プロトコルが併存し、追随コストがかかる。</li>
+            <li>現状は実装初期で、効果の定量実証はこれから。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="border-top:3px solid var(--warn);">
+          <h3><span class="chip" style="background:var(--warn)">リスク</span></h3>
+          <ul class="lst sm">
+            <li><b>誤購買・不正：</b>AIによる誤発注や不正決済の責任所在が不明確。</li>
+            <li><b>中抜き・可視性低下：</b>AI面に集約され、直接の顧客接点を失う恐れ。</li>
+            <li><b>セキュリティ：</b>権限越え・なりすまし・プロンプトインジェクション。</li>
+            <li>価格競争の激化で利益率が圧迫される懸念。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：Gartner各資料, IBM(2025/10・責任所在の論点), @IT(2025/12・ブランド示唆)／整理：当社。</div>
+  </div>
+  <span class="pageno">16 / 20</span>
+</section>
+
+<!-- 17 1YEAR -->
+<section class="slide" data-title="今後1年">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Outlook · 1 year</span>
+    <h2>今後1年の技術・市場動向<span class="mut sm" style="font-weight:400"> （〜2027年頃）</span></h2>
+    <div class="road">
+      <div class="ph" style="background:#1b4b8f;">
+        <h4>技術（一部は公表計画）</h4>
+        <ul class="lst">
+          <li>ACP/AP2/Agent Pay等の決済規格が普及・相互接続へ</li>
+          <li>ChatGPT等での「相談して買う」が標準化</li>
+          <li>商品フィード・構造化データ対応が実務課題に</li>
+        </ul>
+      </div>
+      <div class="ph" style="background:#1f8a7a;">
+        <h4>市場（分析＋Gartner）</h4>
+        <ul class="lst">
+          <li>Gartner予測：2026年に受電量の20%がマシン由来</li>
+          <li>国内モール経由のAIエージェント購買が拡大</li>
+          <li>「AIO/エージェント対応」の引き合い増</li>
+        </ul>
+      </div>
+      <div class="ph" style="background:#c96d24;">
+        <h4>企業への影響</h4>
+        <ul class="lst">
+          <li>商品情報の機械可読化が競争条件に</li>
+          <li>SEO/広告予算の一部がAIO/LLMOへシフト</li>
+          <li>対応の遅れが"AIに見つけられない"リスクに</li>
+        </ul>
+      </div>
+    </div>
+    <p class="sm mut" style="margin-top:14px;">※各社の規格ロードマップ公表分は<b>確認できる計画</b>、市場動向は<b>分析上の予測</b>として区別。Gartner予測は同社公表値の引用。</p>
+    <div class="src">出典：Gartner予測, 各社規格発表（2025–2026）／分析：当社。</div>
+  </div>
+  <span class="pageno">17 / 20</span>
+</section>
+
+<!-- 18 3YEAR -->
+<section class="slide" data-title="今後3年">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Outlook · 3 years</span>
+    <h2>今後3年の技術・市場展望<span class="mut sm" style="font-weight:400"> （〜2030年頃）</span></h2>
+    <div class="cols">
+      <div class="col" style="flex:1.05">
+        <div class="card" style="height:100%;">
+          <h3><span class="chip b">Gartnerの主要予測</span>マイルストーン</h3>
+          <div class="tl" style="margin-top:6px;">
+            <div class="row"><div class="yr">2026年</div><div class="bar">受電量の<b>20%</b>がマシン・カスタマー由来／大企業の<b>30%</b>が専任部門・販売チャネルを設置</div></div>
+            <div class="row"><div class="yr">2028年</div><div class="bar">マシン・カスタマーが、ある企業の<b>「Customer of the Year」を受賞</b>する</div></div>
+            <div class="row"><div class="yr">2030年</div><div class="bar">マシンが直接・間接に関与する購買が<b>18兆ドル</b>／CEO回答で売上の<b>15〜20%</b>を占める</div></div>
+          </div>
+          <p class="xs mut" style="margin-top:10px;">出典：Gartner各予測（2023–2025公表）。いずれも同社の予測値であり確定値ではない。「18兆ドル」は購買総額、「15〜20%」は売上割合で、定義が異なる点に注意。</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;">
+          <h3><span class="chip o">質的な変化（分析）</span></h3>
+          <ul class="lst sm">
+            <li>第1段階（束縛）から<b>第2〜3段階（適応・自律）</b>へ移行が進む。</li>
+            <li>bot同士が取引する<b>B2Bの自律調達</b>が一般化へ。</li>
+            <li>「人間向け」と「マシン向け」の<b>二重最適化</b>が標準に。</li>
+          </ul>
+        </div>
+        <div class="card" style="background:#0f2747;color:#fff;border-color:#0f2747;">
+          <h3 style="color:#fff"><span class="chip o">競争優位</span></h3>
+          <p class="sm" style="color:#d6e3f5">早期に<b>「AIに選ばれる設計」のノウハウ</b>と機械可読データ資産を蓄えた事業者が、支援・運用の両面で優位に立つ可能性。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">出典：Gartner「When Machines Become Customers」, @IT(2023–2025), Gartnerプレスリリース(2023/3)。※市場規模は定義・前提により差が大きい。</div>
+  </div>
+  <span class="pageno">18 / 20</span>
+</section>
+
+<!-- 19 OUR BUSINESS -->
+<section class="slide" data-title="自社への活用提案">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">For Digital Identity</span>
+    <h2>自社への活用提案・事業化の可能性</h2>
+    <div class="cols">
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;border-left:4px solid var(--blue);">
+          <h3>A. 社内業務への活用</h3>
+          <ul class="lst sm">
+            <li>既存のLLMO監視（DI-MCPのllmo機能）を<b>"ショッピングAIでの被推奨"まで拡張</b>し、新メニューの実証に使う。</li>
+            <li>クライアントの商品情報を機械可読化する内製ツール・診断フローを整備。</li>
+            <li>間接材・サブスク等の社内調達を、承認フロー付きで自律化するPoC。</li>
+          </ul>
+        </div>
+        <div class="card" style="border-left:4px solid var(--teal);">
+          <h3>B. 顧客への提案・案件化</h3>
+          <ul class="lst sm">
+            <li>「<b>エージェント・コマース対応診断</b>」＝機械可読性・フィード・規格対応の監査＋改善。</li>
+            <li>EC・メーカー・D2C顧客に、既存のSEO/LLMO契約の<b>上位メニュー</b>として提案。</li>
+            <li>提示KPI例：AI回答内の露出・被推奨率、フィード網羅率、AI経由の流入・CV。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="margin-bottom:10px;border-left:4px solid var(--accent);">
+          <h3>C. 新規サービス・事業開発</h3>
+          <ul class="lst sm">
+            <li><b>AIO/エージェント最適化（AXO）サービス：</b>「AIに選ばれる」ための情報設計を継続支援（ストック）。</li>
+            <li><b>機械可読データ整備の受託：</b>商品DB→構造化データ/API/フィード化を初期構築（フロー）。</li>
+            <li>収益化：初期診断・構築（フロー）＋継続最適化・監視（ストック）の二層。</li>
+          </ul>
+        </div>
+        <div class="card" style="background:#fff6ee;border:1px solid #f2d2ae;">
+          <h3><span class="chip o">優先順位</span>はじめの一歩</h3>
+          <p class="sm"><b>①既存SEO/LLMOに"エージェント対応診断"を追加し低リスクで試験提案 → ②EC/メーカー顧客で機械可読データ整備を案件化 → ③AIO/AXOを継続運用メニュー化</b>。既存の強み（検索×広告×Web×LLMO）と地続きで実現性が高い。</p>
+        </div>
+      </div>
+    </div>
+    <div class="src">提案：当社によるもの。実現性・投資対効果・各規格の採否は個別検証が必要。</div>
+  </div>
+  <span class="pageno">19 / 20</span>
+</section>
+
+<!-- 20 WRAP -->
+<section class="slide" data-title="総括・参考資料">
+  <span class="brandbar"></span>
+  <div class="pad">
+    <span class="tag">Conclusion</span>
+    <h2>総括・優先アクション・参考資料</h2>
+    <div class="cols">
+      <div class="col" style="flex:1.1">
+        <div class="card" style="margin-bottom:10px;background:#0f2747;color:#fff;border-color:#0f2747;">
+          <h3 style="color:#fff"><span class="chip o">総括</span>一言で</h3>
+          <p class="sm" style="color:#d6e3f5">マシン・カスタマーは、<b style="color:var(--accent)">「顧客」を人からAIへ拡張する</b>潮流。2025年に決済・規格が整い実装が始まった。感情で動かないマシンには従来の広告・ブランドが効きにくく、<b style="color:var(--accent)">「AIに見つけられ・選ばれる設計」を提供できる事業者</b>に、新しい最適化市場が開ける。</p>
+        </div>
+        <div class="card">
+          <h3><span class="chip">次の一手</span>優先アクション</h3>
+          <ul class="num">
+            <li>既存SEO/LLMOメニューに「エージェント・コマース対応診断」を追加し、EC/メーカー顧客へ試験提案。</li>
+            <li>LLMO監視を"ショッピングAIでの被推奨"まで拡張し、効果測定の型を作る。</li>
+            <li>商品情報の機械可読化（構造化データ/API/フィード）を受託サービスとして設計・パッケージ化。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="height:100%;">
+          <h3><span class="chip g">参考資料</span>主な出典</h3>
+          <ul class="lst xs" style="line-height:1.45">
+            <li>Gartner「When Machines Become Customers（Machine Customers Are a Trillion-Dollar Opportunity）」</li>
+            <li>Gartner プレスリリース「machine customers represent one of the biggest new growth opportunities of the decade」(2023/3)</li>
+            <li>Gartner「20% of inbound customer service contact volume… from machine customers by 2026」(2023)</li>
+            <li>@IT Gartner Insights Pickup「マシンカスタマーとは?」(2023/12)／「AIが"太客"になる時代」(2025/12)</li>
+            <li>IBM「Agentic commerce heats up」(2025/10, ACP/AP2)</li>
+            <li>Mastercard「agentic commerce momentum / Agent Pay」(2025/9/30)</li>
+            <li>Impress ネットショップ担当者フォーラム「Rakuten AI」(2026/1)／楽天AIエージェント戦略(2026/5)</li>
+            <li>agenticcommercedaily「日本のAIコマース勢力図」(楽天/LINEヤフー/ZOZO/メルカリ)</li>
+            <li>関連：当プロジェクト既存レポート「エージェンティックAI」「A2A」「MCP周辺」</li>
+          </ul>
+          <p class="xs mut" style="margin-top:8px;">調査時点：2026-12-02。数値はGartner等の予測を含み、定義・前提により差がある。URL等はChatwork投稿／台帳に併記。</p>
+        </div>
+      </div>
+    </div>
+    <div class="foot" style="color:#9aa8bc">AIバズワード解説シリーズ Vol.18 ／ Digital Identity Inc. AI推進室</div>
+  </div>
+  <span class="pageno">20 / 20</span>
+</section>
+
+</div>
+
+<!-- NAV -->
+<div class="navbar">
+  <span class="title" id="navTitle">表紙</span>
+  <button class="mode" id="modeBtn" title="スクロール/1枚表示 切替">1枚表示</button>
+  <button id="prevBtn">◀ 前へ</button>
+  <span class="idx" id="idx">1 / 20</span>
+  <button id="nextBtn">次へ ▶</button>
+  <select id="jump"></select>
+</div>
+
+<script>
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length, cur = 0, single = false;
+  var idxEl=document.getElementById('idx'), titleEl=document.getElementById('navTitle'),
+      jump=document.getElementById('jump'), modeBtn=document.getElementById('modeBtn');
+  slides.forEach(function(s,i){
+    var o=document.createElement('option'); o.value=i;
+    o.textContent=(i+1)+'. '+(s.getAttribute('data-title')||''); jump.appendChild(o);
+  });
+  function render(){
+    idxEl.textContent=(cur+1)+' / '+total;
+    titleEl.textContent=slides[cur].getAttribute('data-title')||'';
+    jump.value=cur;
+    document.getElementById('prevBtn').disabled=(cur===0);
+    document.getElementById('nextBtn').disabled=(cur===total-1);
+    if(single){ slides.forEach(function(s,i){ s.style.display=(i===cur)?'flex':'none'; }); }
+  }
+  function go(n){ cur=Math.max(0,Math.min(total-1,n));
+    if(single){ render(); } else { slides[cur].scrollIntoView({behavior:'smooth',block:'center'}); render(); } }
+  document.getElementById('prevBtn').onclick=function(){go(cur-1);};
+  document.getElementById('nextBtn').onclick=function(){go(cur+1);};
+  jump.onchange=function(){go(parseInt(this.value,10));};
+  modeBtn.onclick=function(){
+    single=!single; modeBtn.textContent=single?'スクロール表示':'1枚表示';
+    if(single){ slides.forEach(function(s,i){ s.style.display=(i===cur)?'flex':'none'; }); }
+    else { slides.forEach(function(s){ s.style.display='flex'; }); slides[cur].scrollIntoView({block:'center'}); }
+    render();
+  };
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'){go(cur+1);}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){go(cur-1);}
+  });
+  if(!single){
+    var obs=new IntersectionObserver(function(es){
+      es.forEach(function(en){ if(en.isIntersecting){ cur=slides.indexOf(en.target); render(); } });
+    },{threshold:0.55});
+    slides.forEach(function(s){obs.observe(s);});
+  }
+  render();
+</script>
+</body>
+</html>

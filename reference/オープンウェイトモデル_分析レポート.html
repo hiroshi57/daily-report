@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>オープンウェイトモデル 徹底解説レポート｜「AIを所有する」時代の事業戦略</title>
+<style>
+:root{
+  --navy:#16263A; --navy2:#223247; --muted:#5B6B7E; --accent:#ff8a3d; --accent2:#ff6a3d;
+  --line:#D4DCE6; --bg:#FAFCFE; --card:#ffffff; --soft:#F2F6FA; --soft2:#EAF1F8;
+  --green:#2E9E6B; --red:#D9534F; --blue:#2F6FB0; --purple:#6C5CE7; --amber:#E0A800;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:#0f1722;font-family:"Noto Sans JP",ui-sans-serif,system-ui,sans-serif;color:var(--navy);-webkit-font-smoothing:antialiased;}
+.deck{max-width:1280px;margin:0 auto;}
+.slide{
+  position:relative;width:1280px;height:720px;background:var(--bg);margin:26px auto;overflow:hidden;
+  box-shadow:0 18px 50px rgba(0,0,0,.35);border-radius:6px;
+  padding:52px 64px 64px;display:flex;flex-direction:column;
+}
+.slide .kicker{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.4px;margin:0 0 6px;}
+.slide .kicker::before{content:"";width:26px;height:3px;background:var(--accent);border-radius:2px;}
+.slide h1{font-size:34px;font-weight:700;line-height:1.25;margin:0 0 4px;color:var(--navy);letter-spacing:.3px;}
+.slide h1 .em{color:var(--accent);}
+.subtitle{font-size:18px;color:var(--muted);font-weight:500;margin:2px 0 0;}
+.pnum{position:absolute;right:28px;bottom:20px;font-size:13px;color:#9AA8B6;font-weight:600;}
+.ptag{position:absolute;left:64px;bottom:20px;font-size:12.5px;color:#9AA8B6;font-weight:600;letter-spacing:.3px;}
+.body{flex:1;min-height:0;margin-top:20px;}
+.lead{font-size:18px;line-height:1.6;color:var(--navy2);}
+.muted{color:var(--muted);}
+.small{font-size:13px;}
+.src{font-size:12px;color:#8A98A6;margin-top:10px;line-height:1.5;}
+.src b{color:var(--muted);font-weight:700;}
+
+.grid{display:grid;gap:18px;}
+.g2{grid-template-columns:1fr 1fr;}
+.g3{grid-template-columns:1fr 1fr 1fr;}
+.g4{grid-template-columns:repeat(4,1fr);}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;}
+.card.soft{background:var(--soft);}
+.card h3{margin:0 0 8px;font-size:17px;color:var(--navy);font-weight:700;}
+.card p{margin:0;font-size:14.5px;line-height:1.6;color:var(--navy2);}
+.card .big{font-size:30px;font-weight:700;color:var(--accent);line-height:1.15;}
+.card .lbl{font-size:13px;color:var(--muted);font-weight:600;margin-top:4px;}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;line-height:1.5;}
+th{background:var(--navy);color:#fff;font-weight:600;font-size:13px;}
+tbody tr:nth-child(even){background:var(--soft);}
+td .hi{color:var(--accent);font-weight:700;}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;}
+.t-hi{background:#FFEBDD;color:#C85A1B;}
+.t-md{background:#E7F0FA;color:#2F6FB0;}
+.t-lo{background:#EEF1F4;color:#7A8896;}
+.t-fact{background:#E2F3EB;color:#1F7A4D;}
+.t-ana{background:#E7F0FA;color:#2F6FB0;}
+.t-pred{background:#F3EEFC;color:#6C5CE7;}
+.t-risk{background:#FBE7E6;color:#B8403C;}
+
+ul.clean{list-style:none;margin:0;padding:0;}
+ul.clean li{position:relative;padding:5px 0 5px 24px;font-size:14.5px;line-height:1.55;color:var(--navy2);}
+ul.clean li::before{content:"";position:absolute;left:3px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--accent);}
+ul.chk li::before{content:"✓";background:none;color:var(--green);font-weight:800;top:4px;left:0;font-size:15px;}
+
+.flow{display:flex;align-items:stretch;gap:0;}
+.flow .step{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px;text-align:center;}
+.flow .arrow{display:flex;align-items:center;justify-content:center;width:30px;color:var(--accent);font-size:20px;font-weight:800;}
+.flow .step .t{font-weight:700;font-size:13.5px;color:var(--navy);}
+.flow .step .d{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4;}
+
+.badge{display:inline-block;background:var(--soft2);border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:600;color:var(--navy2);margin:3px 4px 3px 0;}
+
+.note{background:#FFF6EE;border:1px solid #FBD9BC;border-left:4px solid var(--accent);border-radius:10px;padding:13px 17px;font-size:14px;line-height:1.6;color:var(--navy2);}
+.note b{color:#C85A1B;}
+
+.cover{background:linear-gradient(135deg,#16263A 0%,#20344c 55%,#28415c 100%);color:#fff;justify-content:center;padding:70px 72px;}
+.cover .kicker{color:var(--accent);}
+.cover h1{color:#fff;font-size:50px;line-height:1.18;}
+.cover h1 .em{color:var(--accent);}
+.cover .sub{font-size:21px;color:#C7D3DF;margin-top:18px;font-weight:500;line-height:1.5;}
+.cover .meta{margin-top:38px;font-size:15px;color:#9FB0C0;line-height:1.9;border-top:1px solid rgba(255,255,255,.18);padding-top:22px;}
+.cover .chips{margin-top:24px;}
+.cover .chip{display:inline-block;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 16px;font-size:14px;color:#D8E2EC;margin:4px 8px 4px 0;}
+
+#nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;
+  background:rgba(22,38,58,.95);backdrop-filter:blur(6px);border-radius:999px;padding:7px 10px;display:flex;align-items:center;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+#nav button{background:transparent;border:none;color:#fff;font-size:17px;cursor:pointer;padding:6px 12px;border-radius:999px;font-weight:700;}
+#nav button:hover{background:rgba(255,255,255,.15);}
+#nav .ind{color:#CBD6E1;font-size:13px;font-weight:600;min-width:62px;text-align:center;letter-spacing:.4px;}
+#jump{background:#223247;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;font-size:12.5px;padding:5px 8px;max-width:190px;}
+
+.diagram-h{display:flex;flex-direction:column;gap:10px;}
+.layer{display:flex;align-items:center;border-radius:12px;padding:12px 18px;color:#fff;font-weight:700;font-size:15px;position:relative;}
+.layer .d{font-weight:500;font-size:12.5px;opacity:.92;margin-left:auto;max-width:62%;text-align:right;line-height:1.4;}
+.l1{background:#28415c;} .l2{background:#35618c;} .l3{background:#2F8F6B;} .l4{background:var(--accent);}
+
+.ba{display:grid;grid-template-columns:1fr 44px 1fr;gap:0;align-items:stretch;}
+.ba .col{border-radius:12px;padding:16px 18px;}
+.ba .before{background:#F0F2F5;border:1px solid var(--line);}
+.ba .after{background:#FFF6EE;border:1px solid #FBD9BC;}
+.ba .mid{display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:26px;font-weight:800;}
+.ba h4{margin:0 0 8px;font-size:14px;letter-spacing:.3px;}
+.ba .before h4{color:var(--muted);} .ba .after h4{color:#C85A1B;}
+.ba ul{margin:0;padding-left:18px;} .ba li{font-size:13px;line-height:1.55;margin-bottom:5px;color:var(--navy2);}
+
+.road{display:flex;gap:16px;}
+.road .ph{flex:1;border-radius:14px;border:1px solid var(--line);overflow:hidden;}
+.road .ph .hd{padding:11px 14px;color:#fff;font-weight:700;font-size:15px;}
+.road .ph .bd{padding:14px 16px;font-size:13px;line-height:1.55;color:var(--navy2);}
+.road .ph.p1 .hd{background:#35618c;} .road .ph.p2 .hd{background:#2F8F6B;} .road .ph.p3 .hd{background:var(--accent);}
+
+.chart{display:flex;align-items:flex-end;gap:30px;height:240px;padding:0 20px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);position:relative;}
+.chart .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+.chart .bar .b{width:66%;background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:7px 7px 0 0;position:relative;}
+.chart .bar .b.alt{background:linear-gradient(180deg,#35618c,#28415c);}
+.chart .bar .v{font-size:13.5px;font-weight:700;color:var(--navy);margin-bottom:6px;}
+.chart .bar .x{font-size:12.5px;color:var(--muted);margin-top:8px;font-weight:600;text-align:center;}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px;text-align:center;}
+.stat .n{font-size:30px;font-weight:800;color:var(--accent);line-height:1.1;}
+.stat .n small{font-size:16px;}
+.stat .l{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.45;font-weight:600;}
+.stat.t .n{color:#35618c;} .stat.g .n{color:#2E9E6B;} .stat.p .n{color:#6C5CE7;}
+
+.prio{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:12px;}
+.prio .q{border-radius:12px;padding:14px 16px;border:1px solid var(--line);position:relative;}
+.prio .q h4{margin:0 0 6px;font-size:14px;}
+.prio .q p{margin:0;font-size:12.5px;line-height:1.5;color:var(--navy2);}
+.prio .q.hot{background:#FFF6EE;border-color:#FBD9BC;}
+.prio .q.hot h4{color:#C85A1B;}
+
+.spectrum{display:flex;gap:0;align-items:stretch;border-radius:12px;overflow:hidden;border:1px solid var(--line);}
+.spectrum .sp{flex:1;padding:16px 18px;}
+.spectrum .sp h4{margin:0 0 8px;font-size:15px;}
+.spectrum .sp.c1{background:#F0F2F5;} .spectrum .sp.c2{background:#FFF6EE;} .spectrum .sp.c3{background:#E2F3EB;}
+.spectrum .sp.c1 h4{color:var(--muted);} .spectrum .sp.c2 h4{color:#C85A1B;} .spectrum .sp.c3 h4{color:#1F7A4D;}
+.spectrum .sp ul{margin:0;padding-left:16px;} .spectrum .sp li{font-size:12.5px;line-height:1.5;margin-bottom:4px;color:var(--navy2);}
+
+@media print{
+  @page{size:1280px 720px;margin:0;}
+  html,body{background:#fff;}
+  #nav{display:none;}
+  .slide{margin:0;box-shadow:none;border-radius:0;page-break-after:always;break-after:page;}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1 COVER -->
+<section class="slide cover" id="s1">
+  <div class="kicker">AI技術・ビジネス活用分析レポート</div>
+  <h1>オープンウェイト<br><span class="em">モデル</span> 徹底解説</h1>
+  <div class="sub">AIを「借りる」から「所有する」へ――<br>重みが公開されたモデルが、企業のコスト・主権・競争優位を塗り替える</div>
+  <div class="chips">
+    <span class="chip">Open Weight（重みの公開）</span>
+    <span class="chip">ローカル／オンプレ実行</span>
+    <span class="chip">ファインチューニング</span>
+    <span class="chip">データ主権・コスト最適化</span>
+  </div>
+  <div class="meta">
+    調査時点：2026年12月（市場・モデル・事例は各出典の公開時期に準拠）<br>
+    作成：Digital Identity Inc. ／ AI推進室 ・ 全20ページ
+  </div>
+  <div class="pnum">1 / 20</div>
+</section>
+
+<!-- 2 EXEC SUMMARY -->
+<section class="slide" id="s2">
+  <div class="kicker">Executive Summary</div>
+  <h1>エグゼクティブサマリー</h1>
+  <div class="subtitle">勝負は「最高性能のAPIを使う」から「自社に最適なAIを選び・所有する」へ</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card soft"><h3>① 何者か</h3><p><b>オープンウェイトモデル</b>とは、学習済みの「重み（パラメータ）」が公開され、<b>誰でもダウンロードして自社環境で動かせる・改造できるAIモデル</b>。GPTやClaudeのような「APIでしか使えない非公開（クローズド）モデル」の対極にある。</p></div>
+      <div class="card soft"><h3>② なぜ今か</h3><p>2025年にOpenAIが<b>gpt-oss</b>を公開（GPT-2以来の重み公開）。中国勢の<b>DeepSeek・Qwen</b>が低コストで高性能を実現し、<b>「性能の差」より「コスト・主権・制御の差」</b>が企業の選定軸になった。</p></div>
+      <div class="card soft"><h3>③ 市場での勢い</h3><p>gpt-oss（Apache 2.0）は<b>o4-mini級の推論性能</b>を80GB GPU 1枚で実行（事実／OpenAI公表）。DeepSeek・Qwenは<b>MIT/Apacheで商用利用も自由</b>。国内でもRakuten・PFN・NTT・富士通が自社モデルを公開・提供。</p></div>
+      <div class="card soft"><h3>④ 日本の動き</h3><p>Rakuten AI 3.0（約700B・Apache2.0）、PLaMo（150超の自治体で利用）、NTT <b>tsuzumi 2</b>、富士通 <b>Takane</b>など、<b>「日本語・データ主権」を軸にした国産オープン／ローカルLLM</b>が実用段階へ。</p></div>
+    </div>
+    <div class="note" style="margin-top:16px;"><b>本レポートの結論：</b>オープンウェイトは「無料の安物」ではなく、<b>機密データを外に出さず・ランニングコストを抑え・自社ドメインに最適化する</b>ための戦略的選択肢。当社（デジタルマーケ企業）にとっては、<b>顧客の機密を扱う分析・LLMO・社内自動化を「クローズドAPIに依存せず提供する」新サービスの土台</b>になる（詳細 P14・P19）。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">2 / 20</div>
+</section>
+
+<!-- 3 WHY NOW -->
+<section class="slide" id="s3">
+  <div class="kicker">Why Now</div>
+  <h1>なぜ今、オープンウェイトモデルが注目されるのか</h1>
+  <div class="subtitle">「どのモデルが一番賢いか」の競争が一巡し、関心は「自社でどう使い切るか」へ</div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card"><div class="big">GPT-2以来</div><div class="lbl">OpenAIが重みを公開</div><p style="margin-top:8px;">2025年8月、OpenAIが<b>gpt-oss（120b/20b）をApache 2.0で公開</b>。クローズド路線の象徴だった同社の方針転換は、「開く」流れが本流化した象徴（事実）。</p></div>
+      <div class="card"><div class="big">コスト・主権</div><div class="lbl">選定軸の変化</div><p style="margin-top:8px;">性能が「十分」な水準に達し、関心は<b>ランニングコスト・機密データの扱い・ベンダーロックイン回避</b>へ。自社で持てば従量課金から解放される。</p></div>
+      <div class="card"><div class="big">中国勢の衝撃</div><div class="lbl">DeepSeek / Qwen</div><p style="margin-top:8px;"><b>DeepSeek（MIT）やQwen（Apache）</b>が、低コストで最先端級の性能を達成し無償公開。「高いAPIを使わなくても戦える」ことを実証した。</p></div>
+    </div>
+    <div class="card" style="margin-top:18px;background:var(--navy);border:none;">
+      <p style="color:#fff;font-size:16px;line-height:1.6;">
+      <span style="color:var(--accent);font-weight:700;">市場の言葉の変化：</span>
+      議論は「最強モデルは何か」から<b style="color:#fff;">「このタスクに、十分な性能・最小のコスト・許容できるリスクのモデルはどれか」</b>へ。多くの企業は<b style="color:#fff;">クローズドとオープンを使い分ける“ハイブリッド”</b>へ向かっている。
+      <span class="tag t-ana" style="margin-left:6px;">分析</span></p>
+    </div>
+    <div class="src"><b>出典：</b>OpenAI「Introducing gpt-oss」(2025-08)／VentureBeat「open and closed models: the TCO reality check」。論調は本レポートの分析。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">3 / 20</div>
+</section>
+
+<!-- 4 BASICS: What is -->
+<section class="slide" id="s4">
+  <div class="kicker">Basics ①</div>
+  <h1>専門用語・技術の基本解説｜オープンウェイトモデルとは</h1>
+  <div class="subtitle">公開されるのは「学習済みの重み」。レシピ（学習データ）は付いてこない</div>
+  <div class="body">
+    <div class="grid g2" style="gap:18px;align-items:start;">
+      <div class="card"><h3>「重み（ウェイト）」とは何か</h3>
+        <p class="small">AIモデルの中身は、膨大な数の<b>数値パラメータ（＝重み）</b>でできている。これは大量のデータで学習した結果できあがる「<b>AIの脳そのもの</b>」。この重みのファイルを公開するのが「オープンウェイト」。</p>
+        <p class="small" style="margin-top:10px;">料理に例えると、重み＝<b>「完成した料理そのもの」</b>。オープンウェイトは料理を丸ごともらえるので、<b>自分の台所（自社サーバー）で温め直したり・味を足したり（微調整）できる</b>。ただし<b>レシピ（学習データや手順）は付いてこない</b>ことが多い。</p>
+      </div>
+      <div class="card soft"><h3>何ができるようになるか</h3>
+        <ul class="clean small">
+          <li><b>自社環境で動かす</b>：クラウドAPIに送らず、オンプレ／社内GPUで実行できる</li>
+          <li><b>改造できる</b>：自社データで追加学習（ファインチューニング）し、専門特化モデルを作れる</li>
+          <li><b>中身を検証できる</b>：挙動を調べ、安全性・バイアスを自前で点検できる</li>
+          <li><b>従量課金から解放</b>：使うほど安くなる（固定費化できる）</li>
+          <li><b>提供停止のリスク回避</b>：ベンダーがサービスを止めても手元で動き続ける</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:16px;"><b>要点：</b>「オープンウェイト」と「オープンソース」は似て非なる言葉。<b>重みだけ公開＝オープンウェイト</b>、<b>重み＋学習データ＋コード＋手順まで全公開＝（真の）オープンソース</b>。市場で“オープン”と呼ばれるものの多くは、実はオープンウェイト（次ページで整理）。</div>
+    <div class="src"><b>出典：</b>unite.ai「Open-Weight vs Open-Source AI」／OpenAI gpt-ossドキュメント。平易化はレポートによる解釈。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">4 / 20</div>
+</section>
+
+<!-- 5 SPECTRUM: open-weight vs open-source vs closed -->
+<section class="slide" id="s5">
+  <div class="kicker">Basics ②</div>
+  <h1>3つの立場｜クローズド／オープンウェイト／オープンソース</h1>
+  <div class="subtitle">「公開」は0か1かではなく“グラデーション”。どこまで開かれているかが違う</div>
+  <div class="body">
+    <div class="spectrum">
+      <div class="sp c1"><h4>① クローズド（非公開）</h4>
+        <p class="small muted" style="margin:0 0 6px;">例：GPT-5 / Claude / Gemini（API）</p>
+        <ul>
+          <li>重み：✗ 非公開</li>
+          <li>学習データ：✗ 非公開</li>
+          <li>使い方：APIを呼ぶだけ</li>
+          <li>長所：最新・最高性能、運用不要</li>
+          <li>短所：従量課金、データを外部送信、改造不可、提供停止リスク</li>
+        </ul>
+      </div>
+      <div class="sp c2"><h4>② オープンウェイト</h4>
+        <p class="small" style="margin:0 0 6px;color:#C85A1B;">例：gpt-oss / Llama / DeepSeek / Qwen</p>
+        <ul>
+          <li>重み：✓ 公開（DL可）</li>
+          <li>学習データ：△ 多くは非公開</li>
+          <li>使い方：自社で実行・微調整</li>
+          <li>長所：自社保有、コスト固定化、機密を外に出さない</li>
+          <li>短所：運用・GPUが必要、再現性は限定的</li>
+        </ul>
+      </div>
+      <div class="sp c3"><h4>③ オープンソース（完全）</h4>
+        <p class="small" style="margin:0 0 6px;color:#1F7A4D;">例：OLMo / LLM-jp など研究系</p>
+        <ul>
+          <li>重み：✓ 公開</li>
+          <li>学習データ：✓ 公開</li>
+          <li>使い方：全てを再現・検証・改変可</li>
+          <li>長所：完全な透明性・再現性</li>
+          <li>短所：最高性能モデルは少数、学習は高コスト</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:16px;"><b>誤解の整理：</b>「Llamaはオープンソース」と言われがちだが、学習データは非公開で、ライセンスにも制約があるため<b>厳密にはオープンウェイト</b>。OSI（オープンソース・イニシアティブ）は「データまで開かれて初めてオープンソース」と定義しており、<b>“オープン”の看板には段階がある</b>と理解することが重要。</div>
+    <div class="src"><b>出典：</b>unite.ai／opensource.org「Open Source AI Definition」ほか。分類はレポートによる整理。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">5 / 20</div>
+</section>
+
+<!-- 6 HOW IT WORKS / DEPLOYMENT -->
+<section class="slide" id="s6">
+  <div class="kicker">Basics ③</div>
+  <h1>仕組みと動作イメージ｜「配る→動かす→鍛える」</h1>
+  <div class="subtitle">公開された重みを、自社の環境に降ろし、自社データで仕立て直す</div>
+  <div class="body">
+    <div class="flow">
+      <div class="step"><div class="t">① 配布</div><div class="d">Hugging Face等で重みファイルを無償DL（ライセンス条件つき）</div></div>
+      <div class="arrow">▶</div>
+      <div class="step"><div class="t">② 実行環境</div><div class="d">自社GPU／オンプレ／クラウドにvLLM・Ollama等で載せる</div></div>
+      <div class="arrow">▶</div>
+      <div class="step"><div class="t">③ 量子化</div><div class="d">重みを圧縮し、小さなGPU・PCでも動くよう軽量化</div></div>
+      <div class="arrow">▶</div>
+      <div class="step"><div class="t">④ 微調整</div><div class="d">自社データで追加学習（Fine-tuning / LoRA）し専門特化</div></div>
+      <div class="arrow">▶</div>
+      <div class="step"><div class="t">⑤ 業務接続</div><div class="d">RAG・エージェント・社内システムに組み込み運用</div></div>
+    </div>
+    <div class="grid g3" style="margin-top:18px;">
+      <div class="card soft"><h3>必要なもの</h3><p class="small">GPUサーバー（またはGPUクラウド）、推論基盤（vLLM/Ollama/llama.cpp）、MLの運用知識。gpt-oss-20bは<b>16GBメモリのPCでも動作</b>、120bは<b>80GB GPU 1枚</b>で動く（公表値）。</p></div>
+      <div class="card soft"><h3>量子化という工夫</h3><p class="small">重みの数値精度を落として容量を圧縮する技術。gpt-ossは<b>MXFP4で量子化済み</b>。富士通Takaneは<b>1bit量子化</b>に取り組むなど、「安いハードで動かす」競争が進む。</p></div>
+      <div class="card soft"><h3>微調整とRAG</h3><p class="small">自社の文書・ノウハウを覚えさせる<b>ファインチューニング</b>と、外部知識を参照させる<b>RAG</b>を組み合わせ、汎用モデルを「自社専用の担当者」に育てる。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>OpenAI gpt-ossドキュメント／各推論基盤の公式。図はレポートによる模式化。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">6 / 20</div>
+</section>
+
+<!-- 7 LICENSE -->
+<section class="slide" id="s7">
+  <div class="kicker">Basics ④</div>
+  <h1>ライセンスの読み方｜“オープン”でも制約はある</h1>
+  <div class="subtitle">商用で使えるか・改変を再配布できるか・利用者数の上限があるか</div>
+  <div class="body">
+    <table>
+      <thead><tr><th style="width:20%;">ライセンス種別</th><th style="width:28%;">代表モデル</th><th>商用利用・留意点</th></tr></thead>
+      <tbody>
+        <tr><td><b>Apache 2.0</b><br><span class="small muted">寛容（制約少）</span></td><td>gpt-oss、Qwen（多く）、Rakuten AI 3.0、rinna、CyberAgent CALM</td><td><span class="hi">商用OK・改変再配布OK</span>。企業が最も扱いやすい。特許条項も明快。</td></tr>
+        <tr><td><b>MIT</b><br><span class="small muted">寛容（制約少）</span></td><td>DeepSeek（V3/R1系）、Stockmark-2-100B</td><td><span class="hi">商用OK・改変自由</span>。非常にシンプル。中国勢が採用し普及を後押し。</td></tr>
+        <tr><td><b>独自“コミュニティ”系</b><br><span class="small muted">条件つき公開</span></td><td>Llama（Metaの独自ライセンス）、PLaMo Community</td><td>商用可だが<b>利用者規模や用途に条件</b>（例：超大規模サービスは別途許諾／一定売上以下は無償 等）。要・条文確認。</td></tr>
+        <tr><td><b>研究・非商用</b><br><span class="small muted">限定公開</span></td><td>一部の国産・研究モデル（Sarashinaの一部 等）</td><td><b>商用利用不可</b>のことがある。PoCは可でも本番投入は要確認。</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:14px;"><b>実務の鉄則：</b>「オープン＝何でも自由」ではない。<b>①商用可否 ②改変物の再配布 ③利用規模の上限 ④出力の利用制限 ⑤禁止用途</b>の5点を必ず原文で確認する。顧客提案に使う場合はとくに、ライセンス違反が<b>法務・レピュテーションのリスク</b>になる。</div>
+    <div class="src"><b>出典：</b>各モデルの公式ライセンス（Apache 2.0 / MIT / Llama Community License 等）。分類はレポートによる整理で、個別条項は最新の原文確認を推奨。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">7 / 20</div>
+</section>
+
+<!-- 8 PLAYERS -->
+<section class="slide" id="s8">
+  <div class="kicker">Market ①</div>
+  <h1>主要プレイヤー・勢力図</h1>
+  <div class="subtitle">米国の“方針転換組”、中国の“攻勢組”、欧州の“効率組”、日本の“主権組”</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>🇺🇸 米国｜重い腰を上げた巨人たち</h3>
+        <div style="margin-top:6px;"><span class="badge">OpenAI (gpt-oss)</span><span class="badge">Meta (Llama)</span><span class="badge">Google (Gemma)</span><span class="badge">NVIDIA (Nemotron)</span></div>
+        <p style="margin-top:8px;" class="small">MetaのLlamaが火付け役。OpenAIも<b>gpt-ossで参入</b>。Googleは軽量な<b>Gemma</b>を展開。「クローズドで稼ぎ、オープンで裾野を取る」二面戦略。</p>
+      </div>
+      <div class="card"><h3>🇨🇳 中国｜低コスト・高性能で攻勢</h3>
+        <div style="margin-top:6px;"><span class="badge">DeepSeek (V3/R1)</span><span class="badge">Alibaba (Qwen)</span><span class="badge">Moonshot (Kimi)</span><span class="badge">Zhipu (GLM)</span></div>
+        <p style="margin-top:8px;" class="small"><b>MIT/Apacheで惜しみなく公開</b>し、ダウンロード数で存在感。コスト効率と性能で「最先端はクローズドだけ」の常識を崩した。</p>
+      </div>
+      <div class="card"><h3>🇪🇺 欧州｜効率とソブリンAI</h3>
+        <div style="margin-top:6px;"><span class="badge">Mistral AI</span><span class="badge">(仏・EUのAI主権の象徴)</span></div>
+        <p style="margin-top:8px;" class="small">フランスのMistralが<b>軽量で効率的なオープンモデル</b>を展開。欧州の「データ主権・規制適合」のニーズと結びつく。</p>
+      </div>
+      <div class="card"><h3>🇯🇵 日本｜日本語×データ主権</h3>
+        <div style="margin-top:6px;"><span class="badge">Rakuten</span><span class="badge">Preferred Networks</span><span class="badge">NTT (tsuzumi)</span><span class="badge">富士通 (Takane)</span><span class="badge">SB Intuitions</span></div>
+        <p style="margin-top:8px;" class="small"><b>日本語性能・機密保持・国内完結</b>を武器に、金融・自治体・製造で採用拡大（詳細 P11）。</p>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>IEEE Spectrum「LLMs 2025」／MIT Technology Review「Chinese open-source AI」／各社公開情報。分類はレポートによる整理。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">8 / 20</div>
+</section>
+
+<!-- 9 MODEL COMPARE -->
+<section class="slide" id="s9">
+  <div class="kicker">Market ②</div>
+  <h1>主要オープンウェイトモデル比較</h1>
+  <div class="subtitle">「規模」より「必要十分な性能 × ライセンスの自由度 × 動かしやすさ」で見る</div>
+  <div class="body">
+    <table>
+      <thead><tr><th style="width:15%;">モデル</th><th style="width:12%;">提供元</th><th style="width:14%;">規模（目安）</th><th style="width:13%;">ライセンス</th><th>特徴・狙い</th></tr></thead>
+      <tbody>
+        <tr><td><b>gpt-oss</b><br>120b / 20b</td><td>OpenAI🇺🇸</td><td>117B / 21B（MoE）</td><td><span class="tag t-fact">Apache 2.0</span></td><td><b>o4-mini級の推論</b>。120bは80GB GPU1枚、20bは16GBで動く。エージェント・ツール利用・推論強度の調整に対応</td></tr>
+        <tr><td><b>Llama</b> 4系</td><td>Meta🇺🇸</td><td>多サイズ（MoE）</td><td><span class="tag t-md">独自</span></td><td>オープンモデルの火付け役。マルチモーダル。独自ライセンスで<b>利用規模に条件</b></td></tr>
+        <tr><td><b>DeepSeek</b><br>V3 / R1</td><td>DeepSeek🇨🇳</td><td>671B（MoE）等</td><td><span class="tag t-fact">MIT</span></td><td><b>低コストで最先端級の推論</b>。「高いAPI不要」を実証し市場を動かした</td></tr>
+        <tr><td><b>Qwen</b> 3系</td><td>Alibaba🇨🇳</td><td>0.6B〜235B等 多数</td><td><span class="tag t-fact">Apache 2.0(多)</span></td><td>サイズの品揃えが豊富。日本の各社が<b>土台（ベース）として採用</b>（rinna・ELYZA等）</td></tr>
+        <tr><td><b>Mistral</b></td><td>Mistral AI🇫🇷</td><td>軽量〜中規模</td><td><span class="tag t-fact">Apache(多)</span></td><td>効率重視。欧州のソブリンAIの象徴。Rakuten AI 3.0の土台にも</td></tr>
+        <tr><td><b>Gemma</b> 3</td><td>Google🇺🇸</td><td>軽量中心</td><td><span class="tag t-md">独自(寛容)</span></td><td>小型・高効率。オンデバイス／軽量用途に向く</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>読み方：</b>多くが<b>MoE（混合エキスパート）</b>構造で、「総パラメータは巨大でも、1回の処理で動くのは一部」だから高速・低コスト。選定は“最大サイズ”ではなく、<b>タスクに十分な最小サイズ</b>を選ぶのが定石。</div>
+    <div class="src"><b>出典：</b>OpenAI gpt-oss公表値（確定）／各社公式。他モデルの規模・版は代表例で、最新版は要確認。性能比較は各社ベンチマークに基づく相対評価。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">9 / 20</div>
+</section>
+
+<!-- 10 CHINA / MARKET DYNAMICS -->
+<section class="slide" id="s10">
+  <div class="kicker">Market ③</div>
+  <h1>市場力学｜なぜ「コストと主権」で選ばれ始めたのか</h1>
+  <div class="subtitle">中国勢の攻勢が「十分な性能を、安く、手元で」という選択肢を現実にした</div>
+  <div class="body">
+    <div class="stats" style="margin-bottom:16px;">
+      <div class="stat t"><div class="n">o4-mini級</div><div class="l">gpt-oss-120bの<br>推論性能（公表）<span class="tag t-fact" style="margin-top:4px;">事実</span></div></div>
+      <div class="stat"><div class="n">80GB<small>×1</small></div><div class="l">gpt-oss-120bが動く<br>GPU（公表）<span class="tag t-fact" style="margin-top:4px;">事実</span></div></div>
+      <div class="stat g"><div class="n">MIT</div><div class="l">DeepSeekの<br>ライセンス＝商用自由<span class="tag t-fact" style="margin-top:4px;">事実</span></div></div>
+      <div class="stat p"><div class="n">Hybrid</div><div class="l">多くの企業が<br>オープン×クローズド併用<span class="tag t-ana" style="margin-top:4px;">分析</span></div></div>
+    </div>
+    <div class="grid g2" style="gap:16px;align-items:start;">
+      <div class="card"><h3>オープンが選ばれる3つの理由</h3>
+        <ul class="clean small">
+          <li><b>コスト</b>：大量・反復利用では、従量課金のAPIより自社ホスティングが安くなる“損益分岐点”がある</li>
+          <li><b>データ主権</b>：機密・個人情報を外部に送らず、オンプレ／国内で完結できる（規制対応）</li>
+          <li><b>制御性</b>：微調整・挙動検証・提供停止リスク回避。AIを“資産”として持てる</li>
+        </ul>
+      </div>
+      <div class="card"><h3>ただし“安物買い”にならない注意</h3>
+        <div class="note small" style="margin-top:2px;"><b>隠れコスト：</b>GPU・運用・ファインチューニング・ガードレール・セキュリティ検証の工数が必要。専門人材がなければ<b>かえって高くつく</b>。アナリストは「万能に安い方式はなく、用途と組織の成熟度で決まる」と指摘。</div>
+        <div class="note small" style="margin-top:8px;"><b>地政学：</b>中国製モデルは企業の<b>調達ポリシー・リスク審査</b>の対象になりやすい。用途・業界によっては国産や米国製を選ぶ判断も。</div>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>OpenAI gpt-oss（確定値）／VentureBeat「TCO reality check」／TechRepublic「Chinese AI models cost & risk」。コスト分岐点は定性的で具体額は非開示。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">10 / 20</div>
+</section>
+
+<!-- 11 DOMESTIC JAPAN MODELS -->
+<section class="slide" id="s11">
+  <div class="kicker">Case ① 国内</div>
+  <h1>国内企業のオープン／ローカルLLM動向</h1>
+  <div class="subtitle">「日本語・機密保持・国内完結」を軸に、国産モデルが実用段階へ</div>
+  <div class="body">
+    <table>
+      <thead><tr><th style="width:16%;">提供元</th><th style="width:20%;">モデル</th><th style="width:13%;">規模(目安)</th><th style="width:16%;">ライセンス(目安)</th><th>特徴</th></tr></thead>
+      <tbody>
+        <tr><td><b>楽天</b></td><td>Rakuten AI 3.0</td><td>約700B(MoE)</td><td><span class="tag t-fact">Apache 2.0</span></td><td>Mistralベース。「国内最大級のオープンウェイト」とされる</td></tr>
+        <tr><td><b>Preferred Networks</b></td><td>PLaMo 2 / Lite</td><td>8B〜31B / 1B</td><td><span class="tag t-md">Community</span></td><td><b>150超の自治体で利用</b>。一定売上以下は無償。エッジ向けも</td></tr>
+        <tr><td><b>NTT</b></td><td>tsuzumi 2</td><td>30B</td><td><span class="tag t-lo">商用提供</span></td><td><b>単一GPUで動作</b>、ドメイン適応の学習データ効率を訴求</td></tr>
+        <tr><td><b>富士通</b></td><td>Takane</td><td>約104B</td><td><span class="tag t-lo">商用提供</span></td><td>Cohere共同開発。JGLUE高スコア、<b>1bit量子化</b>に取り組む</td></tr>
+        <tr><td><b>SB Intuitions</b></td><td>Sarashina</td><td>最大460B(MoE)</td><td><span class="tag t-md">一部限定</span></td><td>日本語に厚い学習構成。1兆パラメータ級も開発中</td></tr>
+        <tr><td><b>Stockmark</b></td><td>Stockmark-2-100B</td><td>100B</td><td><span class="tag t-fact">MIT</span></td><td>フルスクラッチ開発。ビジネス用途特化</td></tr>
+        <tr><td><b>ELYZA / rinna / CyberAgent</b></td><td>各社公開モデル</td><td>22B〜32B</td><td><span class="tag t-fact">Apache等</span></td><td>Qwen等をベースに日本語強化。rinnaは<b>累計600万DL超</b>の実績も</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>示唆：</b>国産勢は「世界最高性能」では米中に譲るが、<b>日本語・業務文脈・データを国内に留める安心感</b>で勝負。金融・自治体・製造など<b>機密性の高い領域</b>ほど、国産オープン／ローカルLLMの出番が大きい。</div>
+    <div class="src"><b>出典：</b>codenote.net「Japanese Local LLM Development」／llm-jp「awesome-japanese-llm」／各社公式。規模・ライセンスは目安で、版により異なるため一次確認を推奨。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">11 / 20</div>
+</section>
+
+<!-- 12 INDUSTRY AFFINITY -->
+<section class="slide" id="s12">
+  <div class="kicker">Fit ①</div>
+  <h1>業界・業種別の親和性分析</h1>
+  <div class="subtitle">「機密性が高い・利用量が多い・専門特化したい」ほどオープンが効く</div>
+  <div class="body">
+    <table class="matrix">
+      <thead><tr><th style="width:16%;">業界</th><th style="width:9%;">親和性</th><th style="width:42%;">オープンが効く理由・用途</th><th>想定KPI</th></tr></thead>
+      <tbody>
+        <tr><td><b>金融・保険</b></td><td class="y">高</td><td>機密・個人情報を外に出せない。オンプレで審査・問い合わせ・文書処理を自動化</td><td>処理時間、情報漏えいリスク、対応コスト</td></tr>
+        <tr><td><b>医療・製薬</b></td><td class="y">高</td><td>患者データの域外持ち出し不可。院内・社内で要約・問診補助・文献探索</td><td>文書作成時間、再利用率、コンプラ適合</td></tr>
+        <tr><td><b>公共・自治体</b></td><td class="y">高</td><td>データ主権・調達要件。国内完結のローカルLLMで住民対応・文書処理（PLaMo等）</td><td>応答時間、職員工数、国内完結率</td></tr>
+        <tr><td><b>製造</b></td><td class="y">高</td><td>設計・ノウハウ等の秘匿情報。工場内・社内で技術文書QA・不良分析</td><td>検索時間、技術継承、停止時間</td></tr>
+        <tr><td><b>EC・小売／コールセンター</b></td><td class="m">中〜高</td><td><b>大量・反復処理</b>でAPIコストが膨らむ領域。自社ホスティングで固定費化</td><td>応答コスト/件、CVR、処理件数</td></tr>
+        <tr><td><b>広告・マーケ（当社領域）</b></td><td class="m">中〜高</td><td>顧客の機密データ分析・大量のコンテンツ生成・LLMO。<b>APIに出せないデータ</b>を扱える（P14）</td><td>工数削減、提案単価、データ保全</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;font-size:13px;"><b>見極めの軸：</b>①<b>データの機密度</b>（外に出せないほどオープン有利）②<b>利用量</b>（多いほど自社保有が得）③<b>専門特化の必要性</b>（微調整したいほど有利）。逆に、少量・汎用・最新最高性能が要る用途はクローズドAPIが依然有利。</div>
+    <div class="src"><b>出典：</b>ITmedia「オンプレLLMが突破口」／@IT「ローカルLLMとは」等に基づくレポートの分析。親和性は定性的な相対評価。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">12 / 20</div>
+</section>
+
+<!-- 13 PROJECT SCENARIOS -->
+<section class="slide" id="s13">
+  <div class="kicker">Fit ②</div>
+  <h1>具体的な案件・プロジェクトへの適用例</h1>
+  <div class="subtitle">「どんな案件になるか」を3つのシナリオで具体化</div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card"><h3>A. 機密データ分析基盤</h3>
+        <ul class="clean small"><li>顧客：個人情報・契約情報を外部送信できない企業</li><li>施策：オンプレ／VPC内にオープンモデルを構築し、社内文書QA・要約・分析を提供</li><li>KPI：情報漏えいリスク、文書処理時間、内製化率</li></ul></div>
+      <div class="card"><h3>B. 大量処理のコスト最適化</h3>
+        <ul class="clean small"><li>顧客：コールセンター／ECで月数百万件の生成・分類が必要</li><li>施策：反復タスクを自社ホストの小型モデルに移し、APIコストを固定費化</li><li>KPI：応答コスト/件、処理件数、粗利率</li></ul></div>
+      <div class="card"><h3>C. ドメイン特化モデル開発</h3>
+        <ul class="clean small"><li>顧客：業界専門用語・自社ノウハウで精度を上げたい企業</li><li>施策：オープンモデルを自社データで微調整し「専用AI」を構築・納品</li><li>KPI：回答精度、専門タスク成功率、満足度</li></ul></div>
+    </div>
+    <div class="note" style="margin-top:18px;"><b>提案のコツ：</b>いきなり自社運用を勧めず、<b>「①クローズドAPIで素早くPoC → ②効果が出た反復業務だけオープンに移してコスト/主権を最適化」</b>の二段構えが現実的。最初から全部オープンにすると運用負荷で頓挫しやすい。<b>“ハイブリッド前提”で設計する</b>のが鉄則。</div>
+    <div class="src"><b>出典：</b>P10・P12の分析に基づくレポートの案件設計。KPIは想定例。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">13 / 20</div>
+</section>
+
+<!-- 14 MARKETING -->
+<section class="slide" id="s14">
+  <div class="kicker">Marketing</div>
+  <h1>マーケティング・広告・Web領域での活用可能性</h1>
+  <div class="subtitle">「APIに出せないデータ」を扱えることが、当社の新しい提供価値になる</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>① 既存業務の高度化・内製化 <span class="tag t-ana">分析</span></h3>
+        <ul class="clean small">
+          <li><b>機密データの分析</b>：顧客のCRM・売上・個人情報をAPIに送らず、社内モデルで分析・レポート化</li>
+          <li><b>大量コンテンツ生成</b>：記事・広告文・商品説明を自社ホストで量産し、従量課金を圧縮</li>
+          <li><b>LLMO/AIO対策</b>：自社モデルで「AIがどう自社/競合を説明するか」を大量検証し、改善施策に</li>
+          <li><b>社内自動化</b>：入稿チェック・レポート作成を承認付きで自動化（DI-MCPと連携）</li>
+        </ul>
+      </div>
+      <div class="card"><h3>② 新しい顧客向けサービスの芽</h3>
+        <ul class="clean small">
+          <li><b>「データを外に出さないAI活用」支援</b>：オンプレ/VPCでのオープンモデル導入・運用の伴走</li>
+          <li><b>業界特化AIの構築・納品</b>：顧客データで微調整した専用モデルを継続課金で提供</li>
+          <li><b>コスト診断サービス</b>：「どの業務をオープンに移すと安くなるか」のTCO試算</li>
+          <li><b>AIガバナンス設計</b>：モデル選定・ライセンス・セキュリティの型を提供</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:16px;"><b>当社視点の核心：</b>クローズドAPIだけでは<b>「顧客の機密データは扱えない／大量処理は高い」</b>という壁がある。オープンウェイトを使いこなせれば、<b>この壁の向こう側（機密分析・コスト最適化・専用モデル）を新サービスとして提供できる</b>。これは運用型広告×解析×LLMOの強みと直結する差別化要因。</div>
+    <div class="src"><b>出典：</b>ITmedia「LLMO」特集／Ahrefs「LLM最適化」等に基づくレポートの転用分析。マーケ活用は当社の解釈。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">14 / 20</div>
+</section>
+
+<!-- 15 BEFORE AFTER -->
+<section class="slide" id="s15">
+  <div class="kicker">Impact</div>
+  <h1>業務プロセスの変化・自動化の可能性</h1>
+  <div class="subtitle">オープンウェイト導入前後で、AI活用の「前提」はこう変わる</div>
+  <div class="body">
+    <div class="ba">
+      <div class="col before">
+        <h4>BEFORE ── クローズドAPI一択</h4>
+        <ul>
+          <li>機密・個人情報を扱う業務はAIに回せない（外部送信NG）</li>
+          <li>使うほど従量課金が膨らみ、大量処理は採算が合わない</li>
+          <li>モデルの中身はブラックボックス、挙動を検証できない</li>
+          <li>ベンダーの値上げ・仕様変更・提供停止に左右される</li>
+          <li>自社の専門領域に合わせた微調整ができない</li>
+        </ul>
+      </div>
+      <div class="mid">▶</div>
+      <div class="col after">
+        <h4>AFTER ── 用途で“所有”と“利用”を使い分け</h4>
+        <ul>
+          <li><b>機密データは自社環境のオープンモデルで処理</b>（外に出さない）</li>
+          <li>大量・反復タスクは<b>自社ホストで固定費化</b>しコストを圧縮</li>
+          <li>中身を検証・微調整し、<b>自社専用AIとして“資産化”</b></li>
+          <li>最新・最高性能が要る所だけクローズドAPIを併用</li>
+          <li>ベンダー依存を下げ、提供停止でも業務が止まらない</li>
+        </ul>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>ITmedia／@IT／各社事例に基づく代表像。効果は用途・規模により異なり、全社平均ではない。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">15 / 20</div>
+</section>
+
+<!-- 16 MERIT RISK -->
+<section class="slide" id="s16">
+  <div class="kicker">Decision</div>
+  <h1>導入メリット・課題・リスク（TCOの現実）</h1>
+  <div class="subtitle">「無料」に見えて“持つコスト”がかかる。正直に並べて判断する</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card" style="border-color:#BFE3CF;"><h3 style="color:#1F7A4D;">✓ 導入メリット</h3>
+        <ul class="clean chk small">
+          <li><b>データ主権</b>：機密・個人情報を外部に出さず規制に対応</li>
+          <li><b>コスト固定化</b>：大量・反復利用で従量課金から解放</li>
+          <li><b>カスタマイズ</b>：微調整で自社特化、挙動も検証可能</li>
+          <li><b>脱ロックイン</b>：値上げ・提供停止に左右されない</li>
+          <li><b>無償の重み</b>：最先端級モデルを初期ライセンス費ゼロで入手</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#F3C9C7;"><h3 style="color:#B8403C;">⚠ 課題・リスク</h3>
+        <ul class="clean small" style="--accent:#D9534F;">
+          <li><b>隠れコスト</b>：GPU・運用・微調整・保守の工数が必要（＝TCOは意外に高い）</li>
+          <li><b>人材</b>：MLOps・推論最適化の専門知識がないと回らない</li>
+          <li><b>性能差</b>：最高性能はなおクローズドが先行する場面も</li>
+          <li><b>セキュリティ/安全性</b>：ガードレールは自前で設計。重みの出所確認も必要</li>
+          <li><b>地政学・ライセンス</b>：中国製の調達リスク、ライセンス違反の法務リスク</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px;font-size:13px;"><b>鉄則：</b>「安いモデル＝安いAI費用」ではない。アナリストは<b>「普通の企業はクローズドの方がTCOが低いことが多い。大量利用・データ主権要件がある時にオープンが勝つ」</b>と指摘。<b>損益分岐点を試算してから</b>移行を決める。</div>
+    <div class="src"><b>出典：</b>VentureBeat「TCO reality check」（Caylent / Insight Partners / Deloitte / EY 各氏コメント）／unite.ai。リスク整理はレポートによる。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">16 / 20</div>
+</section>
+
+<!-- 17 OUTLOOK 1Y -->
+<section class="slide" id="s17">
+  <div class="kicker">Outlook ①</div>
+  <h1>今後1年の技術・市場動向</h1>
+  <div class="subtitle">「十分な性能」の裾野が広がり、企業は“併用”を前提に動く</div>
+  <div class="body">
+    <div class="grid g2" style="gap:16px;">
+      <div class="card soft"><h3>確認できる動向（事実ベース）</h3>
+        <ul class="clean small">
+          <li>OpenAIが<b>gpt-ossで重み公開</b>に踏み切った（2025-08）</li>
+          <li>中国勢（DeepSeek/Qwen/Kimi等）が<b>寛容ライセンスで公開を継続</b></li>
+          <li>国内は<b>NTT tsuzumi 2・富士通Takane・Rakuten/PFN</b>が提供拡大</li>
+          <li>量子化・小型化で<b>“PCやエッジで動くAI”</b>が普及（gpt-oss-20b等）</li>
+        </ul>
+      </div>
+      <div class="card soft"><h3>想定される変化（分析・予測）<span class="tag t-pred">予測</span></h3>
+        <ul class="clean small">
+          <li>多くの企業が<b>オープン×クローズドのハイブリッド</b>を標準採用</li>
+          <li><b>小型・特化モデル</b>の実務価値が再評価（“大きさ競争”の相対化）</li>
+          <li>推論基盤・運用ツールの成熟で<b>導入ハードルが低下</b></li>
+          <li>調達・リスク審査で<b>“出所と安全性”の確認が要件化</b></li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:16px;"><b>当社への含意：</b>この1年は<b>「オープンを使った機密分析・コスト最適化」をPoCで実績化する</b>好機。まず自社の反復業務（レポート・入稿チェック）を小型オープンモデルで内製化し、提案の事例に転用する。</div>
+    <div class="src"><b>出典：</b>OpenAI gpt-oss／各社リリース／IEEE Spectrum。右側「予測」はレポートの分析で確定情報ではない。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">17 / 20</div>
+</section>
+
+<!-- 18 OUTLOOK 3Y -->
+<section class="slide" id="s18">
+  <div class="kicker">Outlook ②</div>
+  <h1>今後3年の技術・市場展望</h1>
+  <div class="subtitle">「AIを所有する」が当たり前になり、競争軸は“使い切る力”へ</div>
+  <div class="body">
+    <div class="road" style="margin-bottom:18px;">
+      <div class="ph p1"><div class="hd">〜2026末</div><div class="bd">ハイブリッド採用が本格化。機密領域・大量処理からオープンへ移行開始。国産は金融・自治体で先行。</div></div>
+      <div class="ph p2"><div class="hd">2027</div><div class="bd">小型特化モデル＋エージェントが業務標準に。微調整・運用ツールが成熟し、非専門企業でも扱える。</div></div>
+      <div class="ph p3"><div class="hd">2028〜</div><div class="bd">「自社に最適化したAIを持つ企業」が優位に。モデルは“資産”として差別化要因になる。</div></div>
+    </div>
+    <div class="grid g2" style="gap:16px;">
+      <div class="card"><h3>融合・発展の方向 <span class="tag t-pred">予測</span></h3>
+        <ul class="clean small">
+          <li><b>オンデバイスAI</b>：スマホ・PC・機器に小型モデルが常駐</li>
+          <li><b>エージェント化</b>：オープンモデルが自律的に業務を実行</li>
+          <li><b>ソブリンAI</b>：国・業界単位で“自前モデル”を持つ動き</li>
+        </ul>
+      </div>
+      <div class="card"><h3>競争優位を握る条件 <span class="tag t-ana">分析</span></h3>
+        <ul class="clean small">
+          <li>モデルを<b>選び・動かし・鍛える</b>実装力（＝人材と基盤）</li>
+          <li>自社・顧客の<b>独自データ</b>（微調整の源泉＝真の差別化）</li>
+          <li><b>ガバナンス</b>（ライセンス・安全性・コスト）を設計する力</li>
+        </ul>
+      </div>
+    </div>
+    <div class="src"><b>出典：</b>MIT Technology Review／IEEE Spectrum／各社ロードマップに基づくレポートの分析。本ページは将来見通しで確定情報ではない。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">18 / 20</div>
+</section>
+
+<!-- 19 OUR BUSINESS -->
+<section class="slide" id="s19">
+  <div class="kicker">Action ①</div>
+  <h1>自社への活用提案・事業化の可能性</h1>
+  <div class="subtitle">「オープンモデルを売る」のではなく「APIの壁の向こうを提供できる会社になる」</div>
+  <div class="body">
+    <div class="grid g3" style="gap:14px;">
+      <div class="card"><h3>A. 社内業務への活用</h3>
+        <ul class="clean small">
+          <li>月次レポート・入稿チェックを<b>小型オープンモデルで内製化</b>（DI-MCP連携）</li>
+          <li>顧客の機密データ分析を<b>外部送信なし</b>で実施できる体制づくり</li>
+          <li>まず「反復業務1つ」で損益分岐を実測</li>
+        </ul></div>
+      <div class="card"><h3>B. 顧客提案・案件化</h3>
+        <ul class="clean small">
+          <li><b>「データを外に出さないAI活用」</b>の導入・運用支援</li>
+          <li><b>TCO診断</b>：どの業務をオープンに移すと安くなるかを試算提案</li>
+          <li>KPI例：APIコスト削減率、情報保全、処理時間</li>
+        </ul></div>
+      <div class="card"><h3>C. 新規サービス・事業</h3>
+        <ul class="clean small">
+          <li><b>業界特化AIの構築・納品</b>（顧客データで微調整＝継続課金）</li>
+          <li>オンプレ/VPC <b>AI基盤の構築・保守</b>をパッケージ化</li>
+          <li>差別化：広告×解析×LLMO×機密対応の統合</li>
+        </ul></div>
+    </div>
+    <div class="prio" style="margin-top:16px;">
+      <div class="q hot"><h4>最優先（高効果×低難度）</h4><p>自社の反復業務を小型オープンモデルで内製化し、コスト削減実績を事例化して提案転用。</p></div>
+      <div class="q"><h4>先行投資（高効果×高難度）</h4><p>顧客向けの業界特化モデル構築・オンプレAI基盤サービス。GPU基盤と人材育成が前提。</p></div>
+      <div class="q"><h4>足場固め（中効果×低難度）</h4><p>「オープンvsクローズドの使い分け」の営業資料・TCO診断メニューを整備。</p></div>
+      <div class="q"><h4>見極め（要検証）</h4><p>自社GPU基盤の保有。需要・採算・運用体制を要検証（当面はクラウドGPU活用が現実的）。</p></div>
+    </div>
+    <div class="src"><b>出典：</b>P14・P16・P18の分析に基づくレポートの提言。優先度は実現性×事業価値の相対評価。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート</div>
+  <div class="pnum">19 / 20</div>
+</section>
+
+<!-- 20 SUMMARY + SOURCES -->
+<section class="slide" id="s20">
+  <div class="kicker">Conclusion</div>
+  <h1>総括・優先アクション・参考資料</h1>
+  <div class="subtitle">「どのAPIを使うか」から「どのAIを持ち、どう使い分けるか」へ</div>
+  <div class="body">
+    <div class="grid g2" style="gap:18px;align-items:start;">
+      <div>
+        <div class="card soft" style="margin-bottom:12px;"><h3>総括（3行）</h3><p class="small">① オープンウェイトモデル＝<b>重みが公開され、自社で動かし・鍛え・所有できるAI</b>。クローズドAPIの対極。<br>② 2025年のgpt-oss公開と中国勢の攻勢で、選定軸は性能から<b>「コスト・データ主権・制御」</b>へ。企業は<b>ハイブリッド</b>へ。<br>③ 当社は本体を売るのでなく、<b>「APIに出せない機密分析・大量処理のコスト最適化・業界特化AI」を提供できる会社</b>になるべき。</p></div>
+        <div class="card" style="border-color:#FBD9BC;background:#FFF6EE;"><h3 style="color:#C85A1B;">次の30日の優先アクション</h3>
+          <ul class="clean small">
+            <li>自社の<b>反復業務1つ</b>を小型オープンモデルで内製化し損益分岐を実測</li>
+            <li><b>TCO診断メニュー</b>と「使い分け営業資料」を本レポートを核に整備</li>
+            <li>既存顧客1社で<b>「データを外に出さないAI活用」</b>のPoCを提案</li>
+          </ul></div>
+      </div>
+      <div class="card">
+        <h3>主要参考資料（出典URL）</h3>
+        <ul class="clean small" style="line-height:1.4;">
+          <li>OpenAI「Introducing gpt-oss」(2025-08) — openai.com</li>
+          <li>unite.ai「Open-Weight vs Open-Source AI」— unite.ai</li>
+          <li>OSI「Open Source AI Definition」— opensource.org</li>
+          <li>VentureBeat「open and closed models: TCO reality check」— venturebeat.com</li>
+          <li>MIT Technology Review「Chinese open-source AI」— technologyreview.com</li>
+          <li>codenote.net「Japanese Local LLM Development」／llm-jp「awesome-japanese-llm」</li>
+          <li>ITmedia「オンプレLLMが突破口」／@IT「ローカルLLMとは」</li>
+          <li>当社関連：Palantir/AIP・FDE・オントロジー 各分析レポート</li>
+        </ul>
+      </div>
+    </div>
+    <div class="src"><b>注記：</b>本レポートは2026年12月時点のWeb公開情報に基づく。<b>事実</b>（出典明記）／<b>分析</b>（本レポートの解釈）／<b>予測</b>（将来見通し）を区別して記載。gpt-ossの仕様はOpenAI公表の確定値。他モデルの規模・ライセンスは代表例・目安で、版により異なるため一次ソースでの確認を推奨。マーケ・事業活用は当社の転用分析。</div>
+  </div>
+  <div class="ptag">オープンウェイトモデル 徹底解説レポート｜Digital Identity Inc.</div>
+  <div class="pnum">20 / 20</div>
+</section>
+
+</div>
+
+<div id="nav">
+  <button onclick="go(-1)" aria-label="前へ">‹</button>
+  <span class="ind" id="ind">1 / 20</span>
+  <button onclick="go(1)" aria-label="次へ">›</button>
+  <select id="jump" onchange="jump(this.value)">
+    <option value="1">1. 表紙</option>
+    <option value="2">2. サマリー</option>
+    <option value="3">3. なぜ今か</option>
+    <option value="4">4. 基本解説</option>
+    <option value="5">5. 3つの立場</option>
+    <option value="6">6. 仕組み</option>
+    <option value="7">7. ライセンス</option>
+    <option value="8">8. 勢力図</option>
+    <option value="9">9. モデル比較</option>
+    <option value="10">10. 市場力学</option>
+    <option value="11">11. 国内モデル</option>
+    <option value="12">12. 業界親和性</option>
+    <option value="13">13. 案件適用例</option>
+    <option value="14">14. マーケ活用</option>
+    <option value="15">15. 業務の変化</option>
+    <option value="16">16. メリット/リスク</option>
+    <option value="17">17. 今後1年</option>
+    <option value="18">18. 今後3年</option>
+    <option value="19">19. 自社活用提案</option>
+    <option value="20">20. 総括/出典</option>
+  </select>
+</div>
+
+<script>
+var total=20, cur=1;
+var slides=[];
+for(var i=1;i<=total;i++){slides.push(document.getElementById('s'+i));}
+function show(n){
+  cur=Math.max(1,Math.min(total,n));
+  slides[cur-1].scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('ind').textContent=cur+' / '+total;
+  document.getElementById('jump').value=cur;
+}
+function go(d){show(cur+d);}
+function jump(v){show(parseInt(v,10));}
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(1);}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(-1);}
+});
+var obs=new IntersectionObserver(function(ents){
+  ents.forEach(function(en){
+    if(en.isIntersecting){
+      var id=parseInt(en.target.id.replace('s',''),10);
+      cur=id;document.getElementById('ind').textContent=cur+' / '+total;document.getElementById('jump').value=cur;
+    }
+  });
+},{threshold:0.5});
+slides.forEach(function(s){obs.observe(s);});
+</script>
+</body>
+</html>

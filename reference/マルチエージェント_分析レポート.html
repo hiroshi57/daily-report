@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>マルチエージェント（Multi-Agent AI）市場動向とビジネス活用分析レポート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A; --navy2:#13294B; --ink:#1A2433; --muted:#5B6B82; --line:#E2E8F2;
+  --bg:#F5F7FB; --card:#FFFFFF; --blue:#2563EB; --blue-d:#1E4FB8; --teal:#0EA5A4;
+  --amber:#E8A13A; --red:#D1495B; --green:#2E9E6B; --soft:#EEF3FC; --soft2:#E9F6F5;
+  --shadow:0 10px 30px rgba(11,31,58,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Noto Sans JP",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--ink); background:#0a1526; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.disp{font-family:"Space Grotesk","Noto Sans JP",sans-serif;font-weight:700;letter-spacing:.01em}
+
+/* ===== Deck layout ===== */
+.deck{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:28px 16px 86px}
+.slide{
+  position:relative; width:1280px; max-width:100%; aspect-ratio:16/9;
+  background:var(--bg); border-radius:14px; overflow:hidden; box-shadow:var(--shadow);
+  display:none;
+}
+.slide.active{display:block}
+.pad{position:absolute;inset:0;padding:48px 58px 56px}
+
+/* ===== Common slide chrome ===== */
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--blue);
+  letter-spacing:.08em;text-transform:uppercase;background:var(--soft);padding:6px 12px;border-radius:999px}
+.kicker.teal{color:var(--teal);background:var(--soft2)}
+h1.title{font-size:29px;line-height:1.28;font-weight:900;color:var(--navy);margin:13px 0 6px}
+h1.title .accent{color:var(--blue)}
+.lead{font-size:14.5px;color:var(--muted);max-width:94%;margin-top:4px}
+.foot{position:absolute;left:58px;right:58px;bottom:18px;display:flex;justify-content:space-between;
+  align-items:center;font-size:11px;color:#9AA7BC;border-top:1px solid var(--line);padding-top:9px}
+.foot b{color:var(--muted);font-weight:700}
+.pageno{font-family:"Space Grotesk",sans-serif;font-weight:600}
+
+/* badges for 事実/分析/予測 */
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;letter-spacing:.02em}
+.tag.fact{background:#E6F0FF;color:#1E4FB8}
+.tag.ana{background:#FBF0DD;color:#B5791C}
+.tag.pred{background:#E9F6F5;color:#0A7C7B}
+.tag.risk{background:#FBE7EA;color:#B33246}
+
+/* cards / grid */
+.grid{display:grid;gap:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:17px 17px;box-shadow:0 2px 10px rgba(11,31,58,.04)}
+.card h3{font-size:14px;color:var(--navy);margin-bottom:7px;display:flex;align-items:center;gap:8px}
+.card p{font-size:12.4px;color:var(--muted);line-height:1.6}
+.dot{width:9px;height:9px;border-radius:3px;background:var(--blue);flex:none}
+.dot.t{background:var(--teal)} .dot.a{background:var(--amber)} .dot.r{background:var(--red)} .dot.g{background:var(--green)}
+
+ul.bul{list-style:none;margin-top:6px}
+ul.bul li{position:relative;padding-left:18px;font-size:12.4px;color:var(--ink);margin-bottom:6px;line-height:1.56}
+ul.bul li::before{content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;border-radius:2px;background:var(--blue)}
+ul.bul.teal li::before{background:var(--teal)}
+
+/* tables */
+table.t{width:100%;border-collapse:collapse;font-size:12px;background:var(--card);border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(11,31,58,.05)}
+table.t th{background:var(--navy);color:#fff;font-weight:700;text-align:left;padding:10px 12px;font-size:11.5px;letter-spacing:.02em}
+table.t td{padding:9px 12px;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top}
+table.t tr:nth-child(even) td{background:#FAFCFF}
+table.t td.hl{font-weight:700;color:var(--navy)}
+table.t .em{color:var(--blue);font-weight:700}
+
+/* stat tiles */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--blue)}
+.stat.t::after{background:var(--teal)} .stat.a::after{background:var(--amber)} .stat.g::after{background:var(--green)}
+.stat .n{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:27px;color:var(--navy);line-height:1}
+.stat .n small{font-size:14px}
+.stat .l{font-size:11.3px;color:var(--muted);margin-top:7px;line-height:1.42}
+
+/* bar chart */
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:12px}
+.bar-row .bl{font-size:12px;color:var(--ink);font-weight:500}
+.bar-track{background:#E9EEF7;border-radius:7px;height:22px;overflow:hidden}
+.bar-fill{height:100%;border-radius:7px;background:linear-gradient(90deg,var(--blue),#4C86F0);display:flex;align-items:center;justify-content:flex-end}
+.bar-row .bv{font-size:12px;font-weight:700;color:var(--navy);text-align:right;font-family:"Space Grotesk",sans-serif}
+
+/* process flow */
+.flow{display:flex;align-items:stretch;gap:0}
+.step{flex:1;background:var(--card);border:1px solid var(--line);padding:13px 13px;position:relative}
+.step:first-child{border-radius:12px 0 0 12px}
+.step:last-child{border-radius:0 12px 12px 0}
+.step .sn{font-family:"Space Grotesk";font-weight:700;color:var(--blue);font-size:13px}
+.step h4{font-size:12.5px;color:var(--navy);margin:4px 0 5px}
+.step p{font-size:10.8px;color:var(--muted);line-height:1.48}
+.arrow{display:flex;align-items:center;color:#B9C6DB;font-size:18px;padding:0 2px}
+
+/* matrix */
+.matrix{width:100%;border-collapse:collapse;font-size:11.5px}
+.matrix th{padding:8px 6px;font-size:11px;color:var(--navy);font-weight:700;text-align:center}
+.matrix td{padding:7px 6px;text-align:center;border:1px solid #fff}
+.cell{border-radius:6px;padding:8px 4px;font-weight:700;color:#fff;font-size:11px}
+.lv5{background:#1E4FB8}.lv4{background:#3B74E0}.lv3{background:#7AA4EC}.lv2{background:#B9CEF2}.lv1{background:#E1E9F7;color:#5B6B82}
+.matrix td.rh{text-align:left;font-weight:700;color:var(--navy);background:#F3F6FC;border-radius:6px}
+
+/* before after */
+.ba{display:grid;grid-template-columns:1fr 54px 1fr;gap:0;align-items:stretch}
+.ba .col{border-radius:12px;padding:16px 18px}
+.ba .before{background:#F1F4F9;border:1px solid var(--line)}
+.ba .after{background:linear-gradient(160deg,#0B1F3A,#1E4FB8);color:#fff}
+.ba .col h4{font-size:13px;margin-bottom:10px;letter-spacing:.03em}
+.ba .before h4{color:var(--muted)} .ba .after h4{color:#9DC2FF}
+.ba li{font-size:12px;margin-bottom:8px;line-height:1.5;list-style:none;padding-left:16px;position:relative}
+.ba .before li::before{content:"–";position:absolute;left:0;color:#9AA7BC}
+.ba .after li::before{content:"✓";position:absolute;left:0;color:#5FE0C0;font-weight:700}
+.ba .mid{display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:26px}
+
+/* roadmap */
+.road{position:relative;padding-left:4px}
+.road .axis{position:absolute;left:8px;top:10px;bottom:10px;width:3px;background:linear-gradient(var(--blue),var(--teal))}
+.road .ri{position:relative;padding-left:34px;margin-bottom:13px}
+.road .ri::before{content:"";position:absolute;left:1px;top:4px;width:17px;height:17px;border-radius:50%;background:#fff;border:4px solid var(--blue)}
+.road .ri.t2::before{border-color:var(--teal)}
+.road .rt{font-family:"Space Grotesk";font-weight:700;color:var(--blue);font-size:12.5px}
+.road .ri.t2 .rt{color:var(--teal)}
+.road .rb{font-size:12px;color:var(--ink);margin-top:2px;line-height:1.5}
+
+/* priority map */
+.pmap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;height:326px;margin-top:6px}
+.pmap .ax{position:absolute;font-size:10.5px;color:var(--muted);font-weight:700}
+.bub{position:absolute;transform:translate(-50%,-50%);background:var(--blue);color:#fff;border-radius:10px;
+  padding:7px 10px;font-size:11px;font-weight:700;box-shadow:0 6px 16px rgba(30,79,184,.35);text-align:center;line-height:1.25;max-width:150px}
+.bub.t{background:var(--teal)} .bub.a{background:var(--amber)} .bub.g{background:var(--green)} .bub.navy{background:var(--navy)}
+.ql{position:absolute;font-size:10px;color:#AEB9CC;font-weight:700}
+
+/* cover */
+.cover{position:absolute;inset:0;background:radial-gradient(1200px 500px at 78% -10%,#1E4FB8 0%,#0B1F3A 55%,#081528 100%);color:#fff}
+.cover .pad{display:flex;flex-direction:column;justify-content:center}
+.cover .eyebrow{font-family:"Space Grotesk";letter-spacing:.22em;font-size:13px;color:#7FB0FF;font-weight:600}
+.cover h1{font-size:44px;line-height:1.22;font-weight:900;margin:18px 0 10px}
+.cover h1 .g{background:linear-gradient(90deg,#5FE0C0,#7FB0FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover .sub{font-size:16px;color:#C7D6EE;max-width:72%}
+.cover .meta{margin-top:28px;display:flex;gap:30px;font-size:12.5px;color:#9FB3D4}
+.cover .meta b{color:#fff;display:block;font-size:13.5px;margin-top:2px}
+.cover .orb{position:absolute;right:54px;bottom:48px;width:150px;height:150px;border-radius:50%;
+  border:1px solid rgba(127,176,255,.3);display:flex;align-items:center;justify-content:center}
+.cover .orb div{width:104px;height:104px;border-radius:50%;background:rgba(95,224,192,.08);border:1px solid rgba(95,224,192,.35);
+  display:flex;align-items:center;justify-content:center;font-family:"Space Grotesk";font-weight:700;font-size:20px;color:#5FE0C0}
+
+.note{font-size:10.5px;color:#9AA7BC;margin-top:8px;line-height:1.5}
+.src{font-size:10px;color:#AEB9CC;margin-top:6px;line-height:1.45}
+.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:1fr 1fr 1fr}
+.callout{background:linear-gradient(135deg,#0B1F3A,#1E4FB8);color:#fff;border-radius:12px;padding:15px 18px}
+.callout h3{color:#9DC2FF;font-size:13px;margin-bottom:6px}
+.callout p{color:#E4EDFB;font-size:12.4px;line-height:1.6}
+.pill{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:11.5px;color:var(--navy);font-weight:600;margin:3px 4px 0 0}
+
+/* diagram boxes */
+.node{background:var(--card);border:1.5px solid var(--blue);border-radius:10px;padding:10px 12px;text-align:center;font-size:12px;font-weight:700;color:var(--navy)}
+.node.teal{border-color:var(--teal)}
+.node.sub{border-style:dashed;border-color:#9AA7BC;color:var(--muted);font-weight:600}
+
+/* ===== Nav bar ===== */
+.nav{position:fixed;left:0;right:0;bottom:0;height:60px;background:rgba(9,18,34,.92);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;gap:14px;z-index:50;border-top:1px solid rgba(255,255,255,.08)}
+.nav button{background:#1b2d4d;color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:9px;
+  width:40px;height:38px;font-size:17px;cursor:pointer;transition:.15s}
+.nav button:hover{background:var(--blue)}
+.nav .counter{color:#cdd9ee;font-family:"Space Grotesk";font-weight:600;font-size:13px;min-width:66px;text-align:center}
+.nav select{background:#1b2d4d;color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:9px;height:38px;
+  padding:0 10px;font-size:12px;max-width:260px;font-family:inherit}
+.progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--blue));z-index:60;transition:width .25s}
+.hint{position:fixed;bottom:68px;right:14px;font-size:10.5px;color:#7f8ba3;z-index:50}
+
+@media print{
+  body{background:#fff}
+  .nav,.progress,.hint{display:none}
+  .deck{display:block;padding:0}
+  .slide{display:block !important;page-break-after:always;break-after:page;box-shadow:none;border-radius:0;
+    width:100%;margin:0 auto;border:none}
+  @page{size:1280px 720px;margin:0}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+<!-- ============ 1. COVER ============ -->
+<section class="slide active">
+  <div class="cover">
+    <div class="pad">
+      <div class="eyebrow">AI TECHNOLOGY &amp; BUSINESS ANALYSIS REPORT</div>
+      <h1>マルチエージェント <span class="g">AIの“チーム化”が<br>業務を自動で回す</span><br>市場動向とビジネス活用分析</h1>
+      <div class="sub">1体の万能AIから「専門AIが分担・協調して働くチーム」へ。<br>Multi-Agent AIが、マーケティング事業に何をもたらすかを読み解く。</div>
+      <div class="meta">
+        <div>調査テーマ<b>マルチエージェント / Multi-Agent AI</b></div>
+        <div>調査時点<b>2026年12月</b></div>
+        <div>作成<b>Digital Identity Inc. / AI推進室</b></div>
+      </div>
+      <div class="orb"><div>Multi<br>Agent</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. EXECUTIVE SUMMARY ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Executive Summary</span>
+  <h1 class="title">要点：AIの主役は「1体の賢さ」から「<span class="accent">役割分担するチーム</span>」へ</h1>
+  <div class="grid three" style="margin-top:14px">
+    <div class="card"><h3><span class="dot"></span>マルチエージェントとは</h3><p>役割の異なる複数のAIエージェントが、タスクを分担し、互いに連携・協調して1つのゴールを達成する仕組み。人間の「チーム（司令塔＋専門メンバー）」をAIで再現した<b>業務自動化のアーキテクチャ</b>。</p></div>
+    <div class="card"><h3><span class="dot t"></span>なぜ今か</h3><p>単体LLMは複雑・長時間・分野横断の業務で限界に。主要各社が2026年に<b>マルチエージェント対応フレームワークを正式版（GA）化</b>し、PoCから本番運用への移行が本格化した。</p></div>
+    <div class="card"><h3><span class="dot a"></span>市場の伸び</h3><p>マルチエージェント市場は<b>2025年47.2億ドル→2031年209.8億ドル（CAGR29.15%）</b>と予測（Mordor Intelligence）。用途はワークフロー/プロセス自動化がトップ。</p></div>
+  </div>
+  <div class="callout" style="margin-top:14px">
+    <h3>自社（Digital Identity）への示唆</h3>
+    <p>当社が持つ広告運用・SEO/LLMO・解析・Web制作の各AIスキルは、すでに「専門エージェントの集まり」。これらを<b>司令塔エージェントの下で連携させれば、調査→分析→施策→レポートを人手を介さず回す“AI運用チーム”</b>として提供できる。本レポートは技術の仕組みから主要フレームワーク、マーケ活用、当社のサービス化・事業化までを提案する。</p>
+  </div>
+  <div class="foot"><b>Digital Identity Inc.｜マルチエージェント市場動向レポート</b><span>調査時点：2026年12月／出典は各ページ・巻末に記載</span><span class="pageno">02 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 3. WHY NOW ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Context</span>
+  <h1 class="title">なぜ今、マルチエージェントが注目されているのか</h1>
+  <p class="lead">生成AIの関心は「賢い単体モデル」から「<b>複数エージェントの協働</b>」へ移った。背景には単体AIの限界と、連携標準・フレームワークの成熟がある。</p>
+  <div class="grid two" style="margin-top:14px;align-items:start">
+    <div>
+      <div class="card" style="margin-bottom:11px"><h3><span class="dot r"></span>課題：単体AIの「天井」</h3><p>1体のAIに長く複雑な指示を詰め込むほど、文脈（コンテキスト）が溢れ、精度・一貫性が落ちる。分野横断の業務を1体でこなすのは無理がある。<span class="tag fact">事実</span> 分割統治（専門化）が有効と各社が実証。</p></div>
+      <div class="card"><h3><span class="dot"></span>市場の言葉の変化</h3><p>「1つの万能AI」から<b>「専門エージェントの分業と協調」</b>へ。人間の組織と同じく、司令塔が仕事を割り振り、専門メンバーが並行処理して束ねる、という設計思想が主流化した。<span class="tag ana">分析</span></p></div>
+    </div>
+    <div class="card" style="height:100%">
+      <h3><span class="dot t"></span>市場規模の予測（Mordor Intelligence）</h3>
+      <div class="bars" style="margin-top:14px">
+        <div class="bar-row"><div class="bl">2025年<br><small style="color:#9AA7BC">実績ベース</small></div><div class="bar-track"><div class="bar-fill" style="width:23%">&nbsp;</div></div><div class="bv">47.2億$</div></div>
+        <div class="bar-row"><div class="bl">2026年<br><small style="color:#9AA7BC">予測</small></div><div class="bar-track"><div class="bar-fill" style="width:28%">&nbsp;</div></div><div class="bv">58.4億$</div></div>
+        <div class="bar-row"><div class="bl">2031年<br><small style="color:#9AA7BC">予測</small></div><div class="bar-track"><div class="bar-fill" style="width:100%">&nbsp;</div></div><div class="bv">209.8億$</div></div>
+      </div>
+      <p class="note" style="margin-top:12px">年平均成長率（CAGR）<b>29.15%</b>。用途別はワークフロー／プロセス自動化が25.88%で最大、配備はクラウドが73.56%。</p>
+      <p class="src">出典：Mordor Intelligence「マルチエージェントシステム市場」2026/7公表（ITmedia オルタナティブ・ブログによる紹介）。</p>
+    </div>
+  </div>
+  <div class="foot"><b>03｜なぜ今か</b><span>「賢い単体」から「協働するチーム」へ</span><span class="pageno">03 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 4. BASICS ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Basics</span>
+  <h1 class="title">基本解説：マルチエージェントとは何か</h1>
+  <div class="grid two" style="margin-top:12px;align-items:start">
+   <div class="card">
+     <h3><span class="dot"></span>正式名称と呼称</h3>
+     <ul class="bul">
+       <li><b>マルチエージェントシステム（Multi-Agent System / MAS）</b>／マルチAIエージェント</li>
+       <li>対になる概念は「シングルエージェント」（1体のAIが全工程を担当）</li>
+       <li>関連語：エージェンティックAI（自律的に判断・行動するAI）、オーケストレーション（複数AIの指揮・統制）</li>
+     </ul>
+     <h3 style="margin-top:12px"><span class="dot t"></span>ひとことで言うと</h3>
+     <p>「<b>役割の違うAI（専門家）が、司令塔のもとで仕事を分担し、互いに結果を渡し合って1つのゴールを達成するAIのチーム</b>」。1人のスーパーマンではなく、適材適所のプロジェクトチームをAIで組むイメージ。</p>
+   </div>
+   <div class="card">
+     <h3><span class="dot a"></span>何ができるのか（3つの柱）</h3>
+     <ul class="bul teal">
+       <li><b>分業（専門化）</b>：調査・分析・執筆・検証など、工程ごとに最適なAIを割り当てる</li>
+       <li><b>並行処理</b>：複数エージェントが同時に動き、長い作業を短時間で片付ける</li>
+       <li><b>相互チェック・協調</b>：生成役と検証役を分ける等で、品質と信頼性を高める</li>
+     </ul>
+     <div class="callout" style="margin-top:12px">
+       <h3>身近な例えで言うと</h3>
+       <p>編集部の仕事と同じ。<b>編集長（司令塔）が「取材→執筆→校正→図版」を各担当に振り分け</b>、集まった成果をまとめて1本の記事にする。マルチエージェントは、この分業と統括をAI同士で行う。</p>
+     </div>
+   </div>
+  </div>
+  <div class="foot"><b>04｜基本解説</b><span>適材適所のAIチームを組む</span><span class="pageno">04 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 5. HOW IT WORKS ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">How it works</span>
+  <h1 class="title">仕組みと動作イメージ：5つの連携パターン</h1>
+  <p class="lead">マルチエージェントの「組み方」には定石がある。Anthropicは代表的な<b>5つの連携（コーディネーション）パターン</b>を整理。まず最も単純な型から始め、困りごとに応じて高度化する。</p>
+  <div class="grid two" style="margin-top:12px;align-items:start">
+    <div class="card">
+      <h3><span class="dot"></span>代表的な5パターン</h3>
+      <table class="t" style="box-shadow:none;margin-top:8px">
+        <tbody>
+          <tr><td class="hl">司令塔‑部下<br><small>Orchestrator</small></td><td>司令塔が仕事を分解し専門エージェントへ委譲、結果を統合。<b>まず選ぶべき基本形</b></td></tr>
+          <tr><td class="hl">生成‑検証<br><small>Generator‑Verifier</small></td><td>生成役が作り、検証役が基準で点検・差し戻し。品質が重要な業務向け</td></tr>
+          <tr><td class="hl">エージェントチーム</td><td>複数の常駐メンバーが共有キューから仕事を取り自律処理。独立・長時間の作業向け</td></tr>
+          <tr><td class="hl">メッセージバス</td><td>イベントを配信・購読して連携。後からメンバーを増やしやすい</td></tr>
+          <tr><td class="hl">共有状態</td><td>共有メモ（ストア）を読み書きして協働。司令塔なしで積み上げる</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:10px">
+        <h3><span class="dot t"></span>司令塔‑部下型の流れ（4ステップ）</h3>
+        <div class="flow" style="margin-top:10px">
+          <div class="step"><div class="sn">01</div><h4>計画</h4><p>司令塔がゴールを理解し、サブタスクに分解</p></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="sn">02</div><h4>委譲</h4><p>専門エージェントに指示。複数を並行起動</p></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="sn">03</div><h4>実行</h4><p>各自が自分の文脈で処理し、要点を返す</p></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="sn">04</div><h4>統合</h4><p>司令塔が結果を束ね、最終成果物に</p></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="dot a"></span>設計の鉄則</h3>
+        <p>Anthropicは「<b>動く最も単純な型から始めよ</b>」と提言。最初から複雑な型を組むと、運用・デバッグが難しくなる。司令塔‑部下型を起点に、必要に応じて他パターンへ発展させるのが定石。<span class="tag ana">分析</span></p>
+      </div>
+    </div>
+  </div>
+  <p class="src">出典：Anthropic「Multi-agent coordination patterns」（claude.com）、「How we built our multi-agent research system」（anthropic.com）。</p>
+  <div class="foot"><b>05｜仕組み</b><span>司令塔‑部下型を起点に発展させる</span><span class="pageno">05 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 6. VS SINGLE AGENT ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Comparison</span>
+  <h1 class="title">従来技術との違い・比較</h1>
+  <p class="lead">マルチエージェントは「単体AI」「RPA」「決まった手順の自動化」とどう違うのか。鍵は<b>“自律的な分業と動的な協調”</b>にある。</p>
+  <table class="t" style="margin-top:12px">
+    <thead><tr><th style="width:16%">手法</th><th style="width:18%">処理の進め方</th><th style="width:16%">得意なこと</th><th style="width:14%">分野横断</th><th>マルチエージェントとの違い</th></tr></thead>
+    <tbody>
+      <tr><td class="hl em">マルチエージェント</td><td>複数AIが分担・並行・協調</td><td>複雑・長時間・横断業務</td><td>得意</td><td>—（基準）専門化・並行処理・相互チェックで、単体では難しい業務を回す</td></tr>
+      <tr><td class="hl">単体AI（シングル）</td><td>1体が全工程を逐次処理</td><td>短く明確な単発タスク</td><td>苦手</td><td>文脈が溢れやすく、長く複雑な業務で精度・一貫性が低下しやすい</td></tr>
+      <tr><td class="hl">RPA</td><td>画面操作を記録・再生</td><td>定型の反復作業</td><td>限定的</td><td>決まった手順の模倣。判断・調査・交渉や動的な役割分担はできない</td></tr>
+      <tr><td class="hl">固定ワークフロー</td><td>あらかじめ決めた分岐で処理</td><td>手順が固定の業務</td><td>限定的</td><td>想定外に弱い。マルチエージェントは状況に応じて自律的に段取りを変える</td></tr>
+      <tr><td class="hl">A2A / MCP</td><td>連携の“共通規格”</td><td>エージェント間・ツール接続</td><td>可能</td><td>マルチエージェントを<b>実現する土台（プロトコル）</b>。競合ではなく補完関係</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><span class="tag ana">分析</span> マルチエージェントの本質は「<b>1体に全部やらせない</b>」こと。専門化で各AIの文脈を軽く保ち、並行処理で速く、相互チェックで確かにする。実測でも、司令塔＋複数部下の構成が単体を大きく上回る（次ページ以降）。</p>
+  <div class="foot"><b>06｜従来との違い</b><span>単体の限界を“分業と協調”で超える</span><span class="pageno">06 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 7. RELATED ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">Related concepts</span>
+  <h1 class="title">関連技術・ツールとの関係性</h1>
+  <div class="grid two" style="margin-top:12px;align-items:start">
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3><span class="dot"></span>エージェンティックAI</h3><p>自律的に目標を立て、ツールを使い、行動するAIの総称。<b>マルチエージェントは「エージェンティックAIを複数つないだ発展形」</b>。1体の自律AIが土台、それを束ねるのがマルチエージェント。</p></div>
+      <div class="card" style="margin-bottom:10px"><h3><span class="dot t"></span>MCP（Model Context Protocol）</h3><p>Anthropic発。各エージェントに<b>ツール・データへの接続</b>を与える「縦」の標準。各エージェントが内部でMCPを使い、外部とA2Aで話すのが典型構成。</p></div>
+      <div class="card"><h3><span class="dot a"></span>A2A（Agent2Agent）</h3><p>Google発・Linux Foundation管理の<b>エージェント間連携</b>の「横」の標準。異なるベンダー製エージェントを協働させる共通言語。マルチエージェントを社外にも広げる土台。<span class="tag fact">事実</span></p></div>
+    </div>
+    <div class="card" style="height:100%">
+      <h3><span class="dot"></span>レイヤーの地図（3層構造）</h3>
+      <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+        <div class="node teal">マルチエージェント ─ AIの「チーム」<br><span style="font-weight:500;font-size:11px;color:var(--muted)">司令塔＋専門エージェントの分業・協調（本レポートの主役）</span></div>
+        <div style="text-align:center;color:#B9C6DB">▲ 連携は A2A が担う ▼</div>
+        <div class="node">各AIエージェント（LLM＋役割）<br><span style="font-weight:500;font-size:11px;color:var(--muted)">広告運用／SEO／解析／制作 など</span></div>
+        <div style="text-align:center;color:#B9C6DB">▲ 道具は MCP でつなぐ ▼</div>
+        <div class="node sub">ツール・データ<br><span style="font-weight:500;font-size:11px">GA4・広告API・DB・社内ナレッジ 等</span></div>
+      </div>
+      <p class="note" style="margin-top:12px">マルチエージェントは「設計思想・構成」、A2A/MCPは「それを実現する配線規格」。3つを合わせて初めて“AIチーム”が動く。</p>
+    </div>
+  </div>
+  <div class="foot"><b>07｜関連概念</b><span>構成＝マルチエージェント／配線＝A2A・MCP</span><span class="pageno">07 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 8. PLAYERS OVERVIEW ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Players</span>
+  <h1 class="title">主要プレイヤーの動向：フレームワーク乱立から正式版（GA）へ</h1>
+  <p class="lead">マルチエージェントは「開発フレームワーク」の競争が主戦場。2025〜2026年に主要各社が<b>正式版を出し、PoCから本番運用へ</b>移った。</p>
+  <div class="road" style="margin-top:12px">
+    <div class="axis"></div>
+    <div class="ri"><div class="rt">2024〜2025 — OSSフレームワーク乱立期</div><div class="rb">LangGraph（LangChain）・CrewAI・AutoGen（Microsoft）などが登場。開発者コミュニティでマルチエージェント構築が一気に広がる。</div></div>
+    <div class="ri"><div class="rt">2025 — クラウド大手が“公式SDK”で参入</div><div class="rb">OpenAIが Agents SDK（軽量な委譲・ハンドオフ）を、GoogleがAgent Development Kit（ADK）を公開。各社が自社モデル基盤に統合。</div></div>
+    <div class="ri t2"><div class="rt">2026年4月3日 — Microsoft Agent Framework v1.0（GA）</div><div class="rb">AutoGenとSemantic Kernelを統合した正式版。sequential/concurrent/handoff/group chat/Magentic-One の各連携パターンを標準装備。AutoGenは新機能停止し移行へ。<span class="tag fact">事実</span></div></div>
+    <div class="ri t2"><div class="rt">2026 — 連携標準（A2A v1.0）と統制基盤の整備</div><div class="rb">ベンダー横断のタスク委譲を可能にするA2Aが安定版に。Microsoftは Copilot Studio のマルチエージェント統制や Agent Governance Toolkit を投入。焦点は「作る」から「束ねて統制する」へ。</div></div>
+  </div>
+  <p class="src">出典：Microsoft Agent Framework blog（2026/4/3）、LangChain「The best AI agent frameworks in 2026」、ITmedia オルタナティブ・ブログ（2026/8）。</p>
+  <div class="foot"><b>08｜主要プレイヤー</b><span>フレームワーク乱立から統制基盤へ</span><span class="pageno">08 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 9. FRAMEWORK COMPARISON ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Competitive landscape</span>
+  <h1 class="title">主要フレームワーク比較（2026年）</h1>
+  <table class="t" style="margin-top:12px">
+    <thead><tr><th style="width:17%">フレームワーク</th><th style="width:12%">提供元</th><th style="width:28%">特徴・連携スタイル</th><th>向いている用途</th></tr></thead>
+    <tbody>
+      <tr><td class="hl em">LangGraph</td><td>LangChain</td><td>状態・ループを細かく制御するグラフ型。永続化・人の承認（HITL）を組込み可</td><td>工程や状態を厳密に管理したい複雑な業務。作り込み志向</td></tr>
+      <tr><td class="hl em">CrewAI</td><td>crewAI社</td><td>役割（ペルソナ）を与えた「クルー」を組む。直感的で素早い</td><td>役割分担型の試作を速く作る（調査・記事制作・振り分け等）</td></tr>
+      <tr><td class="hl em">Microsoft Agent Framework</td><td>Microsoft</td><td>AutoGen＋Semantic Kernelの統合後継。会話型＋グラフ型。GA済</td><td>Azure/.NET等Microsoft基盤の企業。AutoGenからの移行先</td></tr>
+      <tr><td class="hl em">OpenAI Agents SDK</td><td>OpenAI</td><td>軽量・低抽象。ハンドオフ（委譲）の仕組みが明快</td><td>範囲を絞ったアシスタント、OpenAIモデル中心の委譲業務</td></tr>
+      <tr><td class="hl em">Google ADK</td><td>Google</td><td>全部入りの実行基盤。セッション管理・デバッグUI・CLI内蔵</td><td>GCPネイティブ（Cloud Run/Vertex AI）で動かすチーム</td></tr>
+      <tr><td class="hl em">Claude Agent SDK</td><td>Anthropic</td><td>司令塔‑部下（サブエージェント）型。長時間・調査系に実績</td><td>調査・分析・コーディング支援など自律エージェント構築</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><span class="tag ana">分析</span> 構図は「OSS発で柔軟なLangGraph/CrewAI」「自社クラウドに統合するMicrosoft/Google/OpenAI/Anthropic」。選定は<b>既存の技術スタック（どのクラウド・言語か）と、制御の細かさ vs 開発スピードのどちらを取るか</b>で決まる。単一の勝者ではなく“適材適所”。</p>
+  <div class="foot"><b>09｜フレームワーク比較</b><span>スタックと「制御 vs 速さ」で選ぶ</span><span class="pageno">09 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 10. DOMESTIC ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">Japan</span>
+  <h1 class="title">国内企業の導入・活用動向</h1>
+  <div class="grid two" style="margin-top:12px;align-items:start">
+   <div>
+     <div class="card" style="margin-bottom:10px"><h3><span class="dot"></span>国内で確認できる動き</h3>
+       <ul class="bul">
+         <li>各クラウド大手の日本法人経由で、<b>マルチエージェント対応機能（Azure AI Foundry／Vertex AI／Bedrock 等）が国内提供</b>され、構築に利用可能 <span class="tag fact">事実</span></li>
+         <li>国内SIer・AI企業が「マルチエージェント基盤構築」「エージェント統制（ガバナンス）」を掲げて支援メニューを拡充 <span class="tag ana">分析</span></li>
+         <li>国内メディアの解説・事例紹介が急増し、2026年は「PoCから本番運用への移行期」と位置づける論調が主流</li>
+       </ul>
+     </div>
+     <div class="card"><h3><span class="dot a"></span>現時点での注意点</h3><p>個社名での<b>大規模な本番導入事例の一次情報（公式発表）は、調査時点で限定的</b>。多くは社内業務（問い合わせ対応・レポート生成・開発支援）での部分適用やPoC段階。<b>具体的な数値付きの個社事例は確認できず</b>、今後の公表待ち。<span class="tag risk">留意</span></p></div>
+   </div>
+   <div class="card" style="height:100%">
+     <h3><span class="dot t"></span>国内で先行が想定される領域</h3>
+     <table class="t" style="margin-top:8px;box-shadow:none">
+       <thead><tr><th>領域</th><th>マルチエージェント活用の方向性</th></tr></thead>
+       <tbody>
+         <tr><td class="hl">カスタマーサポート</td><td>一次対応・調査・エスカレーションを分担</td></tr>
+         <tr><td class="hl">社内ナレッジ・DX</td><td>文書検索・要約・申請処理の自動化</td></tr>
+         <tr><td class="hl">ソフト開発</td><td>設計・実装・テストのエージェント分業</td></tr>
+         <tr><td class="hl">広告・マーケ</td><td>運用・制作・解析エージェントの連携（＝当社領域）</td></tr>
+       </tbody>
+     </table>
+     <div class="callout" style="margin-top:12px"><h3>示唆</h3><p>国内は<b>「基盤は揃ったが、業務に落とし込む実装はこれから」</b>の段階。早く“動く成果”を見せられる支援者に先行者利益がある。</p></div>
+   </div>
+  </div>
+  <div class="foot"><b>10｜国内動向</b><span>基盤は到来、業務実装はこれから</span><span class="pageno">10 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 11. OVERSEAS CASES ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Overseas cases</span>
+  <h1 class="title">海外企業の導入・活用事例</h1>
+  <div class="grid three" style="margin-top:14px">
+    <div class="card"><h3><span class="dot"></span>Anthropic：調査システム</h3><p>司令塔＋複数部下の構成が、単体のClaude Opus 4を<b>社内評価で90.2%上回った</b>。並行処理で複雑な調査の所要時間を最大90%短縮。<span class="tag fact">事実</span></p></div>
+    <div class="card"><h3><span class="dot t"></span>Microsoft：業務アプリ統合</h3><p>Copilot Studio でマルチエージェントのオーケストレーションを提供。承認フロー・コード検証など<b>限定領域から段階導入</b>する企業が増加。</p></div>
+    <div class="card"><h3><span class="dot a"></span>ソフト開発の自動化</h3><p>設計・実装・テスト・レビューを別エージェントが分担する「AI開発チーム」型が普及。生成役と検証役を分け品質を担保。</p></div>
+    <div class="card"><h3><span class="dot g"></span>カスタマーサポート</h3><p>一次対応・調査・手続きを複数エージェントで分担し、解決率と対応速度を改善。規制の緩い定型領域から本番化。</p></div>
+    <div class="card"><h3><span class="dot"></span>金融・保険・IT運用</h3><p>審査補助・問い合わせ・インシデント対応などで、決定論的な制御とLLM推論を併用した慎重な本番適用が進む。</p></div>
+    <div class="card"><h3><span class="dot r"></span>共通する教訓</h3><p>いずれも「<b>司令塔の指示設計（プロンプト）が成否を分ける</b>」。役割と範囲を明確にしないと、重複・抜け漏れ・コスト増が起きる。</p></div>
+  </div>
+  <p class="note">共通点：規制リスクの低い定型・調査系から着手し、生成‑検証などで品質を担保しつつ、段階的に基幹業務へ広げている。</p>
+  <p class="src">出典：Anthropic Engineering（2025）、Microsoft Agent Framework blog・ITmedia（2026）。個別企業名・数値は各社公表範囲に基づく。</p>
+  <div class="foot"><b>11｜海外事例</b><span>定型・調査系から品質担保して本番へ</span><span class="pageno">11 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 12. INDUSTRY AFFINITY ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">Affinity</span>
+  <h1 class="title">業界・業種別の親和性分析</h1>
+  <p class="lead">マルチエージェントが効くのは、<b>①業務が複数工程・複数システムにまたがる ②調査や判断の繰り返しが多い ③並行処理で時短効果が大きい</b>領域。<span class="tag ana">分析</span></p>
+  <table class="matrix" style="margin-top:12px">
+    <thead><tr><th style="width:20%"></th><th>工程・部門横断</th><th>調査/反復業務量</th><th>並行処理の効果</th><th>データ/規制の繊細さ</th><th>親和性</th></tr></thead>
+    <tbody>
+      <tr><td class="rh">広告・マーケティング支援</td><td><div class="cell lv5">高</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv2">低</div></td><td><div class="cell lv5">◎ 最適</div></td></tr>
+      <tr><td class="rh">ソフト開発・IT運用</td><td><div class="cell lv5">高</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv4">やや高</div></td><td><div class="cell lv3">中</div></td><td><div class="cell lv5">◎ 最適</div></td></tr>
+      <tr><td class="rh">カスタマーサポート・BPO</td><td><div class="cell lv4">やや高</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv4">やや高</div></td><td><div class="cell lv3">中</div></td><td><div class="cell lv5">◎ 最適</div></td></tr>
+      <tr><td class="rh">金融・保険・フィンテック</td><td><div class="cell lv5">高</div></td><td><div class="cell lv4">高</div></td><td><div class="cell lv3">中</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv4">○ 有望</div></td></tr>
+      <tr><td class="rh">製造・物流・SCM</td><td><div class="cell lv5">高</div></td><td><div class="cell lv4">高</div></td><td><div class="cell lv4">やや高</div></td><td><div class="cell lv3">中</div></td><td><div class="cell lv4">○ 有望</div></td></tr>
+      <tr><td class="rh">公共・医療</td><td><div class="cell lv4">やや高</div></td><td><div class="cell lv3">中</div></td><td><div class="cell lv3">中</div></td><td><div class="cell lv5">高</div></td><td><div class="cell lv3">△ 条件付</div></td></tr>
+    </tbody>
+  </table>
+  <p class="note">広告・マーケ領域は、媒体・解析・CRM・制作など<b>複数ツールと専門タスクをまたぎ、調査・改善の反復が多く、規制リスクが相対的に低い</b>。マルチエージェントと非常に相性が良い。＝当社の主戦場。</p>
+  <div class="foot"><b>12｜業界親和性</b><span>横断・反復・並行の効く領域ほど有利</span><span class="pageno">12 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 13. PROJECT APPLICATION ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Use cases</span>
+  <h1 class="title">具体的な案件・プロジェクトへの適用例</h1>
+  <div class="grid two" style="margin-top:12px;align-items:start">
+   <div class="card"><h3><span class="dot"></span>案件例A：統合マーケ運用の“AIチーム”化</h3>
+     <p><b>課題</b>：広告・SEO・解析・レポートが別々の担当・ツールで分断。<br><b>支援</b>：司令塔エージェントの下に運用・解析・制作エージェントを置き、「異常検知→原因分析→改善案→レポート」を自動で引き継ぐチームを構築。</p>
+     <p style="margin-top:5px"><b>KPI</b>：運用工数削減率、改善サイクル日数、レポート自動化率。</p>
+   </div>
+   <div class="card"><h3><span class="dot t"></span>案件例B：常時稼働の競合・市場監視</h3>
+     <p><b>課題</b>：競合の広告・LP・検索露出の変化を追えない。<br><b>支援</b>：監視エージェントが変化を検知→分析エージェントへ委譲→示唆を生成→意思決定者へ連携、を常駐で回す。並行処理で広範囲をカバー。</p>
+     <p style="margin-top:5px"><b>KPI</b>：検知リードタイム、示唆の採用率、施策反映速度。</p>
+   </div>
+   <div class="card"><h3><span class="dot a"></span>案件例C：コンテンツ量産の制作ライン化</h3>
+     <p><b>課題</b>：記事・LP制作が属人的で量産できない。<br><b>支援</b>：調査→構成→執筆→校正→図版の各工程をエージェント分業にし、生成‑検証型で品質を担保。編集者は最終判断に集中。</p>
+     <p style="margin-top:5px"><b>KPI</b>：制作リードタイム、本数、修正回数、品質スコア。</p>
+   </div>
+   <div class="card"><h3><span class="dot g"></span>案件例D：顧客社内の業務自動化基盤</h3>
+     <p><b>課題</b>：部署ごとにAIを入れたが連携せず効果が限定的。<br><b>支援</b>：問い合わせ・申請・レポートなどの業務をマルチエージェントで自動化。統制（ガバナンス）・監査ログの設計までセットで提供。</p>
+     <p style="margin-top:5px"><b>KPI</b>：自動化業務数、処理時間削減、全社利用率。</p>
+   </div>
+  </div>
+  <p class="note"><span class="tag ana">分析</span> いずれも当社の既存サービス（広告・SEO/LLMO・Web制作・解析）と地続き。違いは「個別施策の受託」ではなく「<b>専門エージェントを連携させ、業務の流れごと自動化する</b>」点。</p>
+  <div class="foot"><b>13｜適用例</b><span>施策の受託から“業務フローの自動化”へ</span><span class="pageno">13 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 14. MARKETING USE ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">Marketing / Ad / Web</span>
+  <h1 class="title">マーケティング・広告・Web領域での活用可能性</h1>
+  <p class="lead">当社の強み（運用型広告・SEO/LLMO・Web制作・データ解析）× マルチエージェント＝<b>分断された業務を1本の自動フローに束ねる</b>。</p>
+  <div class="grid three" style="margin-top:12px">
+    <div class="card"><h3><span class="dot"></span>市場・競合調査</h3><p>監視・収集・分析の各エージェントが並行稼働。常時アップデートされる調査基盤に。</p></div>
+    <div class="card"><h3><span class="dot"></span>広告運用・クリエイティブ</h3><p>入札調整・検索語句精査・クリエイティブ生成・検証の各役を分担し、改善案を自動で回す。</p></div>
+    <div class="card"><h3><span class="dot"></span>SEO・AIO・LLMO対策</h3><p>AI検索での露出監視→コンテンツ改善→構造化データ更新を工程ごとに分担して引き継ぐ。</p></div>
+    <div class="card"><h3><span class="dot t"></span>コンテンツ・記事制作</h3><p>調査→構成→執筆→校正を分業し、生成‑検証で品質と量産を両立。</p></div>
+    <div class="card"><h3><span class="dot t"></span>Web制作・CRO</h3><p>行動データ解析エージェントとLP改善エージェントを連携し、継続的に最適化。</p></div>
+    <div class="card"><h3><span class="dot t"></span>CRM・営業支援・レポート</h3><p>リードスコアリング・商談支援・月次レポート生成を横断で自動化。</p></div>
+  </div>
+  <div class="callout" style="margin-top:12px"><h3>“新サービス”としての核心</h3><p>これまで提供しづらかったのは、<b>「個別施策の受託」ではなく「複数の専門エージェントを連携させ、顧客の業務フローごと自動で回す運用基盤」</b>。マルチエージェントは、当社が持つ多数のAIスキルを“1つの運用チーム”に束ねる設計図になる。これは単発の制作・運用では代替できない付加価値。<span class="tag ana">分析</span></p></div>
+  <div class="foot"><b>14｜マーケ活用</b><span>既存の強み × AIチーム化</span><span class="pageno">14 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 15. BEFORE / AFTER ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Before / After</span>
+  <h1 class="title">業務プロセスの変化・自動化の可能性</h1>
+  <p class="lead">マーケ支援の提供形態が「個別ツール・個別施策の寄せ集め」から「<b>連携して動くAIチーム</b>」へ変わる。<span class="tag ana">分析</span></p>
+  <div class="ba" style="margin-top:16px">
+    <div class="col before">
+      <h4>BEFORE ─ 単体AI／個別ツールの時代</h4>
+      <ul>
+        <li>広告・SEO・解析・制作のAIが別々で連携しない</li>
+        <li>担当者が手で情報を転記・引き継ぎ</li>
+        <li>1体のAIに詰め込み、複雑な業務で精度が低下</li>
+        <li>調査・分析が逐次処理で時間がかかる</li>
+        <li>ノウハウが属人化し、再利用しにくい</li>
+      </ul>
+    </div>
+    <div class="mid">→</div>
+    <div class="col after">
+      <h4>AFTER ─ マルチエージェントの時代</h4>
+      <ul>
+        <li>専門エージェントが分担・並行処理・協調</li>
+        <li>検知→分析→改善→報告が人手を介さず流れる</li>
+        <li>工程ごとに最適なAIを割り当て、精度が向上</li>
+        <li>並行処理で調査・分析を大幅に時短</li>
+        <li>連携フロー（チーム構成）が“資産”として蓄積・再利用できる</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid three" style="margin-top:14px">
+    <div class="card"><h3><span class="dot g"></span>社内業務の効率化</h3><p>既存のマーケ系AIスキルを司令塔の下に束ね、調査・レポート・制作の引き継ぎを自動化。</p></div>
+    <div class="card"><h3><span class="dot"></span>顧客への提供価値</h3><p>「ツール導入」から「連携して成果を出す運用基盤の構築・運用」へ。関係が深く・長くなる。</p></div>
+    <div class="card"><h3><span class="dot t"></span>収益モデルの変化</h3><p>スポット受託＋基盤構築フィー＋月額運用（継続課金）。LTV向上と安定収益へ。</p></div>
+  </div>
+  <div class="foot"><b>15｜Before/After</b><span>個別ツールから“AIチーム”へ</span><span class="pageno">15 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 16. MERIT / RISK ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Merit &amp; Risk</span>
+  <h1 class="title">導入メリット・課題・リスク</h1>
+  <div class="grid three" style="margin-top:14px">
+    <div class="card" style="border-top:3px solid var(--green)"><h3><span class="dot g"></span>メリット</h3>
+      <ul class="bul teal">
+        <li>専門化で各AIの精度・一貫性が上がる</li>
+        <li>並行処理で複雑な業務を大幅に時短</li>
+        <li>生成‑検証など相互チェックで品質を担保</li>
+        <li>単体では不可能な横断業務を自動化できる</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--amber)"><h3><span class="dot a"></span>課題（コスト・運用）</h3>
+      <ul class="bul">
+        <li><b>推論コスト増</b>：マルチエージェントはチャットの約15倍のトークンを消費（Anthropic）。高付加価値業務に絞る必要</li>
+        <li>各エージェントが「管理対象」化し運用が複雑</li>
+        <li>状態管理・分散設計ができる人材が不足</li>
+        <li>共有文脈が必要な業務（多くのコーディング等）には不向きな場合も</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--red)"><h3><span class="dot r"></span>リスク</h3>
+      <ul class="bul">
+        <li>判断の追跡可能性（監査性）・ガバナンスの確保が難しい。規制産業では特に重要</li>
+        <li>権限委譲が広がりすぎる／暴走・無限ループでコストを浪費</li>
+        <li>弱いエージェントは束ねても賢くならない</li>
+        <li>相互運用標準が未成熟で、ベンダー間連携に摩擦</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:14px"><h3>対応方針（当社の場合）</h3><p>①まず「2〜3エージェントの司令塔‑部下型」から始め、過剰設計を避ける。②決定論的な制御（ルール・承認フロー）とLLM推論を併用し、暴走とコスト浪費を抑える。③監査ログ・権限最小化・停止条件をセキュリティ標準として最初から組み込む。<span class="tag ana">分析</span></p></div>
+  <p class="src">トークン倍率の出典：Anthropic「How we built our multi-agent research system」。コスト・人材・ガバナンスの論点はMordor Intelligence／ITmedia（2026/8）。</p>
+  <div class="foot"><b>16｜メリット・リスク</b><span>“高コスト前提・統制込み”の設計が鍵</span><span class="pageno">16 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 17. 1 YEAR ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker teal">Outlook · 1 year</span>
+  <h1 class="title">今後1年の技術・市場動向</h1>
+  <div class="grid two" style="margin-top:12px;align-items:start">
+   <div class="card"><h3><span class="dot"></span>確認できる事実・計画 <span class="tag fact">事実</span></h3>
+     <ul class="bul">
+       <li>Microsoft Agent Framework v1.0（2026/4 GA）など、主要フレームワークが正式版・長期サポートへ</li>
+       <li>連携標準A2Aが安定版となり、ベンダー横断のタスク委譲が実用段階に</li>
+       <li>各社が「エージェント統制（ガバナンス）」ツールを投入し、本番運用の土台が整備</li>
+       <li>市場はCAGR29%超で拡大（2026年58.4億ドル予測）</li>
+     </ul>
+   </div>
+   <div class="card"><h3><span class="dot a"></span>想定される変化（分析） <span class="tag pred">予測</span></h3>
+     <ul class="bul teal">
+       <li>国内でも「PoCから本番運用へ」の移行が加速し、公表事例が増える</li>
+       <li>競争の焦点が「個別エージェント作成」から「全社を束ねる統制基盤」へ移る</li>
+       <li>推論コスト最適化（モデル使い分け・キャッシュ）がノウハウ化</li>
+       <li>マーケ領域では調査・運用・制作の“AIチーム化”提案が一般化</li>
+     </ul>
+   </div>
+  </div>
+  <div class="callout" style="margin-top:12px"><h3>当社にとっての1年</h3><p>“様子見”ではなく、<b>自社のマーケ系AIスキルを司令塔の下に束ねた「動くデモ」を1つ作る1年</b>にすべき。社内PoCで型（チーム構成・統制ルール）を確立できれば、国内で希少な「マルチエージェント運用を実装できるマーケ支援パートナー」として差別化できる。</p></div>
+  <p class="src">予測は本レポートの分析であり、確定情報ではない。確認できる計画と明確に区別して記載。</p>
+  <div class="foot"><b>17｜今後1年</b><span>社内PoCで“型”を作る年</span><span class="pageno">17 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 18. 3 YEARS ROADMAP ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Outlook · 3 years</span>
+  <h1 class="title">今後3年の技術・市場展望</h1>
+  <div class="road" style="margin-top:12px">
+    <div class="axis"></div>
+    <div class="ri"><div class="rt">〜1年：本番運用と統制基盤の整備</div><div class="rb">フレームワークと連携標準が成熟。企業は監査・ガバナンスを整えつつ、限定領域から本番適用を広げる。<span class="tag pred">予測</span></div></div>
+    <div class="ri t2"><div class="rt">1〜2年：全社オーケストレーションの一般化</div><div class="rb">部署ごとのエージェントを横断管理する「統制プレーン」が標準装備に。推論コスト最適化が進み、適用業務の範囲が拡大する。</div></div>
+    <div class="ri t2"><div class="rt">2〜3年：企業間エージェント連携（B2B）の立ち上がり</div><div class="rb">A2A等により、自社のエージェントチームが取引先・顧客のエージェントと協働。価値は「どれだけ良い連携網に組み込まれているか」に移る。<span class="tag risk">留意</span>標準分裂・セキュリティ事故のリスクは残る。</div></div>
+  </div>
+  <div class="grid two" style="margin-top:12px">
+    <div class="card"><h3><span class="dot"></span>関連技術との融合</h3><p>マルチエージェント（構成）＋A2A（連携）＋MCP（ツール接続）＋ID・権限委譲の標準が揃い、「AIチームが安全に業務・取引を回す基盤」へ。人の役割は「どの連携・どの業務に価値があるかを設計する力」へ。<span class="tag ana">分析</span></p></div>
+    <div class="card"><h3><span class="dot t"></span>ビジネスモデルへの影響</h3><p>マーケ支援は「施策を売る」から「<b>連携して成果を生むAI運用チームを作り・統制・運用する</b>」へ。継続課金と高いLTVの事業構造に移行しうる。</p></div>
+  </div>
+  <div class="foot"><b>18｜今後3年</b><span>全社統制、そして企業間連携へ</span><span class="pageno">18 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 19. SELF APPLICATION / PRIORITY ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">For Digital Identity</span>
+  <h1 class="title">自社への活用提案と事業化の優先順位</h1>
+  <div class="grid two" style="margin-top:10px;align-items:start">
+   <div>
+     <table class="t"><thead><tr><th>施策</th><th>内容</th><th>優先</th></tr></thead>
+     <tbody>
+       <tr><td class="hl">社内業務</td><td>既存のマーケ系AIスキルを司令塔‑部下型で束ね、調査→分析→レポートの引き継ぎを自動化</td><td class="em">即着手</td></tr>
+       <tr><td class="hl">提案メニュー化</td><td>「マルチエージェント運用プラン（基盤構築＋統制設計＋月額運用）」を広告/SEO/CROに追加</td><td class="em">短期</td></tr>
+       <tr><td class="hl">PoC案件</td><td>既存優良顧客1社で「業務フロー自動化」の実績と数値を1件作る</td><td class="em">短期</td></tr>
+       <tr><td class="hl">新規事業</td><td>顧客社内向け「AIエージェント統制・運用」支援をサービス化</td><td>中期</td></tr>
+     </tbody></table>
+     <div class="callout" style="margin-top:11px"><h3>収益化の方法</h3><p>①基盤構築フィー＋②月額運用・統制（継続課金）＋③成果連動。チーム構成をテンプレ化して再利用し粗利を確保。</p></div>
+   </div>
+   <div>
+     <div class="pmap">
+       <div class="ax" style="left:50%;bottom:6px;transform:translateX(-50%)">実現性（自社の近さ）→ 高</div>
+       <div class="ax" style="left:8px;top:50%;transform:rotate(-90deg);transform-origin:left">事業インパクト → 大</div>
+       <div class="ql" style="left:12px;top:8px">投資検討</div>
+       <div class="ql" style="right:12px;top:8px">最優先</div>
+       <div style="position:absolute;left:50%;top:8%;bottom:8%;width:1px;background:var(--line)"></div>
+       <div style="position:absolute;top:50%;left:8%;right:8%;height:1px;background:var(--line)"></div>
+       <div class="bub navy" style="left:72%;top:26%">顧客PoCで<br>自動化実績づくり</div>
+       <div class="bub" style="left:80%;top:52%">マルチエージェント<br>運用プラン化</div>
+       <div class="bub t" style="left:30%;top:28%">エージェント統制<br>支援の事業化</div>
+       <div class="bub g" style="left:66%;top:76%">社内業務の<br>AIチーム化</div>
+       <div class="bub a" style="left:26%;top:70%">専任人材の<br>育成・体制</div>
+     </div>
+     <p class="src">優先順位マップは本レポートの分析に基づく位置づけ（定性評価）。</p>
+   </div>
+  </div>
+  <div class="foot"><b>19｜自社への提案</b><span>社内チーム化→運用プラン→顧客PoC→事業化</span><span class="pageno">19 / 20</span></div>
+ </div>
+</section>
+
+<!-- ============ 20. SUMMARY / SOURCES ============ -->
+<section class="slide">
+ <div class="pad">
+  <span class="kicker">Summary &amp; Next actions</span>
+  <h1 class="title">総括・優先アクション・参考資料</h1>
+  <div class="grid two" style="margin-top:10px;align-items:start">
+   <div class="card"><h3><span class="dot"></span>総括</h3>
+     <p>マルチエージェントは単なる新技術ではなく、「<b>AIを“役割分担するチーム”として業務に組み込むアーキテクチャ</b>」。2026年に主要フレームワークがGA化し、市場はCAGR29%超で拡大、PoCから本番運用への移行が本格化した。専門化・並行処理・相互チェックで単体AIの限界を超える一方、<b>推論コスト・運用負荷・ガバナンス</b>が実装の鍵。広告・マーケ領域は横断・反復・並行が多く、特に相性が良い。</p>
+     <h3 style="margin-top:10px"><span class="dot g"></span>優先アクション（90日）</h3>
+     <ul class="bul teal">
+       <li>① 社内のマーケAIスキルを司令塔‑部下型で束ねる小規模デモを作る（即）</li>
+       <li>② 「マルチエージェント運用プラン」の提案メニュー・見積雛形を作成</li>
+       <li>③ 優良顧客1社にPoCを提案し、業務自動化の事例を1件作る</li>
+       <li>④ 統制標準（監査ログ・権限最小化・停止条件・コスト上限）を内部ルール化</li>
+     </ul>
+   </div>
+   <div class="card"><h3><span class="dot a"></span>主な参考資料（出典）</h3>
+     <ul class="bul" style="font-size:11.2px">
+       <li>Mordor Intelligence「マルチエージェントシステム市場」2026/7（ITmedia オルタナティブ・ブログ 2026/8 紹介）</li>
+       <li>Anthropic「How we built our multi-agent research system」2025</li>
+       <li>Anthropic「Multi-agent coordination patterns」（claude.com）</li>
+       <li>Microsoft「Microsoft Agent Framework version 1.0」2026/4/3</li>
+       <li>LangChain「The best AI agent frameworks in 2026」</li>
+       <li>各種フレームワーク比較（Sim AI、DEV Community、dexity 等 2026）</li>
+       <li>国内解説・事例（ITmedia、各AI企業メディア 2026）</li>
+     </ul>
+     <p class="src">調査時点：2026年12月。数値・日付は各社発表時点のもの。将来予測は本レポートの分析（確定情報ではない）。国内個社の大規模本番事例の数値付き一次情報は調査時点で確認できず。重要項目は上記出典で検証可能。</p>
+   </div>
+  </div>
+  <div class="foot"><b>20｜総括</b><span>Digital Identity Inc. ／ AI推進室</span><span class="pageno">20 / 20</span></div>
+ </div>
+</section>
+
+</div><!-- /deck -->
+
+<div class="hint">← → キーで移動／Pで印刷・PDF</div>
+<nav class="nav">
+  <button id="prev" aria-label="前へ">‹</button>
+  <span class="counter" id="counter">01 / 20</span>
+  <button id="next" aria-label="次へ">›</button>
+  <select id="jump" aria-label="ページ移動"></select>
+</nav>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var i=0, n=slides.length;
+  var counter=document.getElementById('counter');
+  var jump=document.getElementById('jump');
+  var progress=document.getElementById('progress');
+  var titles=["表紙","エグゼクティブサマリー","なぜ今か","基本解説","仕組み(5パターン)","従来との違い","関連概念","主要プレイヤー","フレームワーク比較","国内動向","海外事例","業界親和性","適用例","マーケ活用","Before/After","メリット・リスク","今後1年","今後3年","自社提案","総括・出典"];
+  titles.forEach(function(t,k){var o=document.createElement('option');o.value=k;o.text=(k+1)+'. '+t;jump.appendChild(o);});
+  function pad(x){return (x<9?'0':'')+(x+1);}
+  function show(k){
+    i=Math.max(0,Math.min(n-1,k));
+    slides.forEach(function(s,idx){s.classList.toggle('active',idx===i);});
+    counter.textContent=pad(i)+' / '+n;
+    jump.value=i;
+    progress.style.width=((i+1)/n*100)+'%';
+    window.scrollTo(0,0);
+  }
+  document.getElementById('prev').onclick=function(){show(i-1);};
+  document.getElementById('next').onclick=function(){show(i+1);};
+  jump.onchange=function(){show(parseInt(jump.value,10));};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'){show(i+1);}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){show(i-1);}
+    else if(e.key==='Home'){show(0);}
+    else if(e.key==='End'){show(n-1);}
+    else if(e.key==='p'||e.key==='P'){window.print();}
+  });
+  show(0);
+})();
+</script>
+</body>
+</html>

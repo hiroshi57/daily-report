@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lean 4 徹底解説 ― AI時代の「数学的保証」をビジネスに</title>
+<style>
+  :root{
+    --bg:#0e1626;
+    --bg2:#132033;
+    --ink:#1a2233;
+    --paper:#ffffff;
+    --accent:#2f6df6;
+    --accent2:#16b8a6;
+    --accent3:#f5a623;
+    --danger:#e2563b;
+    --muted:#6b7890;
+    --line:#dfe5ee;
+    --soft:#f3f6fb;
+    --soft2:#eaf0fb;
+    --good:#1f9d6b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{background:#060a12;font-family:"Helvetica Neue","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;}
+  .deck{width:100%;}
+  .slide{
+    position:relative;
+    width:1280px;height:720px;
+    margin:26px auto;
+    background:var(--paper);
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+    display:flex;flex-direction:column;
+  }
+  /* header band */
+  .s-head{
+    padding:30px 56px 14px 56px;
+    position:relative;
+  }
+  .s-kicker{
+    display:inline-block;font-size:13px;letter-spacing:.14em;font-weight:700;
+    color:var(--accent);text-transform:uppercase;margin-bottom:8px;
+  }
+  .s-title{font-size:33px;font-weight:800;line-height:1.22;color:var(--ink);letter-spacing:.01em;}
+  .s-sub{font-size:15.5px;color:var(--muted);margin-top:8px;font-weight:500;line-height:1.5;}
+  .s-body{flex:1;padding:6px 56px 20px 56px;overflow:hidden;}
+  .s-foot{
+    position:absolute;bottom:0;left:0;right:0;height:40px;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 56px;font-size:11.5px;color:#9aa6ba;
+    border-top:1px solid var(--line);background:#fbfcfe;
+  }
+  .s-foot .brand{font-weight:700;color:var(--accent);letter-spacing:.04em;}
+  .accentbar{position:absolute;top:0;left:0;width:8px;height:100%;background:linear-gradient(180deg,var(--accent),var(--accent2));}
+  .s-title-wrap{padding-left:14px;border-left:0;}
+
+  /* cover */
+  .cover{background:radial-gradient(1200px 600px at 78% -10%,rgba(47,109,246,.35),transparent 60%),radial-gradient(900px 500px at 10% 120%,rgba(22,184,166,.28),transparent 55%),linear-gradient(135deg,#0e1626,#15263f);color:#fff;justify-content:center;}
+  .cover .in{padding:0 70px;}
+  .cover .eyebrow{font-size:14px;letter-spacing:.24em;color:#8fb5ff;font-weight:700;margin-bottom:22px;}
+  .cover h1{font-size:58px;line-height:1.14;font-weight:800;letter-spacing:.01em;}
+  .cover h1 .hl{color:#5fe3cf;}
+  .cover .lead{font-size:20px;color:#c7d3e6;margin-top:26px;max-width:860px;line-height:1.6;font-weight:500;}
+  .cover .meta{margin-top:50px;display:flex;gap:40px;font-size:14px;color:#9fb0cc;}
+  .cover .meta b{color:#fff;display:block;font-size:16px;margin-top:3px;font-weight:700;}
+  .cover .chips{position:absolute;right:70px;bottom:70px;text-align:right;}
+  .cover .chip{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#dbe6fa;font-size:12.5px;padding:7px 14px;border-radius:999px;margin:4px 0 4px 8px;backdrop-filter:blur(4px);}
+
+  /* generic blocks */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;height:100%;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .card{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:20px 22px;}
+  .card h3{font-size:17px;color:var(--ink);margin-bottom:10px;display:flex;align-items:center;gap:9px;}
+  .card p,.card li{font-size:14px;line-height:1.62;color:#39465c;}
+  .card ul{padding-left:18px;}
+  .card li{margin:5px 0;}
+  .ic{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;flex:0 0 auto;}
+  .ic.b{background:var(--accent);} .ic.g{background:var(--accent2);} .ic.o{background:var(--accent3);} .ic.r{background:var(--danger);} .ic.p{background:#7a5cf0;} .ic.d{background:#2f3b52;}
+
+  table.tbl{width:100%;border-collapse:collapse;font-size:13.2px;}
+  table.tbl th{background:var(--ink);color:#fff;padding:10px 12px;text-align:left;font-weight:700;font-size:12.8px;}
+  table.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);color:#39465c;vertical-align:top;line-height:1.5;}
+  table.tbl tr:nth-child(even) td{background:#f8fafd;}
+  table.tbl td.hl{font-weight:700;color:var(--ink);}
+  .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;}
+  .tag.hi{background:#e3f3ec;color:var(--good);} .tag.mid{background:#fdf1dd;color:#b9791a;} .tag.lo{background:#fbe3dd;color:var(--danger);} .tag.b{background:#e2ebfe;color:var(--accent);}
+
+  .kpis{display:flex;gap:18px;margin:4px 0 2px;}
+  .kpi{flex:1;background:linear-gradient(160deg,#fff,#f4f8ff);border:1px solid var(--line);border-radius:12px;padding:18px 20px;}
+  .kpi .n{font-size:34px;font-weight:800;color:var(--accent);line-height:1;}
+  .kpi .n.g{color:var(--accent2);} .kpi .n.o{color:var(--accent3);} .kpi .n.r{color:var(--danger);}
+  .kpi .l{font-size:12.8px;color:var(--muted);margin-top:8px;line-height:1.45;font-weight:600;}
+
+  .lead-msg{background:linear-gradient(135deg,#eef4ff,#eafbf6);border:1px solid #d5e3fb;border-left:5px solid var(--accent);border-radius:10px;padding:16px 22px;font-size:15.5px;color:#263247;line-height:1.6;font-weight:600;}
+  .note{font-size:11.5px;color:#9aa6ba;margin-top:8px;line-height:1.5;}
+  .src{font-size:10.8px;color:#aab4c6;margin-top:7px;line-height:1.45;}
+
+  /* flow */
+  .flow{display:flex;align-items:stretch;gap:0;margin-top:6px;}
+  .flow .step{flex:1;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;position:relative;}
+  .flow .arrow{display:flex;align-items:center;justify-content:center;width:40px;color:var(--accent);font-size:26px;font-weight:800;}
+  .flow .step .t{font-weight:800;font-size:15px;color:var(--ink);margin-bottom:6px;}
+  .flow .step .d{font-size:12.3px;color:#55617a;line-height:1.5;}
+  .flow .step .badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:2px 11px;border-radius:999px;white-space:nowrap;}
+
+  /* bar chart */
+  .bars{display:flex;flex-direction:column;gap:14px;margin-top:8px;}
+  .bar-row{display:flex;align-items:center;gap:14px;}
+  .bar-lab{width:190px;font-size:13px;color:#39465c;font-weight:600;text-align:right;flex:0 0 auto;}
+  .bar-track{flex:1;background:#eef2f8;border-radius:7px;height:26px;position:relative;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:7px;display:flex;align-items:center;justify-content:flex-end;padding-right:9px;color:#fff;font-size:12px;font-weight:700;}
+
+  /* timeline */
+  .tl{position:relative;margin-top:10px;padding-left:6px;}
+  .tl .row{display:flex;gap:16px;margin-bottom:12px;}
+  .tl .yr{width:92px;flex:0 0 auto;font-weight:800;color:var(--accent);font-size:14px;text-align:right;padding-top:2px;}
+  .tl .dot{width:14px;flex:0 0 auto;display:flex;justify-content:center;position:relative;}
+  .tl .dot::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--accent);margin-top:4px;z-index:2;}
+  .tl .dot::after{content:"";position:absolute;top:10px;width:2px;height:100%;background:var(--line);}
+  .tl .row:last-child .dot::after{display:none;}
+  .tl .txt{font-size:13.3px;color:#39465c;line-height:1.5;padding-bottom:2px;}
+  .tl .txt b{color:var(--ink);}
+
+  /* matrix */
+  .mx{width:100%;border-collapse:collapse;font-size:12.6px;}
+  .mx th{padding:8px 6px;font-size:12px;color:var(--ink);font-weight:700;text-align:center;border-bottom:2px solid var(--ink);}
+  .mx th.rowh{text-align:left;}
+  .mx td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line);}
+  .mx td.rowh{text-align:left;font-weight:700;color:var(--ink);font-size:12.6px;}
+  .cell{display:inline-block;width:46px;height:24px;line-height:24px;border-radius:6px;font-weight:700;font-size:11.5px;color:#fff;}
+  .c5{background:#15803d;} .c4{background:#4daf63;} .c3{background:#f5a623;} .c2{background:#e08a4b;} .c1{background:#d2583c;}
+
+  /* before after */
+  .ba{display:grid;grid-template-columns:1fr 54px 1fr;gap:0;align-items:stretch;}
+  .ba .col{border-radius:12px;padding:18px 20px;}
+  .ba .before{background:#fbeeec;border:1px solid #f1cfc7;}
+  .ba .after{background:#e9f6f0;border:1px solid #c6e8d7;}
+  .ba .col h4{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .ba .before h4{color:var(--danger);} .ba .after h4{color:var(--good);}
+  .ba .col li{font-size:13px;line-height:1.55;color:#44506640;margin:6px 0;color:#445066;}
+  .ba .col ul{padding-left:17px;}
+  .ba .mid{display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--accent);font-weight:800;}
+
+  /* priority map */
+  .pmap{position:relative;height:430px;background:linear-gradient(90deg,#f6f9fe,#eef5ff);border:1px solid var(--line);border-radius:12px;margin-top:6px;}
+  .pmap .axis-x{position:absolute;bottom:-22px;width:100%;text-align:center;font-size:12px;color:var(--muted);font-weight:700;}
+  .pmap .axis-y{position:absolute;left:-30px;top:50%;transform:rotate(-90deg);font-size:12px;color:var(--muted);font-weight:700;}
+  .pmap .q{position:absolute;width:50%;height:50%;}
+  .pmap .ql{font-size:11px;color:#b3bccb;position:absolute;font-weight:700;}
+  .dotp{position:absolute;transform:translate(-50%,-50%);background:#fff;border:2px solid var(--accent);border-radius:10px;padding:7px 11px;font-size:11.8px;font-weight:700;color:var(--ink);box-shadow:0 4px 12px rgba(20,40,80,.12);max-width:180px;line-height:1.3;}
+  .dotp.g{border-color:var(--accent2);} .dotp.o{border-color:var(--accent3);} .dotp.r{border-color:var(--danger);}
+  .pmap .divx{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#d6deea;}
+  .pmap .divy{position:absolute;top:50%;left:0;right:0;height:1px;background:#d6deea;}
+
+  /* two-col text */
+  .cols{column-count:2;column-gap:34px;}
+  .cols p{font-size:13.8px;line-height:1.66;color:#39465c;margin-bottom:11px;break-inside:avoid;}
+
+  .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+  .pill{background:#eef3fb;border:1px solid #d9e4f6;color:#2d4karu;color:#2d4a7a;font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:999px;}
+
+  /* nav */
+  .navbar{position:fixed;top:0;left:0;right:0;height:46px;background:rgba(10,16,28,.92);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:100;border-bottom:1px solid rgba(255,255,255,.08);}
+  .navbar .nb-title{color:#cdd8ec;font-size:13px;font-weight:700;letter-spacing:.03em;}
+  .navbar .nb-right{display:flex;align-items:center;gap:10px;}
+  .navbar button{background:#1d2a42;color:#dce6f7;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:6px 12px;font-size:12.5px;cursor:pointer;font-weight:600;}
+  .navbar button:hover{background:#28385a;}
+  .navbar .pg{color:#8fa0bd;font-size:12.5px;min-width:70px;text-align:center;font-variant-numeric:tabular-nums;}
+  .navbar select{background:#1d2a42;color:#dce6f7;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:6px 8px;font-size:12px;max-width:260px;}
+  body{padding-top:46px;}
+
+  .toc-list{columns:2;column-gap:30px;}
+  .toc-item{display:flex;gap:12px;align-items:baseline;break-inside:avoid;margin-bottom:9px;font-size:13.5px;color:#39465c;}
+  .toc-item .tn{font-weight:800;color:var(--accent);width:26px;flex:0 0 auto;}
+
+  @media print{
+    body{padding-top:0;background:#fff;}
+    .navbar{display:none;}
+    .slide{margin:0;border-radius:0;box-shadow:none;page-break-after:always;width:100%;height:100vh;}
+  }
+  @media screen and (max-width:1320px){
+    .slide{transform-origin:top center;}
+  }
+</style>
+</head>
+<body>
+<div class="navbar">
+  <span class="nb-title">Lean 4 徹底解説 ― AI時代の「数学的保証」をビジネスに</span>
+  <div class="nb-right">
+    <select id="jump" onchange="goTo(this.value)"></select>
+    <button onclick="prev()">◀ 前へ</button>
+    <span class="pg" id="pg">1 / 23</span>
+    <button onclick="next()">次へ ▶</button>
+    <button onclick="window.print()">🖨 PDF</button>
+  </div>
+</div>
+<div class="deck" id="deck">
+<!-- ============ 01 COVER ============ -->
+<section class="slide cover" data-nav="表紙">
+  <div class="in">
+    <div class="eyebrow">AI技術・市場動向調査レポート｜Digital Identity Inc.</div>
+    <h1>Lean 4 徹底解説<br><span class="hl">AI時代の「数学的保証」</span>をビジネスに</h1>
+    <p class="lead">生成AIの「もっともらしい誤り」を、機械が白黒つけて検証する時代へ。定理証明支援系 Lean 4 が、なぜ今 Google・Amazon・新興ユニコーンの戦略の中心に据えられているのか ―― 技術の本質から、マーケティング企業としての事業機会までを読み解く。</p>
+    <div class="meta">
+      <div>調査テーマ<b>Lean 4 と AI×形式検証</b></div>
+      <div>調査時点<b>2026年12月</b></div>
+      <div>対象読者<b>経営層・マーケ責任者・営業</b></div>
+    </div>
+  </div>
+  <div class="chips">
+    <span class="chip">定理証明支援系</span><br>
+    <span class="chip">ハルシネーション対策</span>
+    <span class="chip">AIコード検証</span><br>
+    <span class="chip">Trustworthy AI</span>
+  </div>
+</section>
+
+<!-- ============ 02 EXEC SUMMARY ============ -->
+<section class="slide" data-nav="エグゼクティブサマリー">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Executive Summary</span>
+  <div class="s-title">結論：Lean 4は「AIの答えを証明する」基盤技術。<br>自社にとっては“検証付きAI”という提案軸の起点になる</div></div></div>
+  <div class="s-body">
+    <div class="kpis">
+      <div class="kpi"><div class="n g">金</div><div class="l">AI(Gemini Deep Think)が2025年国際数学五輪で金メダル相当（35/42点）。前年Lean使用版は銀</div></div>
+      <div class="kpi"><div class="n">$1.45B</div><div class="l">Lean 4を基盤とする新興Harmonic AIの評価額（2025年11月・Series C）</div></div>
+      <div class="kpi"><div class="n o">~28%</div><div class="l">AI支援型 形式検証 市場の年平均成長率見込み（2026→2034、指標ベース）</div></div>
+      <div class="kpi"><div class="n r">1社</div><div class="l">Amazonが Lean FRO に拠出した史上最大規模の寄付。AWS全体で実装採用</div></div>
+    </div>
+    <div style="margin-top:16px" class="grid2">
+      <div class="card"><h3><span class="ic b">A</span>何が起きているか</h3>
+        <ul>
+          <li><b>生成AIの弱点＝ハルシネーション</b>を、Lean 4 が「機械的な審判」として検証。AIが答えを“生成”し、Leanが“正しさを証明”する分業が成立。</li>
+          <li>Google DeepMind・OpenAI・Meta・DeepSeek・Amazon が相次ぎ参入。「だいたい正しいAIでは不十分」（AWS）という思想が核。</li>
+        </ul>
+      </div>
+      <div class="card"><h3><span class="ic g">B</span>自社にとっての含意</h3>
+        <ul>
+          <li>Lean自体は数学・コードの検証ツールで、広告コピーを直接検証はしない。<b>直接的な業務親和性は限定的</b>。</li>
+          <li>一方、<b>「検証付き・信頼できるAI」という潮流</b>は、LLMO/AIO時代の顧客提案・AIガバナンス支援の有力な切り口になりうる。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="lead-msg" style="margin-top:14px">最重要メッセージ：技術をそのまま導入するのではなく、<b>「AIの出力をどう信頼させるか」という市場の問い</b>を先取りし、自社のAIマーケ支援・コンサルの“信頼性レイヤー”として転用することに事業機会がある。</div>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>Lean 4 Report｜AI時代の数学的保証</span><span>02 / 23</span></div>
+</section>
+
+<!-- ============ 03 WHY NOW ============ -->
+<section class="slide" data-nav="なぜ今注目か">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Why Now</span>
+  <div class="s-title">なぜ今、この地味な数学ツールが注目されるのか</div>
+  <div class="s-sub">生成AI普及の“次の課題”＝信頼性に、唯一「証明」で応える技術だから</div></div></div>
+  <div class="s-body">
+    <div class="flow" style="margin-top:14px">
+      <div class="step"><div class="badge">背景①</div><div class="t">生成AIの大衆化</div><div class="d">文章・コード・分析をAIが量産。ビジネスの前提に。</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="badge">背景②</div><div class="t">ハルシネーション</div><div class="d">自信満々に誤る。重要業務ほど「検証コスト」が重荷に。</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="badge">背景③</div><div class="t">人手レビュー限界</div><div class="d">AI生成物をすべて人が点検するのは非現実的。</div></div>
+      <div class="arrow">→</div>
+      <div class="step" style="border-color:var(--accent2);background:#eafaf6"><div class="badge" style="background:var(--accent2)">転換</div><div class="t">AIに証明させる</div><div class="d">Lean 4で「正しさ」を機械が保証。人は仕様に集中。</div></div>
+    </div>
+    <div class="grid3" style="margin-top:20px">
+      <div class="card"><h3><span class="ic o">◎</span>象徴的な出来事</h3><p>2024年にAIが数学五輪で銀（Lean使用）、2025年に金。「AIが人間のトップ層に迫る推論力」を、第三者が検証できる形で実証した。</p></div>
+      <div class="card"><h3><span class="ic p">$</span>資金の集中</h3><p>Harmonic（評価額$1.45B）・Axiom（$1.6B）など「証明するAI」の新興が相次ぎ巨額調達。投資テーマ化している。</p></div>
+      <div class="card"><h3><span class="ic b">☁</span>大手の本気</h3><p>AmazonがAWS全体でLean採用、Lean FROに史上最大の寄付。「Trustworthy AI」をインフラとして整備し始めた。</p></div>
+    </div>
+    <p class="src">出典：Google DeepMind公式ブログ(2025-07-21)／SiliconANGLE(2025)／ComputerWeekly(AWS)／Meticulous Research。詳細は各該当ページ・巻末参照。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>なぜ今注目されるのか</span><span>03 / 23</span></div>
+</section>
+<!-- ============ 04 BASICS ============ -->
+<section class="slide" data-nav="基本解説">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Basics｜①基本解説</span>
+  <div class="s-title">Lean 4 とは：数学の「正しさ」をコンピュータが審判する言語</div>
+  <div class="s-sub">プログラミング言語であり、同時に「証明支援系（Theorem Prover）」でもある</div></div></div>
+  <div class="s-body">
+    <div class="grid2" style="height:auto">
+      <div>
+        <table class="tbl">
+          <tr><th style="width:130px">項目</th><th>内容</th></tr>
+          <tr><td class="hl">正式名称</td><td>Lean（リーン）／ 最新版が Lean 4</td></tr>
+          <tr><td class="hl">一般的な呼称</td><td>定理証明支援系、証明支援系、プルーフアシスタント</td></tr>
+          <tr><td class="hl">誕生</td><td>2013年、Leonardo de Moura 氏が Microsoft Research で開発。現在は非営利団体 <b>Lean FRO</b> が主導</td></tr>
+          <tr><td class="hl">正体</td><td>① 関数型プログラミング言語　② 数学の証明を機械検証する道具</td></tr>
+          <tr><td class="hl">核心のしくみ</td><td><b>依存型</b>と<b>カーネル（中核）による型検査</b>。証明がコンパイルを通れば「正しい」と機械的に保証される</td></tr>
+          <tr><td class="hl">エコシステム</td><td><b>mathlib</b>：大学数学の多くを形式化した共同ライブラリ。ブラウザで試せる「Lean 4 Web」もある</td></tr>
+        </table>
+        <p class="src">出典：lean-lang.org／ComputerWeekly／arXiv:2501.18639「A Comprehensive Survey of the Lean 4 Theorem Prover」</p>
+      </div>
+      <div class="card" style="background:linear-gradient(160deg,#eef4ff,#eafbf6)">
+        <h3><span class="ic g">💡</span>専門用語をかみ砕くと</h3>
+        <p style="margin-bottom:10px"><b>「証明支援系」＝ 論理の電卓＋校正者</b>。人（やAI）が「この主張は正しい」と書いた筋道を、Leanが一行ずつ論理の抜け漏れなく検査し、1つでも飛躍があれば“通さない”。</p>
+        <p style="margin-bottom:10px"><b>「形式検証（Formal Verification）」</b>とは、数学・ソフトウェアの正しさを、テスト（一部を試す）ではなく<b>論理で完全に証明</b>すること。</p>
+        <p><b>何ができるのか：</b>数学定理の証明、プログラムがバグなく仕様通り動くことの証明、AIの推論ステップの検証。<b>“絶対に正しい”が必要な領域</b>の土台になる。</p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>①専門用語・技術の基本解説</span><span>04 / 23</span></div>
+</section>
+
+<!-- ============ 05 HOW IT WORKS ============ -->
+<section class="slide" data-nav="仕組みと動作イメージ">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Basics｜しくみ</span>
+  <div class="s-title">動作イメージ：AIが「生成」し、Leanが「審判」する分業</div>
+  <div class="s-sub">これがハルシネーション（AIのもっともらしい誤り）を封じる鍵</div></div></div>
+  <div class="s-body">
+    <div class="flow" style="margin-top:22px">
+      <div class="step"><div class="badge" style="background:var(--accent3)">人／AI</div><div class="t">① 主張・コード</div><div class="d">「この定理は真」「このコードは仕様通り」という主張を立てる</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="badge" style="background:var(--accent3)">AI（LLM）</div><div class="t">② 証明を生成</div><div class="d">AIが証明の筋道（proof）を Lean の言語で書き出す。誤りを含みうる</div></div>
+      <div class="arrow">→</div>
+      <div class="step" style="border-color:var(--accent);background:#eef4ff"><div class="badge">Leanカーネル</div><div class="t">③ 機械検証</div><div class="d">論理の飛躍が1つでもあれば <b>不合格</b>。通れば数学的に正しい</div></div>
+      <div class="arrow">→</div>
+      <div class="step" style="border-color:var(--good);background:#eafaf2"><div class="badge" style="background:var(--good)">結果</div><div class="t">④ 保証付き回答</div><div class="d">合格＝<b>ハルシネーションなしを保証</b>。不合格ならAIに再試行させる</div></div>
+    </div>
+    <div class="grid3" style="margin-top:22px">
+      <div class="card"><h3><span class="ic b">1</span>決定論的</h3><p>同じ入力なら必ず同じ検証結果。人によって解釈が変わらない「yes/no」の判定。</p></div>
+      <div class="card"><h3><span class="ic b">2</span>なぜAIと相性が良いか</h3><p>AIが誤った証明を出しても、検証器が<b>無害化して弾く</b>だけ。だから「生成し放題→検証でふるい落とす」が回る。</p></div>
+      <div class="card"><h3><span class="ic b">3</span>実証データ</h3><p>VeriBenchでは最新AIが単独で約12%しか検証通過しなかったコードを、<b>Leanの指摘で自己修正させると約60%</b>まで改善。</p></div>
+    </div>
+    <p class="src">出典：VentureBeat「Lean4: the new competitive edge」／arXiv各論文。VeriBenchの数値は同記事の報告値。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>技術の仕組みと動作イメージ</span><span>05 / 23</span></div>
+</section>
+
+<!-- ============ 05B ACTUAL CODE ============ -->
+<section class="slide" data-nav="実際のコードを覗く">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Basics｜動作イメージ（実コード）</span>
+  <div class="s-title">実際に「証明」をコードで書くと、こうなる</div>
+  <div class="s-sub">数学の証明を“プログラム”として書き、Leanが一行ずつ採点する。非専門でも像がつかめる最小例</div></div></div>
+  <div class="s-body">
+    <div class="grid3" style="margin-top:6px">
+      <div class="card"><h3><span class="ic b">1</span>計算と「型」</h3>
+        <pre style="background:#0e1626;color:#d7e3fb;border-radius:8px;padding:11px 13px;font-size:12px;line-height:1.7;overflow:auto;font-family:Menlo,Consolas,monospace"><span style="color:#7fd1c0">#eval</span> 1 + 1      <span style="color:#6b7890">-- 2</span>
+<span style="color:#7fd1c0">#check</span> 42       <span style="color:#6b7890">-- 42 : Nat</span></pre>
+        <p style="font-size:12.3px;margin-top:8px">まず電卓のように計算し、データの「型（Nat＝自然数 等）」を確認。ここは普通のプログラミングと同じ。</p></div>
+      <div class="card" style="background:#eef4ff"><h3><span class="ic g">2</span>定理を証明する</h3>
+        <pre style="background:#0e1626;color:#d7e3fb;border-radius:8px;padding:11px 13px;font-size:12px;line-height:1.7;overflow:auto;font-family:Menlo,Consolas,monospace"><span style="color:#f5a623">theorem</span> add_zero (n : Nat) :
+  n + 0 = n := <span style="color:#7fd1c0">by</span> rfl</pre>
+        <p style="font-size:12.3px;margin-top:8px"><b>rfl</b>＝「両辺を整理すると同じ」の合図。嘘の定理 <code>1+1=3</code> を書くと、Leanは即エラーで<b>容赦なく止める</b>。</p></div>
+      <div class="card" style="background:#eafaf2"><h3><span class="ic o">3</span>もう一歩：帰納法</h3>
+        <pre style="background:#0e1626;color:#d7e3fb;border-radius:8px;padding:11px 13px;font-size:12px;line-height:1.7;overflow:auto;font-family:Menlo,Consolas,monospace"><span style="color:#f5a623">theorem</span> zero_add (n : Nat) :
+  0 + n = n := <span style="color:#7fd1c0">by</span>
+  induction n <span style="color:#6b7890">...</span></pre>
+        <p style="font-size:12.3px;margin-top:8px"><code>0+n=n</code> は <b>rfl では通らず</b>、高校数学の「数学的帰納法（induction）」で証明。筋道に穴があれば通らない。</p></div>
+    </div>
+    <div class="lead-msg" style="margin-top:16px"><b>ビジネスでの読み方：</b>人間（やAI）は「何を証明したいか（＝<code>theorem</code>の主張＝仕様）」を書き、<b>正しさの判定は Lean のカーネルが機械的に担う</b>。AIの役割は「Leanを通す証明の手順」を探すこと ―― 誤れば弾かれるだけなので、安心して“生成し放題→検証でふるう”が回る。</div>
+    <p class="src">出典：ユーザー提供のGemini「高校生向けLean 4入門（第1〜2章）」を参考に、一般的なLean 4構文で作図。コードは最小の標準例。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>動作イメージ：実際のLeanコード</span><span>06 / 23</span></div>
+</section>
+
+<!-- ============ 06 VS TRADITIONAL ============ -->
+<section class="slide" data-nav="従来技術との違い">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Basics｜比較</span>
+  <div class="s-title">従来技術との違い：「テスト」と「証明」は根本的に別物</div></div></div>
+  <div class="s-body">
+    <table class="tbl" style="margin-top:6px">
+      <tr><th style="width:170px">観点</th><th>従来：テスト／レビュー</th><th>Lean 4：形式検証（証明）</th></tr>
+      <tr><td class="hl">カバー範囲</td><td>有限個のケースを「試す」。試していない条件はわからない</td><td class="hl">起こりうる<b>全パターン</b>を論理で網羅</td></tr>
+      <tr><td class="hl">たとえ</td><td>抜き取り検査（サンプルだけ確認）</td><td class="hl">全数を論理で保証</td></tr>
+      <tr><td class="hl">AI誤りの検知</td><td>人がレビュー。見落としが発生</td><td class="hl">筋道に飛躍があれば機械が自動で不合格</td></tr>
+      <tr><td class="hl">コスト（従来）</td><td>相対的に安いが、重大バグを見逃すリスク</td><td>仕様・証明を書く労力が重い（例：seL4は8,700行のCに対し約20人年・20万行の証明）</td></tr>
+      <tr><td class="hl">AIによる変化</td><td>—</td><td class="hl"><b>証明の自動生成でコストが急落</b>し、現実的な選択肢に</td></tr>
+    </table>
+    <div class="grid2" style="margin-top:16px;height:auto">
+      <div class="card" style="background:#eef4ff"><h3><span class="ic b">◆</span>de Moura 氏の対比（AWS）</h3><p>「従来のテストは有限のシナリオを抜き取るだけ。Leanの証明は<b>あらゆる実行経路</b>を覆う」。複雑な分散プロトコルの全数テストは“太陽の寿命より長い”こともあるが、Leanなら数秒で解けることがある。</p></div>
+      <div class="card" style="background:#fdf6ea"><h3><span class="ic o">⚠</span>裏返しの弱点</h3><p>完全な保証と引き換えに、<b>「何を正しさとするか」を厳密に書く（仕様記述）</b>必要がある。ここが次の時代のボトルネックになる（後述）。</p></div>
+    </div>
+    <p class="src">出典：ComputerWeekly（AWS/de Moura）／M. Kleppmann (2025-12-08) ※seL4の工数例。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>従来技術との違い・比較</span><span>07 / 23</span></div>
+</section>
+<!-- ============ 07 RELATED TECH ============ -->
+<section class="slide" data-nav="関連技術・ツール">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Basics｜関連技術</span>
+  <div class="s-title">関連技術・ツールとの関係性：Leanは“検証器”、周囲に「証明するAI」群</div></div></div>
+  <div class="s-body">
+    <table class="tbl" style="margin-top:4px">
+      <tr><th style="width:150px">区分</th><th style="width:200px">名称</th><th>位置づけ・Leanとの関係</th></tr>
+      <tr><td class="hl" rowspan="2">証明支援系（同種）</td><td>Rocq（旧Coq）／ Isabelle</td><td>Leanと並ぶ老舗の証明支援系。Leanは比較的新しく、プログラミング言語としての使いやすさとmathlibの勢いが強み</td></tr>
+      <tr><td>Dafny／Verus／TLA+</td><td>主にソフトウェア検証向けの言語・手法。用途が近く、AI生成コードの検証競争で併走</td></tr>
+      <tr><td class="hl">数学ライブラリ</td><td>mathlib（mathlib4）</td><td>Lean上の巨大な数学の“部品箱”。AI学習の良質データ源にもなり、Lean躍進の原動力</td></tr>
+      <tr><td class="hl" rowspan="3">証明を書くAI<br>（Leanを使う）</td><td>DeepSeek-Prover-V2</td><td>オープンソースのLean証明モデル（2025年4月）。誰でも利用可能</td></tr>
+      <tr><td>Goedel-Prover-V2</td><td>自己修正でLean証明を量産（2025年8月）。ベンチマークで高性能</td></tr>
+      <tr><td>Harmonic「Aristotle」／ DeepMind AlphaProof</td><td>商用・研究の先端。Leanで検証した回答を出す（詳細は後述）</td></tr>
+    </table>
+    <div class="lead-msg" style="margin-top:16px">理解のコツ：Lean 4 は<b>「答え合わせをする審判（検証器）」</b>。その周りに、<b>「Leanが通す答えを書こうとするAI選手」</b>が国家代表級で集まっている構図。検証器が1つ共通言語になることで、各社AIの“正しさ”を同じ土俵で比べられる。</div>
+    <p class="src">出典：arXiv:2504.21801（DeepSeek-Prover-V2）／arXiv:2508.03613（Goedel-Prover-V2）／VentureBeat。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>関連技術・ツールとの関係性</span><span>08 / 23</span></div>
+</section>
+
+<!-- ============ 08 PLAYERS MAP ============ -->
+<section class="slide" data-nav="主要プレイヤー動向">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Players｜②競合・主要プレイヤー</span>
+  <div class="s-title">主要プレイヤーの動向：ビッグテックと新興ユニコーンが交錯</div></div></div>
+  <div class="s-body">
+    <div class="grid3" style="margin-top:6px">
+      <div class="card"><h3><span class="ic b">☁</span>インフラ陣営</h3>
+        <ul><li><b>Amazon / AWS</b>：Lean FROへ史上最大の寄付。AWS製品群に実装</li><li><b>Google DeepMind</b>：AlphaProof／AlphaGeometry、数学五輪で金</li><li><b>Microsoft</b>：Leanの生みの親（de Moura氏の出自）</li></ul></div>
+      <div class="card"><h3><span class="ic p">$</span>新興（証明するAI）</h3>
+        <ul><li><b>Harmonic AI</b>：Aristotle、評価額$1.45B</li><li><b>Axiom</b>：コード検証、評価額$1.6B（2026/3）</li><li><b>Math Inc / Logical Intelligence</b> 等が台頭</li></ul></div>
+      <div class="card"><h3><span class="ic g">◇</span>オープンソース／研究</h3>
+        <ul><li><b>DeepSeek</b>：Lean証明モデルを公開</li><li><b>OpenAI・Meta</b>：2022年から五輪数学でLean証明（Metaは公開）</li><li><b>Lean FRO ＋ 数学者コミュニティ</b>（T. Tao 氏ら）</li></ul></div>
+    </div>
+    <table class="tbl" style="margin-top:16px">
+      <tr><th>プレイヤー</th><th>狙い</th><th>直近の動き（〜2026）</th></tr>
+      <tr><td class="hl">Google DeepMind</td><td>最高水準の数学推論</td><td>2024 IMO銀（Lean使用）→2025 自然言語版で金。形式系AlphaProofの開発継続</td></tr>
+      <tr><td class="hl">Amazon / AWS</td><td>「証明可能なAI」の社会実装</td><td>Bedrock・Neuron・Clean Rooms等にLean実装。Automated Reasoningを2025/8に一般提供</td></tr>
+      <tr><td class="hl">Harmonic AI</td><td>“数学的超知能”（MSI）</td><td>2025/7 $100M→2025/11 $120M調達（評価額$1.45B）。Lean FROへ$30万寄付</td></tr>
+    </table>
+    <p class="src">出典：DeepMind／ComputerWeekly／SiliconANGLE(2025-07-10, 2025-11-25)／Harmonic社発表。評価額・金額は各一次情報の報道値。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>主要企業・プレイヤーの動向</span><span>09 / 23</span></div>
+</section>
+
+<!-- ============ 09 COMPETITOR COMPARE ============ -->
+<section class="slide" data-nav="競合各社比較">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Players｜製品比較</span>
+  <div class="s-title">競合各社の製品・サービス比較</div></div></div>
+  <div class="s-body">
+    <table class="tbl" style="margin-top:4px;font-size:12.6px">
+      <tr><th>企業 / 製品</th><th>タイプ</th><th>特徴</th><th>Lean活用</th><th>公開性</th><th>差別化要因</th></tr>
+      <tr><td class="hl">DeepMind<br>AlphaProof</td><td>研究プロジェクト</td><td>五輪級の難問を証明。2024銀→開発継続</td><td><span class="tag hi">中核</span></td><td><span class="tag lo">非公開</span></td><td>世界最高水準の推論力・RL技術</td></tr>
+      <tr><td class="hl">Harmonic<br>Aristotle</td><td>商用（アプリ/API）</td><td>回答前にLean証明で検証。「ハルシネーションを保証しない＝出さない」と主張</td><td><span class="tag hi">中核</span></td><td><span class="tag mid">一部提供</span></td><td>消費者向け“正しさ保証”の訴求、巨額資金</td></tr>
+      <tr><td class="hl">AWS<br>Bedrock等</td><td>クラウド機能</td><td>AIエージェントの行動範囲・差分プライバシー・チップ生成を証明</td><td><span class="tag hi">実装</span></td><td><span class="tag b">顧客提供</span></td><td>既存クラウド顧客基盤、監査可能性</td></tr>
+      <tr><td class="hl">DeepSeek<br>Prover-V2</td><td>OSSモデル</td><td>誰でも使えるLean証明モデル。研究の土台</td><td><span class="tag hi">中核</span></td><td><span class="tag hi">OSS</span></td><td>無料・改変自由、コスト優位</td></tr>
+      <tr><td class="hl">Axiom</td><td>新興（コード検証）</td><td>AI生成コードの形式検証に特化</td><td><span class="tag mid">関連</span></td><td><span class="tag lo">非公開</span></td><td>ソフトウェア工学への実装寄り</td></tr>
+    </table>
+    <div class="note" style="margin-top:12px">※「ハルシネーションを保証しない」等は各社の主張であり、適用範囲は数学・コードなど形式化できる領域に限られる。自然言語の事実確認すべてを保証するものではない点に留意。</div>
+    <p class="src">出典：VentureBeat／SiliconANGLE／ComputerWeekly／各社公式。比較は調査時点(2026-12)の公開情報に基づく定性整理。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>競合各社の製品・サービス比較</span><span>10 / 23</span></div>
+</section>
+<!-- ============ 10 OVERSEAS CASES ============ -->
+<section class="slide" data-nav="海外活用事例">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Cases｜海外</span>
+  <div class="s-title">海外企業の活用事例：AWSは“研究”でなく“本番実装”へ</div>
+  <div class="s-sub">Lean が抽象的な数学から、クラウドの品質保証の現場に降りてきている</div></div></div>
+  <div class="s-body">
+    <table class="tbl" style="margin-top:4px">
+      <tr><th style="width:210px">事例（AWS）</th><th>何を証明しているか</th><th>ビジネス上の意味</th></tr>
+      <tr><td class="hl">Bedrock AgentCore<br>（ポリシー検証）</td><td>AIエージェントを定めた境界内に留めるポリシー言語の正しさ</td><td>暴走しないAIエージェントの“保証”。企業導入の安心材料</td></tr>
+      <tr><td class="hl">AWS Clean Rooms<br>（SampCert）</td><td>差分プライバシー保護が数学的に健全であること</td><td>データ連携の個人情報保護を“証明付き”で提供</td></tr>
+      <tr><td class="hl">AWS Neuron</td><td>AI専用チップ向けコンパイルの正しさ</td><td>AI計算基盤の信頼性。ハード最適化の裏付け</td></tr>
+      <tr><td class="hl">Aurora（DB）</td><td>セグメント修復プロトコルの正しさを、LLM＋Leanで短時間に証明</td><td>検証にかかる期間を大幅短縮＝<b>AI×形式検証の生産性実証</b></td></tr>
+    </table>
+    <div class="grid2" style="margin-top:16px;height:auto">
+      <div class="card" style="background:#eef4ff"><h3><span class="ic b">“</span>AWS Byron Cook 氏</h3><p>「<b>だいたい正しいAIでは不十分だ</b>（Probably correct AI isn't good enough）」。顧客・監査人・規制当局が自ら検証できる“開かれた正しさ”を重視。</p></div>
+      <div class="card"><h3><span class="ic g">◎</span>他の象徴例</h3><p>医療機器・航空電子機器のファームウェアでは形式検証が既に標準。金融の「コンプライアンス証明付きで答えるAIアシスタント」構想も提示されている。</p></div>
+    </div>
+    <p class="src">出典：ComputerWeekly「AWS bets big on Lean」／VentureBeat。Amazon Bedrock Automated Reasoning は2025年8月に一般提供開始。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>海外企業の導入・活用事例</span><span>11 / 23</span></div>
+</section>
+
+<!-- ============ 11 AI MILESTONES ============ -->
+<section class="slide" data-nav="AI定理証明の歩み">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Cases｜マイルストーン</span>
+  <div class="s-title">AI×定理証明の歩み：わずか数年で「銀→金→未解決問題」へ</div></div></div>
+  <div class="s-body">
+    <div class="grid2" style="height:auto;gap:28px">
+      <div class="tl" style="margin-top:4px">
+        <div class="row"><div class="yr">2022</div><div class="dot"></div><div class="txt"><b>OpenAI・Meta</b> が五輪数学でLean証明を生成するモデルを学習（Metaは公開）</div></div>
+        <div class="row"><div class="yr">2024</div><div class="dot"></div><div class="txt"><b>DeepMind AlphaProof＋AlphaGeometry2</b>：IMOで<b>銀メダル相当</b>（28/42点, 4/6問）。Lean使用。計算に2〜3日</div></div>
+        <div class="row"><div class="yr">2025.04</div><div class="dot"></div><div class="txt"><b>DeepSeek-Prover-V2</b> 公開。OSSのLean証明モデルが普及</div></div>
+        <div class="row"><div class="yr">2025.07</div><div class="dot"></div><div class="txt"><b>Gemini Deep Think</b>：IMOで<b>金メダル相当</b>（35/42点, 5/6問）。自然言語で4.5時間内に完答、五輪側が公式採点</div></div>
+        <div class="row"><div class="yr">2025.07</div><div class="dot"></div><div class="txt"><b>Harmonic「Aristotle」</b> もIMO金相当、解答はLean 4で検証と報告</div></div>
+        <div class="row"><div class="yr">2026</div><div class="dot"></div><div class="txt"><b>（報道ベース）</b>AlphaProof系が未解決問題を複数証明、強い素数定理の形式化が約3週間で完了 等、研究フロンティアが前進</div></div>
+      </div>
+      <div>
+        <div class="card" style="background:linear-gradient(160deg,#eef4ff,#eafbf6);margin-bottom:14px"><h3><span class="ic o">★</span>読み取るべき示唆</h3>
+          <ul><li><b>進化速度が非常に速い</b>：銀→金は1年。能力の天井が急速に上がっている</li><li><b>“検証できる”が価値</b>：五輪側の公式採点＝第三者が正しさを確認できたことが本質</li><li>2024は「Lean必須」、2025は「自然言語でも可」。だが<b>検証層としてのLeanの重要性は継続</b></li></ul></div>
+        <div class="lead-msg">ビジネス視点：注目すべきは「AIが賢くなった」ことより、<b>その賢さを“疑わずに使える”形で示せるようになった</b>こと。これが企業導入の最後の壁を崩す。</div>
+      </div>
+    </div>
+    <p class="src">出典：Google DeepMind公式ブログ(2025-07-21)／VentureBeat／oflight社解説記事(2026)。2026年の個別成果は報道・各社発表ベースで、第三者確認の状況は各出典を参照。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>AI定理証明のマイルストーン</span><span>12 / 23</span></div>
+</section>
+
+<!-- ============ 12B ANTHROPIC CASE ============ -->
+<section class="slide" data-nav="注目事例：Anthropic">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Cases｜旗艦事例</span>
+  <div class="s-title">注目事例：Anthropic「formal-math / lattices」</div>
+  <div class="s-sub">AIが新しい数学を“発見”し、AIが Lean 4 で“形式化”し、機械が“検証”する ―― 3つが一つに</div></div></div>
+  <div class="s-body">
+    <div class="flow" style="margin-top:12px">
+      <div class="step"><div class="badge" style="background:#7a5cf0">AI（研究モデル）</div><div class="t">① 発見</div><div class="d">社内研究用のClaudeモデルが、格子暗号に関する新しい結果を導出</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="badge" style="background:var(--accent3)">AIモデル</div><div class="t">② Lean 4で形式化</div><div class="d">論文の結果をLean 4のコードとして記述（AIが執筆）</div></div>
+      <div class="arrow">→</div>
+      <div class="step" style="border-color:var(--accent);background:#eef4ff"><div class="badge">機械検証</div><div class="t">③ Comparator検証</div><div class="d">Leanカーネル＋独立カーネル「nanoda」で、3つの公理のみから再検証</div></div>
+      <div class="arrow">→</div>
+      <div class="step" style="border-color:var(--good);background:#eafaf2"><div class="badge" style="background:var(--good)">結果</div><div class="t">④ 保証付き論文</div><div class="d">主要定理132件を機械チェック。未証明の仮説に依存しない</div></div>
+    </div>
+    <div class="grid2" style="margin-top:18px;height:auto">
+      <div class="card"><h3><span class="ic b">◎</span>何がすごいのか</h3>
+        <ul>
+          <li>論文4本・<b>主要定理132件＋詳細190件</b>を、引用結果の証明まで含めて形式化</li>
+          <li>検証は2つの独立したカーネルで再実行し、依拠する公理は3つ（propext / Classical.choice / Quot.sound）のみ</li>
+          <li>ライセンスは <b>Apache 2.0</b> で公開。第三者が検証可能</li>
+        </ul>
+      </div>
+      <div class="card" style="background:#fdf6ea"><h3><span class="ic o">⚠</span>正しい読み方</h3>
+        <ul>
+          <li>結果は漸近的で、<b>ML-KEM等の実パラメータでは実用的でない</b>と明記（誇張しない姿勢）</li>
+          <li>「定理が論文の主張を正しく表しているか」の判断は読者に委ねられる</li>
+          <li>＝技術の限界も正直に開示する“検証文化”そのものが参考になる</li>
+        </ul>
+      </div>
+    </div>
+    <div class="lead-msg" style="margin-top:14px"><b>示唆：</b>本セッションのClaudeを擁するAnthropic自身が、「AIの成果を機械で検証して公開する」実例を示した。<b>“AIの発見×形式検証”は研究室の夢でなく、現実のワークフロー</b>になりつつある。</div>
+    <p class="src">出典：GitHub「anthropics/formal-math」/lattices（Apache 2.0）。記載内容はリポジトリREADMEに基づく（調査時点2026-12）。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>注目事例：Anthropic formal-math</span><span>13 / 23</span></div>
+</section>
+
+<!-- ============ 12 JAPAN ============ -->
+<section class="slide" data-nav="国内の動向">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Cases｜国内</span>
+  <div class="s-title">国内の動向：研究・学習コミュニティが中心、産業実装はこれから</div></div></div>
+  <div class="s-body">
+    <div class="grid2" style="height:auto">
+      <div class="card"><h3><span class="ic b">◎</span>確認できる国内の動き</h3>
+        <ul>
+          <li><b>lean-ja</b>：日本語でLeanを学べるコミュニティ・ドキュメント。英語中心の情報の入口に</li>
+          <li>大学・研究機関（情報系・数理系）や有志エンジニアによる勉強会・解説（例：技術者コミュニティでの入門発表）</li>
+          <li>AI・数学の研究拠点で、AIによる数学形式化・自動証明の研究が進行</li>
+        </ul>
+      </div>
+      <div class="card" style="background:#fdf6ea"><h3><span class="ic o">⚠</span>正直な現状評価</h3>
+        <ul>
+          <li>Lean 4 の<b>日本企業での“本番業務”導入事例は、調査時点で明確に確認できず</b>（＝ここは「確認できず」と明記）</li>
+          <li>国内は<b>学習・研究フェーズが中心</b>。金融・製造の形式検証は一部で歴史があるが、Lean×AIの商用はこれから</li>
+          <li>裏を返せば、<b>国内は“空白地帯”＝先行者利益の余地</b>が大きい</li>
+        </ul>
+      </div>
+    </div>
+    <div class="lead-msg" style="margin-top:16px">含意：日本では「技術を自社で深く実装する」より、まず<b>「海外の潮流を理解し、顧客にいち早く翻訳・提案する」立ち位置</b>に勝ち筋がある。デジタルマーケ企業としての強みを活かせる領域。</div>
+    <p class="src">出典：lean-ja／oflight社解説(2026)／speakerdeck等コミュニティ資料。国内産業導入は確認できた範囲での記述であり、非公開事例の存在は否定しない。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>国内企業の導入・活用事例</span><span>14 / 23</span></div>
+</section>
+<!-- ============ 13 AFFINITY MATRIX ============ -->
+<section class="slide" data-nav="業界別親和性">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Fit｜③業界親和性</span>
+  <div class="s-title">業界・業種別の親和性分析</div>
+  <div class="s-sub">「誤りが許されない×形式化しやすい」領域ほど親和性が高い（5=最高）</div></div></div>
+  <div class="s-body">
+    <table class="mx" style="margin-top:8px">
+      <tr><th class="rowh">業界</th><th>誤りの<br>許容度の低さ</th><th>形式化の<br>しやすさ</th><th>規制・監査<br>要請</th><th>AI活用<br>度</th><th>総合<br>親和性</th></tr>
+      <tr><td class="rowh">金融・保険（決済/コンプラ）</td><td><span class="cell c5">5</span></td><td><span class="cell c4">4</span></td><td><span class="cell c5">5</span></td><td><span class="cell c4">4</span></td><td><span class="cell c5">高</span></td></tr>
+      <tr><td class="rowh">半導体・ハード設計</td><td><span class="cell c5">5</span></td><td><span class="cell c5">5</span></td><td><span class="cell c4">4</span></td><td><span class="cell c4">4</span></td><td><span class="cell c5">高</span></td></tr>
+      <tr><td class="rowh">航空・自動車・医療機器</td><td><span class="cell c5">5</span></td><td><span class="cell c4">4</span></td><td><span class="cell c5">5</span></td><td><span class="cell c3">3</span></td><td><span class="cell c5">高</span></td></tr>
+      <tr><td class="rowh">クラウド／AI基盤・セキュリティ</td><td><span class="cell c5">5</span></td><td><span class="cell c4">4</span></td><td><span class="cell c4">4</span></td><td><span class="cell c5">5</span></td><td><span class="cell c5">高</span></td></tr>
+      <tr><td class="rowh">製薬・研究開発</td><td><span class="cell c4">4</span></td><td><span class="cell c3">3</span></td><td><span class="cell c5">5</span></td><td><span class="cell c4">4</span></td><td><span class="cell c4">中〜高</span></td></tr>
+      <tr><td class="rowh">広告・マーケティング・Web</td><td><span class="cell c2">2</span></td><td><span class="cell c2">2</span></td><td><span class="cell c3">3</span></td><td><span class="cell c5">5</span></td><td><span class="cell c2">低〜中</span></td></tr>
+      <tr><td class="rowh">EC・小売・一般事業会社</td><td><span class="cell c2">2</span></td><td><span class="cell c2">2</span></td><td><span class="cell c2">2</span></td><td><span class="cell c4">4</span></td><td><span class="cell c2">低</span></td></tr>
+    </table>
+    <div class="lead-msg" style="margin-top:14px"><b>自社（マーケ）への示唆：</b>広告・マーケ業務そのものの親和性は正直「低〜中」。ただしAI活用度は最高。つまり<b>「Lean自体を使う」より「親和性の高い業界の顧客に、信頼性の切り口で提案する」</b>のが現実的な勝ち筋。</div>
+    <p class="note">※本マトリクスは公開情報に基づく定性評価（架空の統計値ではない）。評価軸と配点は分析上の仮説であり、個別案件で再検証が必要。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>業界・業種別の親和性分析</span><span>15 / 23</span></div>
+</section>
+
+<!-- ============ 14 PROJECT SCENARIOS ============ -->
+<section class="slide" data-nav="案件適用例">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Fit｜案件シナリオ</span>
+  <div class="s-title">具体的な案件・プロジェクトへの適用例</div></div></div>
+  <div class="s-body">
+    <table class="tbl" style="margin-top:4px;font-size:12.8px">
+      <tr><th style="width:190px">想定案件</th><th>課題</th><th>Lean/形式検証の役割</th><th>効果KPI例</th></tr>
+      <tr><td class="hl">金融：AIチャットの回答保証</td><td>AIが規約・計算を誤り、誤案内リスク</td><td>金利・手数料計算やルール適合を証明付きで回答</td><td>誤回答率、コンプラ違反件数</td></tr>
+      <tr><td class="hl">AIエージェント導入支援</td><td>自律エージェントの“暴走”が怖くて本番化できない</td><td>行動ポリシーの境界を形式検証（AWS型）</td><td>逸脱インシデント0、導入承認までの期間</td></tr>
+      <tr><td class="hl">AI生成コードの品質保証</td><td>開発でAIコードが増え、レビューが追いつかない</td><td>重要モジュールに証明を付け、全経路を保証</td><td>重大バグ検出率、レビュー工数</td></tr>
+      <tr><td class="hl">製造・組込みの安全証明</td><td>認証（機能安全）対応の工数が重い</td><td>仕様適合を証明し、認証エビデンスに活用</td><td>認証取得リードタイム、手戻り率</td></tr>
+      <tr><td class="hl">データ連携の個人情報保護</td><td>プライバシー保護が“たぶん大丈夫”で不安</td><td>差分プライバシーの健全性を証明（SampCert型）</td><td>監査指摘件数、提携成約率</td></tr>
+    </table>
+    <div class="grid2" style="margin-top:14px;height:auto">
+      <div class="card" style="background:#eef4ff"><h3><span class="ic b">◎</span>共通する“売り”</h3><p>いずれも<b>「AIは使いたい、でも間違えられない」</b>という顧客の葛藤が入口。マーケ会社としては“集客”ではなく“信頼”を売る新しい提案領域。</p></div>
+      <div class="card" style="background:#fdf6ea"><h3><span class="ic o">⚠</span>自社単独の限界</h3><p>Lean実装は専門性が高く、自社だけでの実装は非現実的。<b>専門ベンダー／OSSモデルとの連携前提</b>で、要件定義・企画・顧客折衝を担う座組が妥当。</p></div>
+    </div>
+    <p class="src">出典：AWS実装例（ComputerWeekly）を一般化した適用シナリオ。各KPIは提案設計の例示であり、個別に合意が必要。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>具体的な案件・プロジェクトへの適用例</span><span>16 / 23</span></div>
+</section>
+
+<!-- ============ 15 MARKETING APPLICATION ============ -->
+<section class="slide" data-nav="マーケ・広告・Web活用">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">④マーケ・広告・Web活用｜本レポートの核心</span>
+  <div class="s-title">マーケ・広告・Web領域での活用可能性</div>
+  <div class="s-sub">Lean“そのもの”でなく、「Generate→Verify（生成して検証）」の発想を自社AI業務に移植する</div></div></div>
+  <div class="s-body">
+    <table class="tbl" style="margin-top:4px;font-size:12.6px">
+      <tr><th style="width:180px">業務領域</th><th>既存の効率化（今すぐ）</th><th>新しい顧客サービス（機会）</th><th>適合度</th></tr>
+      <tr><td class="hl">市場・競合調査</td><td>AI要約に出典・数値の自動突合を組込み、誤引用を削減</td><td>「検証済みレポート」を品質保証付きで提供</td><td><span class="tag mid">中</span></td></tr>
+      <tr><td class="hl">広告運用・レポート</td><td>配分計算・集計ロジックを機械チェックし誤りを排除</td><td>レポート数値の“正しさ保証”を差別化要素に</td><td><span class="tag mid">中</span></td></tr>
+      <tr><td class="hl">コンテンツ・記事制作</td><td>事実・計算・引用のファクトチェック工程を半自動化</td><td>規制業種（金融・医療・法務）向け“検証付きコンテンツ”</td><td><span class="tag hi">高</span></td></tr>
+      <tr><td class="hl">SEO / AIO / LLMO</td><td>AI検索に正確に引用される一次情報の整備</td><td><b>「AIに正しく引用される」信頼性設計コンサル</b></td><td><span class="tag hi">高</span></td></tr>
+      <tr><td class="hl">AIガバナンス支援</td><td>社内AI運用の“検証レイヤー”設計を代行</td><td>ハルシネーション対策・AI品質保証の顧問サービス</td><td><span class="tag hi">高</span></td></tr>
+    </table>
+    <div class="lead-msg" style="margin-top:14px"><b>核心：</b>Lean 4 は自然言語の広告コピーを検証はしない。しかし<b>「AIの出力を鵜呑みにせず、機械的に検証する層を必ず設ける」という設計思想</b>は、AIマーケ全般の品質・信頼を左右する。これを“サービス化”することが最大の機会。</div>
+    <p class="note">※広告文・クリエイティブの「良し悪し」は形式検証の対象外。対象は数値・計算・事実・ルール適合など“形式化できる正しさ”に限る点を顧客にも正しく説明することが重要。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>マーケティング・広告・Web領域での活用</span><span>17 / 23</span></div>
+</section>
+<!-- ============ 16 BEFORE/AFTER ============ -->
+<section class="slide" data-nav="業務プロセスの変化">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">⑤業務プロセスの変化</span>
+  <div class="s-title">業務プロセスの変化：レビュー中心から「仕様＋自動検証」へ</div></div></div>
+  <div class="s-body">
+    <div class="ba" style="margin-top:14px">
+      <div class="col before">
+        <h4>⛌ Before：人がすべてを点検</h4>
+        <ul>
+          <li>AIが生成 → <b>人が目視レビュー</b>で誤りを探す</li>
+          <li>見落とし・属人化・レビュー待ちのボトルネック</li>
+          <li>「たぶん大丈夫」で出荷、問題は後工程・顧客側で発覚</li>
+          <li>重要案件ほどレビュー工数が膨張</li>
+          <li>信頼性を“保証”できず、言い切れない</li>
+        </ul>
+      </div>
+      <div class="mid">→</div>
+      <div class="col after">
+        <h4>✔ After：機械が全経路を検証</h4>
+        <ul>
+          <li>人は<b>「何が正しいか（仕様）」を書く</b>ことに集中</li>
+          <li>AIが実装・証明を生成、<b>検証器が自動で合否判定</b></li>
+          <li>不合格なら即AIに再試行。人の目視は例外対応に</li>
+          <li>重要案件に“証明付き”という強い保証を付与</li>
+          <li>監査・規制対応のエビデンスが自動で残る</li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid3" style="margin-top:18px">
+      <div class="card"><h3><span class="ic b">◆</span>自動化されること</h3><p>正しさの判定、全パターンの網羅チェック、再試行ループ、監査証跡の生成。</p></div>
+      <div class="card"><h3><span class="ic g">◆</span>人に残る高度な仕事</h3><p><b>仕様記述</b>（何を正しさとするか）、ビジネス要件の翻訳、例外設計、顧客合意。ここが新たな付加価値。</p></div>
+      <div class="card"><h3><span class="ic o">◆</span>新しい職種</h3><p>「仕様を書く人（Spec Author）」の需要が増え、「証明を手書きする専門家」の希少性は相対的に低下。</p></div>
+    </div>
+    <p class="src">出典：M. Kleppmann「AIで形式検証が主流化する」予測(2025-12)／VentureBeat。将来像は分析上の予測を含む。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>業務プロセスの変化・自動化の可能性</span><span>18 / 23</span></div>
+</section>
+
+<!-- ============ 17 MERITS/RISKS ============ -->
+<section class="slide" data-nav="メリット・課題・リスク">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">⑤導入評価</span>
+  <div class="s-title">導入メリット・課題・リスク（必ず両面で見る）</div></div></div>
+  <div class="s-body">
+    <div class="grid3" style="margin-top:6px">
+      <div class="card" style="background:#eafaf2;border-color:#c6e8d7"><h3><span class="ic g">＋</span>メリット</h3>
+        <ul><li><b>完全な保証</b>：全経路を論理で網羅。重大バグ・誤りを原理的に排除</li><li><b>ハルシネーション抑止</b>：AI誤りを機械が自動で弾く</li><li><b>監査可能性</b>：第三者が検証でき、規制・信頼獲得に有利</li><li><b>差別化</b>：「証明付き」という強い訴求</li></ul></div>
+      <div class="card" style="background:#fdf6ea;border-color:#f1dcb4"><h3><span class="ic o">△</span>課題・コスト</h3>
+        <ul><li><b>仕様記述が難所</b>：何を正しさとするか書くのが新たなボトルネック</li><li><b>専門人材の希少</b>：形式手法の知見が国内で特に不足</li><li><b>導入・運用負荷</b>：学習・環境・検証器の運用コスト</li><li><b>適用範囲の限界</b>：曖昧な現実問題・自然言語は形式化しにくい</li></ul></div>
+      <div class="card" style="background:#fbeeec;border-color:#f1cfc7"><h3><span class="ic r">！</span>リスク・落とし穴</h3>
+        <ul><li><b>“偽りの安心”</b>：間違った仕様を証明すると、正しく見えて実は誤り</li><li><b>過剰適用</b>：親和性の低い業務に無理に当て、コスト倒れ</li><li><b>ベンダー依存</b>：非公開の商用AIへのロックイン</li><li><b>期待過剰</b>：「AIが何でも保証」と誤解させる営業リスク</li></ul></div>
+    </div>
+    <div class="lead-msg" style="margin-top:16px">提案時の鉄則：<b>「どこまでを保証し、どこは保証しないか」を正確に線引き</b>して顧客に伝えること。これを誠実にできる会社が、信頼で選ばれる。</div>
+    <p class="src">出典：VentureBeat／Kleppmann／Meticulous Research（Restraints：仕様記述の労力、人材不足、誤った性質の証明による偽りの安心 等）。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>導入メリット・課題・リスク</span><span>19 / 23</span></div>
+</section>
+
+<!-- ============ 18 OUTLOOK 1YR ============ -->
+<section class="slide" data-nav="今後1年の展望">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">⑤今後1年｜〜2026末</span>
+  <div class="s-title">今後1年の技術・市場動向</div></div></div>
+  <div class="s-body">
+    <div class="kpis" style="margin-top:4px">
+      <div class="kpi"><div class="n">$0.3–0.5B</div><div class="l">AI支援型 形式検証 市場規模（2026・指標ベース）</div></div>
+      <div class="kpi"><div class="n g">~2029</div><div class="l">「主流化」の変曲点予測（基本シナリオ）</div></div>
+      <div class="kpi"><div class="n o">OSS化</div><div class="l">DeepSeek等でモデルが無償化・民主化</div></div>
+    </div>
+    <div class="grid2" style="margin-top:16px;height:auto">
+      <div class="card"><h3><span class="ic b">確度：高</span></h3><p style="font-size:12px;color:var(--good);font-weight:700;margin-bottom:6px">確認できる計画・足元の事実</p>
+        <ul><li>クラウド各社がAIエージェントの“保証”機能を拡充（AWS型）</li><li>Lean証明AIの性能・使い勝手が継続改善、OSSが追随</li><li>資金調達が続き、商用ツールが増加</li><li>AI生成コードの検証ニーズが開発現場で顕在化</li></ul></div>
+      <div class="card" style="background:#fdf6ea"><h3><span class="ic o">予測</span></h3><p style="font-size:12px;color:#b9791a;font-weight:700;margin-bottom:6px">分析上の見通し</p>
+        <ul><li>「検証付きAI」が規制業種向けの<b>差別化キーワード</b>に</li><li>日本でも勉強会・PoCが増え、問い合わせが発生し始める</li><li>マーケ領域では“信頼性/ガバナンス”が提案テーマに浮上</li><li>仕様記述スキルの需要が静かに立ち上がる</li></ul></div>
+    </div>
+    <div class="lead-msg" style="margin-top:14px">自社アクション（1年）：<b>情報の翻訳者</b>になる。社内に知見を貯め、既存顧客との会話で“AIの信頼性”を話題化し、ニーズの芽を拾う。</div>
+    <p class="src">出典：Meticulous Research「AI-Assisted Formal Verification Outlook 2026–2034」（市場規模・変曲点は指標的推計）。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>今後1年の技術・市場動向</span><span>20 / 23</span></div>
+</section>
+<!-- ============ 19 OUTLOOK 3YR ROADMAP ============ -->
+<section class="slide" data-nav="今後3年の展望">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">⑤今後3年｜〜2029</span>
+  <div class="s-title">今後3年の技術・市場展望とロードマップ</div></div></div>
+  <div class="s-body">
+    <div class="bars" style="margin-top:6px">
+      <div class="bar-row"><div class="bar-lab">市場規模 2026（指標）</div><div class="bar-track"><div class="bar-fill" style="width:12%;background:var(--accent3)">$0.3–0.5B</div></div></div>
+      <div class="bar-row"><div class="bar-lab">市場規模 2034（指標）</div><div class="bar-track"><div class="bar-fill" style="width:88%;background:var(--accent)">$2.16–3.6B</div></div></div>
+    </div>
+    <div class="note" style="margin-bottom:6px">年平均成長率 約28%（2026→2034・指標ベース）／主流化の変曲点は基本シナリオで約2029年。出典：Meticulous Research。</div>
+    <table class="tbl" style="margin-top:6px;font-size:12.6px">
+      <tr><th style="width:90px">時間軸</th><th>技術・市場で起こること（予測含む）</th><th>自社が取るべき動き</th></tr>
+      <tr><td class="hl">〜1年</td><td>検証付きAI機能がクラウドで標準化。OSSモデル成熟</td><td><b>学ぶ・翻訳する</b>：知見蓄積、顧客との会話で話題化</td></tr>
+      <tr><td class="hl">1〜3年</td><td>規制業種で「証明付き」が調達要件化し始める。仕様記述が主戦場に。関連技術（AIエージェント・RAG）と融合</td><td><b>提案メニュー化</b>：AIガバナンス/信頼性コンサル、専門ベンダーと提携</td></tr>
+      <tr><td class="hl">3年〜</td><td>主流化。多くのAI業務に“検証レイヤー”が前提として組込まれる</td><td><b>事業化</b>：「検証付きAIマーケ」をサービス群として確立</td></tr>
+    </table>
+    <div class="grid2" style="margin-top:14px;height:auto">
+      <div class="card" style="background:#eef4ff"><h3><span class="ic b">◎</span>融合の方向</h3><p>AIエージェント・RAG・自動コード生成と形式検証が結合。「自律的に動き、かつ保証されたAI」が企業システムの標準部品に向かう。</p></div>
+      <div class="card"><h3><span class="ic g">◎</span>競争優位の源泉</h3><p>技術の実装力より、<b>「信頼性を要件に翻訳し、顧客を安心させて導入まで運ぶ力」</b>。ここはマーケ・コンサル企業の土俵。</p></div>
+    </div>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>今後3年の技術・市場展望・ロードマップ</span><span>21 / 23</span></div>
+</section>
+
+<!-- ============ 20 SELF APPLICATION ============ -->
+<section class="slide" data-nav="自社活用・事業化">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">⑥自社への応用</span>
+  <div class="s-title">自社への活用提案・事業化の可能性</div></div></div>
+  <div class="s-body">
+    <div class="grid3" style="margin-top:6px">
+      <div class="card" style="background:#eef4ff"><h3><span class="ic b">A</span>社内業務への活用</h3>
+        <ul><li>AIレポート・記事に<b>ファクトチェック/数値検証の工程</b>を標準化</li><li>既存AIツール群に“検証レイヤー”の運用ルールを導入</li><li>必要準備：OSS検証モデルの試用、品質基準の整備、小さなPoC</li></ul></div>
+      <div class="card" style="background:#eafaf2"><h3><span class="ic g">B</span>顧客提案・案件化</h3>
+        <ul><li>対象：<b>金融・医療・法務など規制業種</b>のAI活用クライアント</li><li>課題：ハルシネーション・コンプラ・監査対応</li><li>メニュー：検証付きコンテンツ、AIガバナンス顧問、LLMO信頼性設計</li><li>KPI：誤回答率、コンプラ指摘件数、AI導入承認までの期間</li></ul></div>
+      <div class="card" style="background:#fdf6ea"><h3><span class="ic o">C</span>新規サービス・事業</h3>
+        <ul><li><b>「検証付きAIマーケティング」</b>をブランド化</li><li>差別化：集客だけでなく“信頼”を売る数少ない代理店</li><li>収益化：コンサル顧問＋運用＋検証オプション</li><li>必要資源：専門ベンダー提携、人材（仕様記述）、教育投資</li></ul></div>
+    </div>
+    <div class="pmap" style="margin-top:22px;height:250px">
+      <div class="divx"></div><div class="divy"></div>
+      <div class="axis-x">実現性（右ほど高い）→</div>
+      <div class="dotp g" style="left:78%;top:30%">AI信頼性/<br>ガバナンス顧問</div>
+      <div class="dotp" style="left:66%;top:62%">検証付き<br>コンテンツ制作</div>
+      <div class="dotp o" style="left:40%;top:30%">LLMO信頼性<br>設計コンサル</div>
+      <div class="dotp r" style="left:22%;top:72%">Lean自社実装<br>（非推奨）</div>
+      <span class="ql" style="left:8px;top:6px">高事業価値 × 要投資</span>
+      <span class="ql" style="right:8px;top:6px">★最優先ゾーン</span>
+      <span class="ql" style="left:8px;bottom:6px">低価値 × 難</span>
+      <span class="ql" style="right:8px;bottom:6px">着手しやすい</span>
+    </div>
+    <p class="note" style="margin-top:4px">縦軸＝事業価値（上ほど高い）、横軸＝実現性（右ほど高い）。配置は分析上の優先順位仮説。</p>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>自社への活用提案・事業化の可能性</span><span>22 / 23</span></div>
+</section>
+
+<!-- ============ 21 SUMMARY & REFS ============ -->
+<section class="slide" data-nav="総括・参考資料">
+  <div class="accentbar"></div>
+  <div class="s-head"><div class="s-title-wrap"><span class="s-kicker">Conclusion｜総括</span>
+  <div class="s-title">総括・優先アクション・参考資料</div></div></div>
+  <div class="s-body">
+    <div class="grid2" style="height:auto">
+      <div>
+        <div class="card" style="background:linear-gradient(160deg,#eef4ff,#eafbf6);margin-bottom:12px"><h3><span class="ic b">◎</span>3行まとめ</h3>
+          <ul><li>Lean 4は「AIの答えを機械が証明する」基盤。大手・ユニコーンが殺到中</li><li>マーケ業務の直接親和性は低いが、<b>「検証付き・信頼できるAI」の潮流は巨大な提案機会</b></li><li>勝ち筋は実装でなく<b>“信頼性の翻訳者・提案者”</b>になること</li></ul></div>
+        <div class="card"><h3><span class="ic o">★</span>優先アクション（90日）</h3>
+          <ol style="padding-left:18px;font-size:13px;line-height:1.6;color:#39465c">
+            <li><b>学習</b>：lean-ja/OSSモデルで社内勉強会、知見を1枚に蓄積</li>
+            <li><b>棚卸し</b>：既存AI業務に“検証工程”を試験導入（PoC 1件）</li>
+            <li><b>提案化</b>：規制業種クライアント向けに「AI信頼性/ガバナンス」提案を1本作成</li>
+            <li><b>連携</b>：形式検証/証明AIの専門ベンダーを数社リサーチ・接触</li>
+          </ol></div>
+      </div>
+      <div>
+        <div class="card"><h3><span class="ic g">🔗</span>主な参考資料（出典）</h3>
+          <ul style="font-size:11.6px;line-height:1.55">
+            <li>Google DeepMind「Gemini Deep Think IMO金メダル」公式ブログ(2025-07-21)</li>
+            <li>ComputerWeekly「AWS bets big on Lean programming language」</li>
+            <li>VentureBeat「Lean4: how the theorem prover works…」</li>
+            <li>SiliconANGLE「Harmonic $100M(2025-07)／$120M(2025-11)」</li>
+            <li>Meticulous Research「AI-Assisted Formal Verification Outlook 2026–2034」</li>
+            <li>M. Kleppmann「AI will make formal verification mainstream」(2025-12)</li>
+            <li>arXiv:2501.18639（Lean 4 Survey）／2504.21801（DeepSeek-Prover-V2）</li>
+            <li>lean-lang.org（Lean FRO）／lean-ja／oflight社解説(2026)</li>
+            <li>GitHub「anthropics/formal-math」/lattices（AIによるLean 4形式化・Apache 2.0）</li>
+            <li>（参考）Gemini共有「高校生向けLean 4入門」※ユーザー提供</li>
+          </ul>
+        </div>
+        <div class="note" style="margin-top:10px">調査時点：2026年12月。情報公開時期は各出典に記載。市場規模・将来予測は指標的推計および分析上の予測を含み、事実と区別して記載した。国内産業導入事例は確認できた範囲での記述。</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span class="brand">DIGITAL IDENTITY</span><span>総括・優先アクション・参考資料</span><span>23 / 23</span></div>
+</section>
+</div>
+<script>
+  let slides=[],cur=0;
+  function render(){
+    slides=Array.from(document.querySelectorAll('.slide'));
+    const sel=document.getElementById('jump');
+    sel.innerHTML=slides.map((s,i)=>`<option value="${i}">${String(i+1).padStart(2,'0')}. ${s.dataset.nav||''}</option>`).join('');
+    show(0);
+  }
+  function show(i){
+    cur=Math.max(0,Math.min(i,slides.length-1));
+    slides[cur].scrollIntoView({behavior:'smooth',block:'center'});
+    document.getElementById('pg').textContent=(cur+1)+' / '+slides.length;
+    document.getElementById('jump').value=cur;
+  }
+  function next(){show(cur+1);} function prev(){show(cur-1);}
+  function goTo(v){show(parseInt(v));}
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();next();}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev();}
+  });
+  // track scroll to update page indicator
+  window.addEventListener('scroll',()=>{
+    let best=0,bd=1e9;const mid=window.scrollY+window.innerHeight/2;
+    slides.forEach((s,i)=>{const c=s.offsetTop+s.offsetHeight/2;const d=Math.abs(c-mid);if(d<bd){bd=d;best=i;}});
+    cur=best;document.getElementById('pg').textContent=(cur+1)+' / '+slides.length;document.getElementById('jump').value=cur;
+  },{passive:true});
+  window.addEventListener('DOMContentLoaded',render);
+</script>
+</body>
+</html>
