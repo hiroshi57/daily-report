@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEO 生成エンジン最適化 分析レポート</title>
+<meta name="description" content="AIバズワード日次レポート：GEO（生成エンジン最適化）の基礎から事業化提案まで">
+<style>
+  :root{
+    --navy:#0f1f3d; --navy2:#1a2f55; --blue:#2563eb; --blue-l:#3b82f6;
+    --orange:#f5821f; --orange-d:#d8690b; --ink:#13203a; --sub:#51607a;
+    --line:#e2e8f3; --bg:#eef1f7; --card:#ffffff; --good:#17895e; --warn:#c23b3b;
+    --navy-grad:linear-gradient(135deg,#0f1f3d 0%,#1a2f55 60%,#24427a 100%);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.7;
+    -webkit-font-smoothing:antialiased; display:flex; flex-direction:column;
+    align-items:center; min-height:100vh;
+  }
+  /* ===== deck ===== */
+  .deck{width:100%; max-width:1180px; padding:18px 16px 96px}
+  .slide{
+    position:relative; width:100%; aspect-ratio:16/9; background:var(--card);
+    border:1px solid var(--line); border-radius:16px; overflow:hidden;
+    box-shadow:0 10px 34px rgba(15,31,61,.10); margin:0 auto; display:none;
+    padding:46px 52px 54px;
+  }
+  .slide.active{display:block}
+  .slide .pageno{position:absolute; right:22px; bottom:16px; font-size:12px; color:var(--sub); letter-spacing:.04em}
+  .slide .tag{position:absolute; left:52px; top:22px; font-size:12px; font-weight:700; letter-spacing:.14em; color:var(--blue); text-transform:uppercase}
+  .slide h2{font-size:30px; line-height:1.25; color:var(--navy); margin:30px 0 6px; font-weight:800; letter-spacing:.01em}
+  .slide h2 .u{box-shadow:inset 0 -12px 0 rgba(245,130,31,.22)}
+  .slide .lead{color:var(--sub); font-size:15px; margin-bottom:18px; max-width:92%}
+  .slide h3{font-size:17px; color:var(--navy2); margin:14px 0 8px; font-weight:800}
+  .rule{height:4px;width:58px;background:var(--orange);border-radius:3px;margin-top:6px}
+
+  /* title slide */
+  .title{background:var(--navy-grad); color:#fff; border:none; padding:0}
+  .title .wrap{position:absolute; inset:0; padding:60px 64px; display:flex; flex-direction:column; justify-content:center}
+  .title .kicker{font-size:13px; letter-spacing:.3em; color:#9fc0ff; font-weight:700}
+  .title h1{font-size:52px; line-height:1.14; font-weight:900; margin:14px 0 10px; letter-spacing:.01em}
+  .title .en{font-size:19px; color:#cfe0ff; letter-spacing:.06em}
+  .title .desc{margin-top:22px; font-size:15px; color:#dbe6ff; max-width:74%}
+  .title .meta{margin-top:30px; font-size:13px; color:#aebfe0; border-top:1px solid rgba(255,255,255,.18); padding-top:14px}
+  .title .orbs span{position:absolute; border-radius:50%; opacity:.5}
+  .title .o1{width:280px;height:280px;right:-70px;top:-60px;background:radial-gradient(circle,rgba(245,130,31,.55),transparent 70%)}
+  .title .o2{width:220px;height:220px;right:120px;bottom:-70px;background:radial-gradient(circle,rgba(59,130,246,.6),transparent 70%)}
+  .badge{display:inline-block;background:rgba(245,130,31,.16);color:#ffd9ad;border:1px solid rgba(245,130,31,.5);
+    padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.08em}
+
+  /* layout helpers */
+  .cols{display:grid;gap:16px}
+  .c2{grid-template-columns:1fr 1fr}
+  .c3{grid-template-columns:1fr 1fr 1fr}
+  .c2-3{grid-template-columns:1.3fr 1fr}
+  .card{background:#f8faff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .card.nv{background:var(--navy);color:#fff;border:none}
+  .card.nv h3{color:#fff}
+  .card.or{background:linear-gradient(135deg,#fff5ea,#ffe9d2);border-color:#f6cfa2}
+  .card .big{font-size:34px;font-weight:900;color:var(--blue);line-height:1}
+  .card.or .big{color:var(--orange-d)}
+  .card .cap{font-size:12.5px;color:var(--sub);margin-top:6px}
+  .card p{font-size:13.5px;color:#39455f}
+  .ic{width:40px;height:40px;border-radius:10px;background:var(--blue);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+  .ic.o{background:var(--orange)} .ic svg{width:22px;height:22px;fill:#fff}
+
+  ul.clean{list-style:none}
+  ul.clean li{position:relative;padding-left:22px;font-size:14px;margin:7px 0;color:#2c3853}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:9px;width:9px;height:9px;border-radius:3px;background:var(--orange)}
+  ul.num{list-style:none;counter-reset:n}
+  ul.num li{position:relative;padding-left:34px;font-size:14px;margin:9px 0}
+  ul.num li::before{counter-increment:n;content:counter(n);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:7px;background:var(--navy);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:var(--navy);color:#fff;font-weight:700;font-size:12.5px}
+  tr:nth-child(even) td{background:#f6f9ff}
+  td .hl{color:var(--orange-d);font-weight:800}
+  .chip{display:inline-block;background:#e8f0ff;color:var(--blue);border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:700;margin:2px 3px 0 0}
+
+  /* roadmap */
+  .road{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+  .road .step{background:#f8faff;border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:10px;padding:12px 13px}
+  .road .step:nth-child(2){border-top-color:#4f86f7}
+  .road .step:nth-child(3){border-top-color:var(--orange)}
+  .road .step:nth-child(4){border-top-color:var(--good)}
+  .road .ph{font-size:11.5px;font-weight:800;color:var(--sub);letter-spacing:.06em}
+  .road h4{font-size:14px;color:var(--navy);margin:3px 0 6px}
+  .road li{font-size:12px;margin:4px 0;color:#39455f;list-style:none;padding-left:14px;position:relative}
+  .road li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:2px;background:var(--orange)}
+
+  /* before/after */
+  .ba{display:grid;grid-template-columns:1fr 54px 1fr;gap:0;align-items:stretch;margin-top:8px}
+  .ba .b{background:#f3f5f9;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .ba .a{background:linear-gradient(135deg,#eef5ff,#e4eeff);border:1px solid #cddcff;border-radius:12px;padding:16px 18px}
+  .ba .arrow{display:flex;align-items:center;justify-content:center;color:var(--orange);font-size:30px;font-weight:900}
+  .ba h4{font-size:14px;margin-bottom:8px}
+  .ba .b h4{color:var(--sub)} .ba .a h4{color:var(--blue)}
+  .ba li{font-size:12.5px;margin:6px 0;color:#39455f;list-style:none;padding-left:16px;position:relative}
+  .ba .b li::before{content:"×";position:absolute;left:0;color:#b5411f;font-weight:800}
+  .ba .a li::before{content:"✓";position:absolute;left:0;color:var(--good);font-weight:800}
+
+  .matrix{position:relative;height:330px;border:1px solid var(--line);border-radius:12px;background:#f8faff;margin-top:8px}
+  .matrix .axis{position:absolute;font-size:11px;color:var(--sub);font-weight:700}
+  .quote{border-left:4px solid var(--orange);background:#fff7ef;padding:10px 14px;font-size:13px;color:#4a3a28;border-radius:0 8px 8px 0}
+  .note{font-size:11.5px;color:var(--sub);margin-top:10px}
+  .src{font-size:11px;color:#8a97ac;margin-top:12px;line-height:1.5}
+
+  /* nav bar */
+  .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(15,31,61,.97);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;gap:16px;padding:11px;z-index:50;box-shadow:0 -4px 20px rgba(0,0,0,.2)}
+  .nav button{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer}
+  .nav button:hover{background:var(--blue-l)}
+  .nav button:disabled{opacity:.35;cursor:default}
+  .nav .count{color:#cfe0ff;font-size:13px;min-width:78px;text-align:center}
+  .nav .pr{background:transparent;border:1px solid rgba(255,255,255,.3)}
+  .nav .pr:hover{background:rgba(255,255,255,.1)}
+  .dots{display:flex;gap:5px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.28);cursor:pointer}
+  .dots i.on{background:var(--orange);transform:scale(1.25)}
+
+  @media print{
+    body{background:#fff}
+    .nav{display:none} .deck{max-width:none;padding:0}
+    .slide{display:block!important;page-break-after:always;box-shadow:none;border-radius:0;border:none;margin:0;
+      width:100%;height:100vh;aspect-ratio:auto}
+  }
+  @media(max-width:720px){
+    .slide{padding:30px 22px 44px}
+    .slide h2{font-size:22px} .title h1{font-size:34px}
+    .c2,.c3,.c2-3,.road{grid-template-columns:1fr}
+    .ba{grid-template-columns:1fr} .ba .arrow{height:30px}
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide title active">
+  <div class="orbs"><span class="o1"></span><span class="o2"></span></div>
+  <div class="wrap">
+    <div class="kicker">AI BUZZWORD DAILY REPORT</div>
+    <h1>GEO<br>生成エンジン最適化</h1>
+    <div class="en">Generative Engine Optimization</div>
+    <div class="desc">ChatGPTやGoogleのAI回答に「自社が引用される」ための新しい最適化。検索の主役が“リンクの一覧”から“AIの答え”へ移るいま、ブランドの見つけられ方を作り直す技術と、その事業化の道筋を整理します。</div>
+    <div class="meta">
+      <span class="badge">1日1語の用語解説</span>　調査時点：2026-12-02　／　作成：マーケティングアナリスト（Digital Identity運用）
+    </div>
+  </div>
+  <div class="pageno">01</div>
+</section>
+
+<!-- 2 SUMMARY -->
+<section class="slide">
+  <div class="tag">Executive Summary</div>
+  <h2>3分でわかる<span class="u">結論</span></h2>
+  <div class="rule"></div>
+  <div class="cols c3" style="margin-top:20px">
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg></div>
+      <h3>何の話か</h3><p>GEOは、生成AIが作る「答え」の中で自社の情報が参照・引用されるようにする最適化です。従来のSEO（検索順位を上げる技術）の次に来る考え方として注目されています。</p></div>
+    <div class="card or"><div class="big">最大40%</div><div class="cap">提唱論文が示した、生成AIの回答内での可視性の向上幅（上限値）。効果は分野により変動。<br>出典：Aggarwal et al., KDD 2024</div></div>
+    <div class="card nv"><h3 style="color:#ffd9ad">なぜ急ぐか</h3><p style="color:#dbe6ff">GoogleのAI回答(AI Overviews)は200超の国・40超の言語に拡大。ユーザーが出典リンクを押す割合は約1%との調査もあり、「クリックされない時代」への備えが要ります。</p></div>
+  </div>
+  <div class="cols c2" style="margin-top:16px">
+    <div class="card"><h3>本レポートの要点</h3>
+      <ul class="clean">
+        <li>GEOの定義・語源（2023年の論文、2024年KDDで発表）を正確に押さえる</li>
+        <li>SEO / AEO / GEO / LLMO の違いを整理し、混乱を解く</li>
+        <li>「引用される」ための具体策と、効果の測り方（KPI・ツール）</li>
+      </ul></div>
+    <div class="card"><h3>Digital Identityへの示唆</h3>
+      <ul class="clean">
+        <li>既存SEO顧客に対し「AI可視性診断＋改善」を追加サービス化できる</li>
+        <li>月次モニタリング型の継続課金（ストック収益）に向く領域</li>
+        <li>先行参入の今なら、実績・事例で優位を築きやすい</li>
+      </ul></div>
+  </div>
+  <div class="pageno">02</div>
+</section>
+
+<!-- 3 BACKGROUND -->
+<section class="slide">
+  <div class="tag">Why Now</div>
+  <h2>検索の「入口」が<span class="u">静かに置き換わった</span></h2>
+  <div class="rule"></div>
+  <p class="lead">人が情報を探す場所が、検索結果の青いリンク一覧から、AIがまとめた回答へ移りつつあります。ここで名前が出るかどうかが、新しい勝負どころです。</p>
+  <div class="cols c2-3" style="margin-top:8px">
+    <div>
+      <table>
+        <tr><th>出来事</th><th>時期</th><th>意味</th></tr>
+        <tr><td>Google AI Overviews 米国提供開始</td><td>2024年5月</td><td>検索結果の最上部にAIの要約回答が出るように</td></tr>
+        <tr><td>日本を含む各国へ拡大</td><td>2024年8月</td><td>日本語でもAI回答が表示</td></tr>
+        <tr><td>100超の国へ展開</td><td>2024年10月</td><td>事実上の標準機能に</td></tr>
+        <tr><td>AI Mode のテスト開始</td><td>2025年3月</td><td>結果ページ全体をAIが生成する方向へ</td></tr>
+        <tr><td>200超の国・40超の言語へ</td><td>2025年5月</td><td>グローバルに定着</td></tr>
+      </table>
+      <div class="note">出典：Wikipedia「AI Overviews」（Google I/O等の一次発表を集約）。</div>
+    </div>
+    <div class="cols" style="gap:12px">
+      <div class="card or"><div class="big">約1%</div><div class="cap">AI回答(AI Overviews)内の出典リンクを直接クリックするユーザーの割合（Pew Research、2025年7月）。「見られても踏まれない」傾向。</div></div>
+      <div class="card"><div class="big">67% / 76%</div><div class="cap">AI回答＋強調スニペットが画面を占める割合（PC/スマホ）。従来のリンクは下に押し下げられる。Botify×Demandsphere、2024年12月。</div></div>
+    </div>
+  </div>
+  <div class="pageno">03</div>
+</section>
+
+<!-- 4 WHAT IS GEO -->
+<section class="slide">
+  <div class="tag">Definition</div>
+  <h2>GEOとは<span class="u">何か</span></h2>
+  <div class="rule"></div>
+  <div class="cols c2-3" style="margin-top:18px">
+    <div class="card nv">
+      <h3 style="color:#ffd9ad">ひとことで言うと</h3>
+      <p style="color:#eaf1ff;font-size:15px">生成AI（ChatGPTやGoogleのAI回答など）が作る答えの中で、<b style="color:#fff">自社の情報が選ばれ・引用される</b>ようにコンテンツを整える取り組み。</p>
+      <p style="color:#aebfe0;font-size:12.5px;margin-top:10px">英語：Generative Engine Optimization。「生成エンジン」とは、複数の情報源を読み取り、要約して回答を作るAIの仕組みを指します。</p>
+    </div>
+    <div class="card">
+      <h3>言葉の由来（事実）</h3>
+      <ul class="clean">
+        <li>Aggarwalらの論文「GEO: Generative Engine Optimization」が初出</li>
+        <li>arXivに2023年11月公開、学会 <b>KDD 2024</b> に採択</li>
+        <li>論文は「作り手が表示を制御できない生成AIで、可視性を高める最初の枠組み」と位置づけ</li>
+        <li>可視性を<b>最大40%</b>向上できると報告（効果は分野で変動）</li>
+      </ul>
+      <div class="note">出典：arXiv:2311.09735 要旨。</div>
+    </div>
+  </div>
+  <div class="quote" style="margin-top:14px">従来のSEOが「検索結果のどこに並ぶか（順位）」を争う技術だとすれば、GEOは「AIの答えの中で言及・引用されるか」を争う技術です。土俵が“順位”から“回答”へ移ります。</div>
+  <div class="pageno">04</div>
+</section>
+
+<!-- 5 SEO LIMIT -->
+<section class="slide">
+  <div class="tag">Problem</div>
+  <h2>なぜSEOだけでは<span class="u">足りないのか</span></h2>
+  <div class="rule"></div>
+  <p class="lead">SEOが不要になるわけではありません。ただ、AIが先に答えてしまう場面が増え、「上位表示＝流入」という前提が崩れ始めています。</p>
+  <div class="cols c3" style="margin-top:8px">
+    <div class="card"><div class="ic o"><svg viewBox="0 0 24 24"><path d="M3 13h2v7H3zm4-6h2v13H7zm4 3h2v10h-2zm4-7h2v17h-2zm4 4h2v13h-2z"/></svg></div>
+      <h3>流入の目減り</h3><p>AIが要約を即答するため、サイトまで来ずに満足される「ゼロクリック」が増加。上位表示しても訪問が増えにくい。</p></div>
+    <div class="card"><div class="ic o"><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 17l-6.5 5 2-7L2 9h7z"/></svg></div>
+      <h3>選ばれる基準が不透明</h3><p>AIは順位ではなく「引用に値するか」で情報を選ぶ。従来の順位対策だけでは、答えの中に入れない。</p></div>
+    <div class="card"><div class="ic o"><svg viewBox="0 0 24 24"><path d="M12 1l9 4v6c0 5-3.8 9.7-9 11-5.2-1.3-9-6-9-11V5z"/></svg></div>
+      <h3>ブランドの“認識”が勝負</h3><p>AIは第三者の言及や評判も読む。自社サイトの外（レビュー・記事・SNS）での語られ方が効いてくる。</p></div>
+  </div>
+  <div class="card" style="margin-top:16px;background:#fff7ef;border-color:#f6cfa2">
+    <h3>結論：SEOの“上に”GEOを重ねる</h3>
+    <p style="font-size:13.5px">SEOを捨てるのではなく、土台のSEO（正しい技術設定・良質なコンテンツ）の上に、AIに引用されるための設計を足す。両輪で考えるのが現実解です。GoogleやForresterも「GEOはSEOと大きく異なるが、根本的に別物ではない」との立場を示しています（Wikipedia記載）。</p>
+  </div>
+  <div class="pageno">05</div>
+</section>
+
+<!-- 6 TERMS -->
+<section class="slide">
+  <div class="tag">Terminology</div>
+  <h2>SEO / AEO / GEO / LLMO の<span class="u">違い</span></h2>
+  <div class="rule"></div>
+  <p class="lead">似た略語が乱立しています。重なりは大きく、実務ではほぼ同じ目的（AIに選ばれる）を指すことも多いですが、力点が違います。</p>
+  <table style="margin-top:6px">
+    <tr><th style="width:14%">略語</th><th style="width:26%">正式名</th><th style="width:30%">主な狙い</th><th>力点・場面</th></tr>
+    <tr><td><b>SEO</b></td><td>検索エンジン最適化</td><td>検索結果で上位に表示される</td><td>従来からの土台。技術設定とコンテンツ品質</td></tr>
+    <tr><td><b>AEO</b></td><td>回答エンジン最適化</td><td>AIアシスタントの「答え」に採用される</td><td>CopilotやAIチャットなど、直接回答の場面</td></tr>
+    <tr><td class="hl">GEO</td><td>生成エンジン最適化</td><td>生成AIの回答文に引用・言及される</td><td>AI検索・生成回答全般。本レポートの主題</td></tr>
+    <tr><td><b>LLMO</b></td><td>大規模言語モデル最適化</td><td>AIモデルの出力で想起・言及される</td><td>日本で特によく使われる呼称。ほぼGEOと同義</td></tr>
+    <tr><td><b>AIO</b></td><td>AI最適化</td><td>上記を包括する総称として使われる</td><td>明確な定義は定まっていない包括語</td></tr>
+  </table>
+  <div class="cols c2" style="margin-top:14px">
+    <div class="quote">実務での割り切り：細かな言葉の違いに悩むより、「AIの答えの中で、正しく・好意的に・出典付きで自社が登場するか」を共通ゴールに置くと混乱しません。</div>
+    <div class="card"><p style="font-size:12.5px;color:var(--sub)">注：Wikipediaや各社資料では GEO＝AEO＝AIO＝LLMO＝AI SEO を同義語として併記する例が多く、定義は発展途上です。本レポートは広義の「AIに選ばれる最適化」を GEO と総称します。</p></div>
+  </div>
+  <div class="src">出典：ahrefs「AEOとは：SEO・GEO・LLMOとの違い」、Wikipedia「Generative engine optimization」。</div>
+  <div class="pageno">06</div>
+</section>
+
+<!-- 7 HOW GENERATIVE ENGINE WORKS -->
+<section class="slide">
+  <div class="tag">Mechanism</div>
+  <h2>AIはどう答えを作り、<span class="u">何を引用するか</span></h2>
+  <div class="rule"></div>
+  <p class="lead">GEOを理解する鍵は「AIが答えを組み立てる手順」を知ることです。多くのAI検索は、その場でWebを探して読み、要約する仕組み（RAG）で動きます。</p>
+  <ul class="num" style="margin-top:6px">
+    <li><b>質問を解釈</b>：ユーザーの問いを、いくつかの検索語に分解する。</li>
+    <li><b>情報源を収集</b>：Web検索などで候補ページを集める。ここで検索に強いこと（SEO）がまず効く。</li>
+    <li><b>読み取り・選別</b>：各ページから「答えに使える部分」を抜き出す。明快で、数字や出典があり、信頼できる記述が選ばれやすい。</li>
+    <li><b>要約・生成</b>：抜き出した内容を一つの回答にまとめ、出典として一部サイトを引用する。</li>
+  </ul>
+  <div class="cols c3" style="margin-top:14px">
+    <div class="card"><h3>選ばれやすい記述</h3><ul class="clean"><li>結論が先頭にある</li><li>具体的な数値・事実</li><li>一次情報・出典つき</li></ul></div>
+    <div class="card"><h3>選ばれにくい記述</h3><ul class="clean"><li>結論が埋もれて長い</li><li>抽象的で裏づけ無し</li><li>画像頼みで文字が薄い</li></ul></div>
+    <div class="card nv"><h3 style="color:#ffd9ad">示唆</h3><p style="color:#dbe6ff">「AIが抜き出しやすい形」に書き直すだけでも、引用率は変わる。これがGEOの実務の中心です。</p></div>
+  </div>
+  <div class="note">RAG＝AIが外部情報を検索して回答に使う仕組み（Retrieval-Augmented Generation）。</div>
+  <div class="pageno">07</div>
+</section>
+
+<!-- 8 PAPER FINDINGS -->
+<section class="slide">
+  <div class="tag">Evidence</div>
+  <h2>論文が示した<span class="u">効く打ち手</span></h2>
+  <div class="rule"></div>
+  <p class="lead">GEOを提唱した論文（KDD 2024）は、コンテンツの書き方を変えると、生成AIの回答内での可視性が最大40%まで上がり得ると報告しました。</p>
+  <div class="cols c2-3" style="margin-top:8px">
+    <div>
+      <h3>報告された傾向</h3>
+      <ul class="clean">
+        <li><b>引用（出典）を加える</b>：主張に根拠を示すと採用されやすい</li>
+        <li><b>統計・数値を加える</b>：具体的な数字は回答に取り込まれやすい</li>
+        <li><b>信頼できる言い回し</b>：権威ある表現・明確な断定が効く場面がある</li>
+        <li><b>効果は分野で変動</b>：有効な打ち手はテーマによって異なる</li>
+      </ul>
+      <div class="note">出典：arXiv:2311.09735 要旨。手法の具体的な個数や内訳は要旨では未記載のため、本文確認が必要（確認できず）。上記は要旨の記述と広く紹介される傾向に基づく。</div>
+    </div>
+    <div class="card or">
+      <div class="big">最大 40%</div>
+      <div class="cap">コンテンツ最適化による可視性の向上幅（上限）。<br>キーワードの詰め込みではなく「根拠と具体性」を足す方向が有効、という点が重要です。</div>
+    </div>
+  </div>
+  <div class="quote" style="margin-top:12px">ここが従来SEOの小手先テクニックと違う点です。GEOは「AIが安心して引用できる、根拠ある良いコンテンツ」を作ることとほぼ一致します。小細工より、中身の質が効きます。</div>
+  <div class="pageno">08</div>
+</section>
+
+<!-- 9 GEO ACTION MAP -->
+<section class="slide">
+  <div class="tag">Framework</div>
+  <h2>GEO施策の<span class="u">全体像</span></h2>
+  <div class="rule"></div>
+  <p class="lead">打ち手は大きく3層に分かれます。土台の「技術」、中核の「コンテンツ」、外側の「評判」。この順で積み上げます。</p>
+  <div class="cols c3" style="margin-top:10px">
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h16v4H4zm0 6h16v4H4zm0 6h10v4H4z"/></svg></div>
+      <h3>① 技術・土台</h3>
+      <ul class="clean"><li>AIクローラーの巡回許可</li><li>構造化データで意味を伝える</li><li>表示速度・読みやすい構造</li></ul></div>
+    <div class="card or"><div class="ic o"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-4-7 4z"/></svg></div>
+      <h3>② コンテンツ（中核）</h3>
+      <ul class="clean"><li>結論先出し・Q&A形式</li><li>数値・出典・一次情報</li><li>比較表・定義の明確化</li></ul></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm-7 9a7 7 0 0114 0z"/></svg></div>
+      <h3>③ 評判・外部</h3>
+      <ul class="clean"><li>第三者メディアでの言及</li><li>レビュー・口コミの整備</li><li>ブランド名の一貫性</li></ul></div>
+  </div>
+  <div class="card nv" style="margin-top:16px"><p style="color:#dbe6ff;font-size:13.5px">AIは「自社サイトの中身」だけでなく「世の中での語られ方」も読みます。だからGEOは、広報・PR・口コミ対策とも地続きです。マーケティング全体で取り組むテーマになります。</p></div>
+  <div class="pageno">09</div>
+</section>
+
+<!-- 10 ACTION 1 -->
+<section class="slide">
+  <div class="tag">Playbook 1</div>
+  <h2>対策①：<span class="u">引用されるコンテンツ設計</span></h2>
+  <div class="rule"></div>
+  <div class="cols c2" style="margin-top:14px">
+    <div class="card">
+      <h3>書き方のルール</h3>
+      <ul class="clean">
+        <li><b>最初の2〜3文で結論</b>を言い切る（AIが抜き出す部分）</li>
+        <li>見出しを<b>質問文</b>にする（例：「GEOとは？」）</li>
+        <li>1段落＝1論点。長文を分け、要点を箇条書き化</li>
+        <li>定義・手順・比較は<b>表や番号付きリスト</b>で</li>
+      </ul>
+    </div>
+    <div class="card or">
+      <h3>必ず入れる3点</h3>
+      <ul class="clean">
+        <li><b>数値</b>：割合・件数・金額など具体的な事実</li>
+        <li><b>出典</b>：公的機関・公式・一次情報へのリンク</li>
+        <li><b>更新日</b>：いつ時点の情報かを明記（鮮度）</li>
+      </ul>
+      <div class="note">論文でも「引用・統計の付加」が可視性を押し上げる傾向。</div>
+    </div>
+  </div>
+  <div class="ba" style="margin-top:16px">
+    <div class="b"><h4>AIが拾いにくい文</h4>
+      <ul><li>「弊社は多くの実績があり業界をリードしています」</li></ul></div>
+    <div class="arrow">→</div>
+    <div class="a"><h4>AIが拾いやすい文</h4>
+      <ul><li>「当社は2026年時点で国内◯社の支援実績（うち上場企業◯社）。出典：自社調査」</li></ul></div>
+  </div>
+  <div class="pageno">10</div>
+</section>
+
+<!-- 11 ACTION 2 -->
+<section class="slide">
+  <div class="tag">Playbook 2</div>
+  <h2>対策②：<span class="u">信頼性（E-E-A-T）と技術設定</span></h2>
+  <div class="rule"></div>
+  <p class="lead">AIは「誰が書いた、どれだけ信頼できる情報か」を重く見ます。中身の良さを、機械にも伝わる形で裏づけます。</p>
+  <div class="cols c3" style="margin-top:6px">
+    <div class="card"><h3>信頼の証拠を足す</h3><ul class="clean"><li>著者名・経歴・監修者</li><li>一次データ・自社調査</li><li>実在の事例・数値根拠</li></ul></div>
+    <div class="card"><h3>機械に意味を伝える</h3><ul class="clean"><li>構造化データ（schema）</li><li>FAQ・How-toの明示</li><li>見出し階層を正しく</li></ul></div>
+    <div class="card"><h3>AIに読ませる許可</h3><ul class="clean"><li>AIクローラーの巡回設定</li><li>robots等の見直し</li><li>表示速度・モバイル対応</li></ul></div>
+  </div>
+  <div class="card nv" style="margin-top:16px">
+    <h3 style="color:#ffd9ad">E-E-A-Tとは</h3>
+    <p style="color:#dbe6ff;font-size:13.5px">経験(Experience)・専門性(Expertise)・権威性(Authoritativeness)・信頼性(Trust)の頭文字。Googleが品質の目安として重視し、AIが情報源を選ぶときの判断材料にもなると考えられています。要は「素人の受け売りではなく、実体験と専門性に裏打ちされているか」です。</p>
+  </div>
+  <div class="pageno">11</div>
+</section>
+
+<!-- 12 ACTION 3 -->
+<section class="slide">
+  <div class="tag">Playbook 3</div>
+  <h2>対策③：<span class="u">第三者の言及とブランド想起</span></h2>
+  <div class="rule"></div>
+  <p class="lead">自社サイトを磨くだけでは足りません。AIは外部の記事・レビュー・比較サイトも読み、そこでの評価を回答に反映します。</p>
+  <div class="cols c2" style="margin-top:8px">
+    <div class="card">
+      <h3>外部での露出を作る</h3>
+      <ul class="clean">
+        <li>業界メディア・専門家の記事で取り上げられる（PR）</li>
+        <li>比較・ランキング・まとめ記事に正しく掲載される</li>
+        <li>レビューサイト・口コミの件数と質を整える</li>
+        <li>ウィキ・公的名鑑など信頼源での基本情報の整備</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>ブランド名の一貫性</h3>
+      <ul class="clean">
+        <li>社名・サービス名の表記を統一（表記ゆれを無くす）</li>
+        <li>「◯◯といえば（カテゴリ）」の結びつきを作る</li>
+        <li>SNS・プレスで同じメッセージを繰り返す</li>
+      </ul>
+      <div class="note">AIは繰り返し語られる結びつきを学習しやすい。</div>
+    </div>
+  </div>
+  <div class="quote" style="margin-top:14px">GEOは半分がコンテンツ、半分が広報・評判です。「良い情報を、世の中の複数の場所で、一貫して語られる状態」を作ることが、AIに選ばれる近道になります。</div>
+  <div class="pageno">12</div>
+</section>
+
+<!-- 13 KPI / TOOLS -->
+<section class="slide">
+  <div class="tag">Measurement</div>
+  <h2>効果をどう<span class="u">測るか</span></h2>
+  <div class="rule"></div>
+  <p class="lead">GEOは順位ではなく「AIの答えにどれだけ登場したか」で測ります。測り方とツールを整えることが、サービス化の前提になります。</p>
+  <div class="cols c2-3" style="margin-top:6px">
+    <div>
+      <h3>主なKPI（測る指標）</h3>
+      <table>
+        <tr><th>指標</th><th>意味</th></tr>
+        <tr><td>AI可視性（言及率）</td><td>対象の質問群で、AIの回答に自社が登場する割合</td></tr>
+        <tr><td>引用シェア</td><td>回答の出典として自社が引かれた割合</td></tr>
+        <tr><td>想起順位</td><td>「おすすめは？」等でAIが挙げる順番</td></tr>
+        <tr><td>感情（好意度）</td><td>AIが自社を好意的に語るか否か</td></tr>
+        <tr><td>AI経由の流入</td><td>ChatGPT等からサイトに来た数</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>代表的なツール</h3>
+      <p style="margin-bottom:6px">AIでの見え方を測る専用ツールが登場。</p>
+      <span class="chip">Profound</span><span class="chip">Peec AI</span><span class="chip">Semrush AI Visibility</span><span class="chip">Ahrefs Brand Radar</span><span class="chip">Adobe LLM Optimizer</span>
+      <div class="note" style="margin-top:10px">大手も参入：Adobeは2025年に「LLM Optimizer」、2026年に「Adobe Brand Visibility」を提供。SemrushやHubSpotもAI可視性機能を追加（Wikipedia記載）。</div>
+    </div>
+  </div>
+  <div class="src">出典：VentureBeat「10 tools for AI visibility」、Wikipedia「Generative engine optimization」、各社製品ページ。固有ツールの採否は実案件で検証要。</div>
+  <div class="pageno">13</div>
+</section>
+
+<!-- 14 MARKET -->
+<section class="slide">
+  <div class="tag">Market</div>
+  <h2>市場は<span class="u">立ち上がり期</span></h2>
+  <div class="rule"></div>
+  <div class="cols c3" style="margin-top:16px">
+    <div class="card or"><div class="big">$7.3B</div><div class="cap">GEO関連サービス市場の2031年予測（年率約34%成長）。<br>出典：Valuates Reports（PRNewswire, 2025年7月）</div></div>
+    <div class="card"><div class="big">約1%</div><div class="cap">AI回答から出典を直接クリックする割合。<br>→「流入前提」から「引用前提」へ発想転換が必要。Pew, 2025年7月</div></div>
+    <div class="card nv"><h3 style="color:#ffd9ad">読み方の注意</h3><p style="color:#dbe6ff;font-size:12.5px">市場規模の予測は調査会社により数字が大きく割れます（2034年に$22B等の推計も）。絶対額より「高成長の新市場」という方向感で捉えるのが安全です。</p></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>何を意味するか</h3>
+    <p style="font-size:13.5px">まだ共通の正解や標準指標が固まっていない「初期市場」です。初期市場は、実績と事例を先に積んだ事業者が「標準の作り手」として優位を取りやすい特徴があります。Digital Identityにとっては、既存のSEO顧客基盤を足がかりに先行参入する好機と言えます。</p>
+  </div>
+  <div class="src">出典：Valuates Reports／marketsandmarkets／各社市場レポート（数値は推計で差異あり）。</div>
+  <div class="pageno">14</div>
+</section>
+
+<!-- 15 PLAYER MATRIX -->
+<section class="slide">
+  <div class="tag">Landscape</div>
+  <h2>どのAIで<span class="u">見られるか</span>を押さえる</h2>
+  <div class="rule"></div>
+  <p class="lead">「AIに引用される」と言っても相手は一つではありません。主要な生成エンジンごとに、流入の送り方や性質が異なります。</p>
+  <table style="margin-top:6px">
+    <tr><th style="width:20%">生成エンジン</th><th style="width:28%">性質</th><th>GEO上の着眼点</th></tr>
+    <tr><td><b>Google AI Overviews / AI Mode</b></td><td>検索結果に統合。利用者が最も多い</td><td>SEOの土台が前提。出典に選ばれる記述づくり</td></tr>
+    <tr><td><b>ChatGPT（検索機能）</b></td><td>AI経由の外部流入で最大シェアとの報告</td><td>Webで検索・引用されやすい明快な一次情報</td></tr>
+    <tr><td><b>Perplexity</b></td><td>出典明示型。引用リンクを重視</td><td>根拠・出典つきコンテンツが特に効く</td></tr>
+    <tr><td><b>Gemini / Copilot 等</b></td><td>各プラットフォームに統合</td><td>構造化データ・公式情報の整備</td></tr>
+  </table>
+  <div class="card or" style="margin-top:14px"><p style="font-size:13px;color:#5a3d1e"><b>データ：</b>AI経由の外部流入はChatGPTが約95%を占めるとの調査（BrightEdge, TheNextWeb報道）。まずはChatGPTとGoogle AI回答の2つを主戦場に据えるのが現実的です。</p></div>
+  <div class="src">出典：BrightEdge（TheNextWeb）、Similarweb「AI referral traffic winners」。シェアは調査・期間により変動。</div>
+  <div class="pageno">15</div>
+</section>
+
+<!-- 16 ROADMAP -->
+<section class="slide">
+  <div class="tag">Roadmap</div>
+  <h2>導入の<span class="u">90日ロードマップ</span></h2>
+  <div class="rule"></div>
+  <p class="lead">一度に全部はやりません。測る→直す→広げるの順で、効果を確かめながら進めます。</p>
+  <div class="road" style="margin-top:12px">
+    <div class="step"><div class="ph">PHASE 0 ・ 〜2週</div><h4>現状把握</h4>
+      <ul><li>重要な質問リスト作成</li><li>主要AIでの言及を測定</li><li>競合との差を可視化</li></ul></div>
+    <div class="step"><div class="ph">PHASE 1 ・ 〜1か月</div><h4>土台の修正</h4>
+      <ul><li>クローラー許可・構造化</li><li>主要ページの結論先出し化</li><li>数値・出典の追加</li></ul></div>
+    <div class="step"><div class="ph">PHASE 2 ・ 〜2か月</div><h4>コンテンツ強化</h4>
+      <ul><li>Q&A・比較・定義記事</li><li>一次調査データの公開</li><li>著者・監修の明示</li></ul></div>
+    <div class="step"><div class="ph">PHASE 3 ・ 〜3か月</div><h4>外部と運用</h4>
+      <ul><li>PR・第三者言及づくり</li><li>月次モニタリング開始</li><li>改善サイクル定着</li></ul></div>
+  </div>
+  <div class="card nv" style="margin-top:16px"><p style="color:#dbe6ff;font-size:13px">GEOは一度やって終わりではありません。AIの仕様も競合も動くため、<b style="color:#fff">月次で測って直し続ける運用</b>が成果の鍵。これはそのまま継続課金サービスの根拠になります。</p></div>
+  <div class="pageno">16</div>
+</section>
+
+<!-- 17 BEFORE AFTER -->
+<section class="slide">
+  <div class="tag">Before / After</div>
+  <h2>GEO導入で<span class="u">変わること</span></h2>
+  <div class="rule"></div>
+  <div class="ba" style="margin-top:18px">
+    <div class="b"><h4>Before：SEOのみ</h4>
+      <ul>
+        <li>検索順位は見るが、AI回答での露出は未把握</li>
+        <li>上位でも流入が伸び悩む（ゼロクリック）</li>
+        <li>AIに名前が出ず、競合だけ引用される</li>
+        <li>効果の測り方が順位止まりで説明しづらい</li>
+        <li>自社サイト内の改善に閉じている</li>
+      </ul></div>
+    <div class="arrow">→</div>
+    <div class="a"><h4>After：SEO＋GEO</h4>
+      <ul>
+        <li>主要な質問でのAI言及率を数値で把握</li>
+        <li>流入が細っても「引用される資産」が残る</li>
+        <li>AIの答えの中に、出典付きで自社が登場</li>
+        <li>言及率・引用シェアで成果を説明できる</li>
+        <li>コンテンツ＋PR＋口コミを一体運用</li>
+      </ul></div>
+  </div>
+  <div class="note">※効果は業種・競合状況により異なります。導入前後の比較は実測KPIで検証します。</div>
+  <div class="pageno">17</div>
+</section>
+
+<!-- 18 DI PROPOSAL 1 -->
+<section class="slide">
+  <div class="tag">Digital Identity ・ 事業化 ①</div>
+  <h2>サービスメニューへの<span class="u">落とし込み</span></h2>
+  <div class="rule"></div>
+  <p class="lead">既存のSEO・Web制作の顧客基盤に、GEOを「追加提案」として乗せます。新規開拓より、既存顧客の単価向上が入口です。</p>
+  <div class="cols c3" style="margin-top:8px">
+    <div class="card"><h3>① 診断（入口商品）</h3><p>AI可視性診断。主要な質問で自社・競合の言及率を測り、改善余地をレポート化。<b>低価格の単発</b>で入りやすい。</p></div>
+    <div class="card or"><h3>② 改善（主力）</h3><p>コンテンツ書き換え・構造化・一次調査の制作。既存のSEO/制作スキルを<b>そのまま応用</b>できる。</p></div>
+    <div class="card"><h3>③ 運用（継続課金）</h3><p>月次モニタリング＋改善提案。<b>ストック収益</b>になり、解約されにくい。GEOの“測り続ける”性質と合致。</p></div>
+  </div>
+  <div class="card nv" style="margin-top:16px">
+    <h3 style="color:#ffd9ad">Digital Identityの強みが効く理由</h3>
+    <p style="color:#dbe6ff;font-size:13.5px">GEOの土台はSEO、中核は良質コンテンツ、外側はPR・ブランド。これらは御社が既に持つ領域です。つまりGEOは“新規事業”というより、<b style="color:#fff">既存サービスの再編・再パッケージ</b>で立ち上げられます。先行者としての事例獲得が最大の資産になります。</p>
+  </div>
+  <div class="pageno">18</div>
+</section>
+
+<!-- 19 DI PROPOSAL 2 -->
+<section class="slide">
+  <div class="tag">Digital Identity ・ 事業化 ②</div>
+  <h2>提供プロセスと<span class="u">収益モデル</span></h2>
+  <div class="rule"></div>
+  <div class="cols c2-3" style="margin-top:10px">
+    <div>
+      <h3>標準プロセス</h3>
+      <ul class="num">
+        <li>質問リスト設計とAI可視性の初回測定</li>
+        <li>改善計画の提示（技術・コンテンツ・外部）</li>
+        <li>コンテンツ制作と構造化の実装</li>
+        <li>月次で測定・報告・次の改善</li>
+      </ul>
+    </div>
+    <div class="cols" style="gap:12px">
+      <div class="card or"><h3>収益の型</h3><p style="font-size:13px">診断（単発）→ 改善（プロジェクト）→ 運用（月額）の三段。運用の月額が積み上がるほど収益が安定。</p></div>
+      <div class="card"><h3>差別化の軸</h3><p style="font-size:13px">「測れること」と「事例」。自社の可視性改善を実績公開し、GEOで自らが引用される会社になる（自社がショーケース）。</p></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px;background:#fff7ef;border-color:#f6cfa2">
+    <h3>最初の一手（推奨）</h3>
+    <p style="font-size:13.5px">まず<b>自社サイトでGEOを実践</b>し、改善前後のAI言及率をデータで示す。これが営業資料・事例・信頼の全てになります。次に、既存SEO顧客3〜5社に無料〜低価格の診断を提供し、改善・運用へ引き上げる。初期投資はツール費と人の学習コストが中心で、重い設備投資は不要です。</p>
+  </div>
+  <div class="note">価格・工数は案件規模で変動するため、ここでは型のみ提示（具体額は要個別見積もり＝仮置き）。</div>
+  <div class="pageno">19</div>
+</section>
+
+<!-- 20 RISK / FUTURE -->
+<section class="slide">
+  <div class="tag">Risk & Outlook</div>
+  <h2>留意点と<span class="u">今後の見通し</span></h2>
+  <div class="rule"></div>
+  <div class="cols c2" style="margin-top:10px">
+    <div class="card">
+      <h3>失敗しやすい点と避け方</h3>
+      <ul class="clean">
+        <li><b>小細工に走る</b>：不自然な詰め込みは逆効果。根拠と質で勝負する</li>
+        <li><b>測定なしで始める</b>：まず現状の言及率を測る。測れないと改善を説明できない</li>
+        <li><b>SEOを捨てる</b>：土台のSEOがないとAIに拾われない。両輪で</li>
+        <li><b>一度きりで終える</b>：AIの仕様は変わる。月次運用で追随する</li>
+        <li><b>効果を過大約束</b>：業種で差が出る。KPIで事実ベースに語る</li>
+      </ul>
+    </div>
+    <div class="card nv">
+      <h3 style="color:#ffd9ad">将来の見通し（推測を含む）</h3>
+      <ul class="clean" style="color:#dbe6ff">
+        <li style="color:#dbe6ff">AI回答は検索の標準となり、GEOはSEOの一部として吸収されていく可能性が高い</li>
+        <li style="color:#dbe6ff">指標・ツールが標準化され、計測が当たり前になる</li>
+        <li style="color:#dbe6ff">PR・ブランドとの融合が進み、部門横断のテーマになる</li>
+      </ul>
+      <div class="note" style="color:#aebfe0">将来予測は確定事項ではありません。現時点の傾向からの見立てです。</div>
+    </div>
+  </div>
+  <div class="pageno">20</div>
+</section>
+
+<!-- 21 WRAPUP -->
+<section class="slide">
+  <div class="tag">Conclusion</div>
+  <h2>総括</h2>
+  <div class="rule"></div>
+  <div class="cols c3" style="margin-top:18px">
+    <div class="card"><div class="big" style="color:var(--navy)">1</div><h3>結論</h3><p>検索の入口はAIの答えへ移行中。GEO＝「AIの答えに引用される最適化」は、SEOの次の必須テーマ。</p></div>
+    <div class="card or"><div class="big">2</div><h3>やること</h3><p>測る→直す→広げる。結論先出し・数値・出典・第三者言及を、月次で運用し続ける。</p></div>
+    <div class="card nv"><div class="big" style="color:#ffd9ad">3</div><h3 style="color:#ffd9ad">Digital Identityへ</h3><p style="color:#dbe6ff">既存SEO資産を再編し、診断→改善→月額運用で事業化。まず自社で実践し、事例で先行優位を取る。</p></div>
+  </div>
+  <div class="quote" style="margin-top:20px">GEOは新しい魔法ではなく、「根拠ある良いコンテンツを、AIと人の両方に届く形で、継続的に運用する」こと。御社が得意としてきたことの延長線上に、新しい収益の柱があります。</div>
+  <div class="pageno">21</div>
+</section>
+
+<!-- 22 SOURCES -->
+<section class="slide">
+  <div class="tag">References</div>
+  <h2>参考資料・出典</h2>
+  <div class="rule"></div>
+  <p class="lead">調査時点：2026-12-02。一次情報・公式発表・公開調査を中心に収集。数値は出典の記載に基づき、推計・調査期間により差異があります。</p>
+  <div class="cols c2" style="margin-top:6px;font-size:12.5px">
+    <div class="card">
+      <h3>学術・定義</h3>
+      <ul class="clean" style="font-size:12px">
+        <li>Aggarwal et al.「GEO: Generative Engine Optimization」arXiv:2311.09735（KDD 2024採択）</li>
+        <li>Wikipedia「Generative engine optimization」</li>
+        <li>Wikipedia「AI Overviews」</li>
+        <li>ahrefs「AEOとは：SEO・GEO・LLMOとの違い」</li>
+      </ul>
+      <h3>市場・ツール</h3>
+      <ul class="clean" style="font-size:12px">
+        <li>Valuates Reports / PRNewswire（2025年7月、GEOサービス市場予測）</li>
+        <li>VentureBeat「10 tools for AI visibility」</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>統計・影響</h3>
+      <ul class="clean" style="font-size:12px">
+        <li>Pew Research（2025年7月、AI回答の出典クリック率 約1%）</li>
+        <li>Botify × Demandsphere（2024年12月、画面占有率）</li>
+        <li>Semrush（2025年6月、AI回答の引用元調査）</li>
+        <li>BrightEdge（TheNextWeb報道、AI流入のChatGPT比率）</li>
+        <li>Similarweb「AI referral traffic winners」</li>
+      </ul>
+      <div class="note">本資料は情報提供を目的とし、特定の成果を保証するものではありません。固有ツール・数値は実案件で検証のうえご判断ください。</div>
+    </div>
+  </div>
+  <div class="src">AIバズワード日次レポート ／ 作成：マーケティングアナリスト（Digital Identity運用）／ 調査時点 2026-12-02</div>
+  <div class="pageno">22</div>
+</section>
+
+</div>
+
+<div class="nav">
+  <button class="pr" id="prev">◀ 前へ</button>
+  <span class="count"><span id="cur">1</span> / <span id="tot">22</span></span>
+  <button id="next">次へ ▶</button>
+  <div class="dots" id="dots"></div>
+</div>
+
+<script>
+(function(){
+  var slides=Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i=0, tot=slides.length;
+  document.getElementById('tot').textContent=tot;
+  var dots=document.getElementById('dots');
+  slides.forEach(function(_,k){var d=document.createElement('i');d.onclick=function(){go(k)};dots.appendChild(d);});
+  var di=dots.querySelectorAll('i');
+  function go(n){
+    i=Math.max(0,Math.min(tot-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('active',k===i);});
+    di.forEach(function(d,k){d.classList.toggle('on',k===i);});
+    document.getElementById('cur').textContent=i+1;
+    document.getElementById('prev').disabled=(i===0);
+    document.getElementById('next').disabled=(i===tot-1);
+    window.scrollTo(0,0);
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'){go(i+1);}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){go(i-1);}
+    if(e.key==='Home'){go(0);} if(e.key==='End'){go(tot-1);}
+  });
+  go(0);
+})();
+</script>
+</body>
+</html>
