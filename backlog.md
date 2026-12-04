@@ -8,7 +8,7 @@
 |------|--------|-----------|------|
 | コンテキストエンジニアリング | Context Engineering | 完了 | 既存レポート（Projectsナレッジ） |
 | GEO（生成エンジン最適化） | Generative Engine Optimization | 完了（2026-12-02） | `reports/2026-12-02_GEO_生成エンジン最適化.html` |
-| エージェンティックAI | Agentic AI | 未着手 | |
+| エージェンティックAI | Agentic AI | 完了（2026-12-05） | `reports/2026-12-05_Agentic-AI.html` |
 | MCP（モデルコンテキストプロトコル） | Model Context Protocol | 未着手 | |
 | RAG（検索拡張生成） | Retrieval-Augmented Generation | 未着手 | |
 | AIエージェント | AI Agent | 未着手 | |

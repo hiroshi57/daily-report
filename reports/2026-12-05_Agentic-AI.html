@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>エージェンティックAI 分析レポート</title>
+<meta name="description" content="AIバズワード日次レポート：エージェンティックAI（自律型AI）の定義・仕組みから現実の壁、事業化提案まで">
+<style>
+  :root{
+    --navy:#0f1f3d; --navy2:#1a2f55; --blue:#2563eb; --blue-l:#3b82f6;
+    --orange:#f5821f; --orange-d:#d8690b; --ink:#13203a; --sub:#51607a;
+    --line:#e2e8f3; --bg:#eef1f7; --card:#ffffff; --good:#17895e; --warn:#c23b3b;
+    --navy-grad:linear-gradient(135deg,#0f1f3d 0%,#1a2f55 60%,#24427a 100%);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.7;
+    -webkit-font-smoothing:antialiased; display:flex; flex-direction:column;
+    align-items:center; min-height:100vh;
+  }
+  /* ===== deck ===== */
+  .deck{width:100%; max-width:1180px; padding:18px 16px 96px}
+  .slide{
+    position:relative; width:100%; aspect-ratio:16/9; background:var(--card);
+    border:1px solid var(--line); border-radius:16px; overflow:hidden;
+    box-shadow:0 10px 34px rgba(15,31,61,.10); margin:0 auto; display:none;
+    padding:46px 52px 54px;
+  }
+  .slide.active{display:block}
+  .slide .pageno{position:absolute; right:22px; bottom:16px; font-size:12px; color:var(--sub); letter-spacing:.04em}
+  .slide .tag{position:absolute; left:52px; top:22px; font-size:12px; font-weight:700; letter-spacing:.14em; color:var(--blue); text-transform:uppercase}
+  .slide h2{font-size:30px; line-height:1.25; color:var(--navy); margin:30px 0 6px; font-weight:800; letter-spacing:.01em}
+  .slide h2 .u{box-shadow:inset 0 -12px 0 rgba(245,130,31,.22)}
+  .slide .lead{color:var(--sub); font-size:15px; margin-bottom:18px; max-width:92%}
+  .slide h3{font-size:17px; color:var(--navy2); margin:14px 0 8px; font-weight:800}
+  .rule{height:4px;width:58px;background:var(--orange);border-radius:3px;margin-top:6px}
+
+  /* title slide */
+  .title{background:var(--navy-grad); color:#fff; border:none; padding:0}
+  .title .wrap{position:absolute; inset:0; padding:60px 64px; display:flex; flex-direction:column; justify-content:center}
+  .title .kicker{font-size:13px; letter-spacing:.3em; color:#9fc0ff; font-weight:700}
+  .title h1{font-size:52px; line-height:1.14; font-weight:900; margin:14px 0 10px; letter-spacing:.01em}
+  .title .en{font-size:19px; color:#cfe0ff; letter-spacing:.06em}
+  .title .desc{margin-top:22px; font-size:15px; color:#dbe6ff; max-width:74%}
+  .title .meta{margin-top:30px; font-size:13px; color:#aebfe0; border-top:1px solid rgba(255,255,255,.18); padding-top:14px}
+  .title .orbs span{position:absolute; border-radius:50%; opacity:.5}
+  .title .o1{width:280px;height:280px;right:-70px;top:-60px;background:radial-gradient(circle,rgba(245,130,31,.55),transparent 70%)}
+  .title .o2{width:220px;height:220px;right:120px;bottom:-70px;background:radial-gradient(circle,rgba(59,130,246,.6),transparent 70%)}
+  .badge{display:inline-block;background:rgba(245,130,31,.16);color:#ffd9ad;border:1px solid rgba(245,130,31,.5);
+    padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.08em}
+
+  /* layout helpers */
+  .cols{display:grid;gap:16px}
+  .c2{grid-template-columns:1fr 1fr}
+  .c3{grid-template-columns:1fr 1fr 1fr}
+  .c2-3{grid-template-columns:1.3fr 1fr}
+  .card{background:#f8faff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .card.nv{background:var(--navy);color:#fff;border:none}
+  .card.nv h3{color:#fff}
+  .card.or{background:linear-gradient(135deg,#fff5ea,#ffe9d2);border-color:#f6cfa2}
+  .card .big{font-size:34px;font-weight:900;color:var(--blue);line-height:1}
+  .card.or .big{color:var(--orange-d)}
+  .card .cap{font-size:12.5px;color:var(--sub);margin-top:6px}
+  .card p{font-size:13.5px;color:#39455f}
+  .ic{width:40px;height:40px;border-radius:10px;background:var(--blue);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+  .ic.o{background:var(--orange)} .ic svg{width:22px;height:22px;fill:#fff}
+
+  ul.clean{list-style:none}
+  ul.clean li{position:relative;padding-left:22px;font-size:14px;margin:7px 0;color:#2c3853}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:9px;width:9px;height:9px;border-radius:3px;background:var(--orange)}
+  ul.num{list-style:none;counter-reset:n}
+  ul.num li{position:relative;padding-left:34px;font-size:14px;margin:9px 0}
+  ul.num li::before{counter-increment:n;content:counter(n);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:7px;background:var(--navy);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:var(--navy);color:#fff;font-weight:700;font-size:12.5px}
+  tr:nth-child(even) td{background:#f6f9ff}
+  td .hl{color:var(--orange-d);font-weight:800}
+  .chip{display:inline-block;background:#e8f0ff;color:var(--blue);border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:700;margin:2px 3px 0 0}
+
+  /* roadmap */
+  .road{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+  .road .step{background:#f8faff;border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:10px;padding:12px 13px}
+  .road .step:nth-child(2){border-top-color:#4f86f7}
+  .road .step:nth-child(3){border-top-color:var(--orange)}
+  .road .step:nth-child(4){border-top-color:var(--good)}
+  .road .ph{font-size:11.5px;font-weight:800;color:var(--sub);letter-spacing:.06em}
+  .road h4{font-size:14px;color:var(--navy);margin:3px 0 6px}
+  .road li{font-size:12px;margin:4px 0;color:#39455f;list-style:none;padding-left:14px;position:relative}
+  .road li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:2px;background:var(--orange)}
+
+  /* before/after */
+  .ba{display:grid;grid-template-columns:1fr 54px 1fr;gap:0;align-items:stretch;margin-top:8px}
+  .ba .b{background:#f3f5f9;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .ba .a{background:linear-gradient(135deg,#eef5ff,#e4eeff);border:1px solid #cddcff;border-radius:12px;padding:16px 18px}
+  .ba .arrow{display:flex;align-items:center;justify-content:center;color:var(--orange);font-size:30px;font-weight:900}
+  .ba h4{font-size:14px;margin-bottom:8px}
+  .ba .b h4{color:var(--sub)} .ba .a h4{color:var(--blue)}
+  .ba li{font-size:12.5px;margin:6px 0;color:#39455f;list-style:none;padding-left:16px;position:relative}
+  .ba .b li::before{content:"×";position:absolute;left:0;color:#b5411f;font-weight:800}
+  .ba .a li::before{content:"✓";position:absolute;left:0;color:var(--good);font-weight:800}
+
+  /* loop diagram */
+  .loop{display:grid;grid-template-columns:repeat(4,1fr) ;gap:10px;margin-top:10px}
+  .loop .n{background:#f8faff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;position:relative}
+  .loop .n .k{font-size:11.5px;font-weight:800;color:var(--blue);letter-spacing:.06em}
+  .loop .n h4{font-size:14px;color:var(--navy);margin:4px 0 5px}
+  .loop .n p{font-size:12px;color:#39455f}
+  .loop .n::after{content:"▶";position:absolute;right:-13px;top:50%;transform:translateY(-50%);color:var(--orange);font-size:13px;z-index:2}
+  .loop .n:last-child::after{content:"↩";color:var(--good)}
+
+  .quote{border-left:4px solid var(--orange);background:#fff7ef;padding:10px 14px;font-size:13px;color:#4a3a28;border-radius:0 8px 8px 0}
+  .note{font-size:11.5px;color:var(--sub);margin-top:10px}
+  .src{font-size:11px;color:#8a97ac;margin-top:12px;line-height:1.5}
+
+  /* nav bar */
+  .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(15,31,61,.97);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;gap:16px;padding:11px;z-index:50;box-shadow:0 -4px 20px rgba(0,0,0,.2)}
+  .nav button{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer}
+  .nav button:hover{background:var(--blue-l)}
+  .nav button:disabled{opacity:.35;cursor:default}
+  .nav .count{color:#cfe0ff;font-size:13px;min-width:78px;text-align:center}
+  .nav .pr{background:transparent;border:1px solid rgba(255,255,255,.3)}
+  .nav .pr:hover{background:rgba(255,255,255,.1)}
+  .dots{display:flex;gap:5px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.28);cursor:pointer}
+  .dots i.on{background:var(--orange);transform:scale(1.25)}
+
+  @media print{
+    body{background:#fff}
+    .nav{display:none} .deck{max-width:none;padding:0}
+    .slide{display:block!important;page-break-after:always;box-shadow:none;border-radius:0;border:none;margin:0;
+      width:100%;height:100vh;aspect-ratio:auto}
+  }
+  @media(max-width:720px){
+    .slide{padding:30px 22px 44px}
+    .slide h2{font-size:22px} .title h1{font-size:34px}
+    .c2,.c3,.c2-3,.road,.loop{grid-template-columns:1fr}
+    .ba{grid-template-columns:1fr} .ba .arrow{height:30px}
+    .loop .n::after{content:"▼";right:auto;left:50%;top:auto;bottom:-13px;transform:translateX(-50%)}
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide title active">
+  <div class="orbs"><span class="o1"></span><span class="o2"></span></div>
+  <div class="wrap">
+    <div class="kicker">AI BUZZWORD DAILY REPORT</div>
+    <h1>エージェンティックAI</h1>
+    <div class="en">Agentic AI ／ 自律型AI</div>
+    <div class="desc">指示に「答える」AIから、目標に向かって自分で「段取りして動く」AIへ。2025〜2026年に企業導入が一気に進んだ一方で、半数近くが中止されるとの予測もあります。実像と落とし穴、そして事業化の道筋を整理します。</div>
+    <div class="meta">
+      <span class="badge">1日1語の用語解説</span>　調査時点：2026-12-05　／　作成：マーケティングアナリスト（Digital Identity運用）
+    </div>
+  </div>
+  <div class="pageno">01</div>
+</section>
+
+<!-- 2 SUMMARY -->
+<section class="slide">
+  <div class="tag">Executive Summary</div>
+  <h2>3分でわかる<span class="u">結論</span></h2>
+  <div class="rule"></div>
+  <div class="cols c3" style="margin-top:20px">
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg></div>
+      <h3>何の話か</h3><p>エージェンティックAIは、人が細かく指示しなくても、目標に向けて自分で計画を立て、道具（ツールやアプリ）を使い、複数の手順を実行するAIです。文章を「作る」生成AIの次の段階にあたります。</p></div>
+    <div class="card or"><div class="big">40%</div><div class="cap">2026年に特定業務向けAIエージェントを組み込む企業アプリの割合（2025年は5%未満）。急速な実装の一方で過熱も。<br>出典：Gartner（2025年8月）</div></div>
+    <div class="card nv"><h3 style="color:#ffd9ad">なぜ今か・でも注意</h3><p style="color:#dbe6ff">ガートナーは2025年の最重要戦略技術トレンドの筆頭にエージェンティックAIを挙げました。一方で、2027年末までにプロジェクトの40%超が中止されるとも予測。期待と現実の差が大きい段階です。</p></div>
+  </div>
+  <div class="cols c2" style="margin-top:16px">
+    <div class="card"><h3>本レポートの要点</h3>
+      <ul class="clean">
+        <li>生成AI・チャットボット・AIエージェントとの違いを正確に押さえる</li>
+        <li>「知覚→計画→実行→省察」という動きの仕組みと自律性のレベル</li>
+        <li>過熱の実態（"エージェント・ウォッシング"）と導入の壁の見極め方</li>
+      </ul></div>
+    <div class="card"><h3>Digital Identityへの示唆</h3>
+      <ul class="clean">
+        <li>マーケ業務（広告運用・SEO/GEO監視・コンテンツ制作）の自動化に直結</li>
+        <li>顧客向けに「エージェント導入・運用・ガバナンス」を新サービス化できる</li>
+        <li>自社運用で実績を作り、過熱期だからこそ"堅実な導入者"として差別化</li>
+      </ul></div>
+  </div>
+  <div class="pageno">02</div>
+</section>
+
+<!-- 3 WHY NOW -->
+<section class="slide">
+  <div class="tag">Why Now</div>
+  <h2>「答えるAI」から<span class="u">「動くAI」へ</span></h2>
+  <div class="rule"></div>
+  <p class="lead">2022〜2024年は文章や画像を作る生成AIが主役でした。2025年以降は、作るだけでなく、調べて・判断して・手を動かすAIへと期待の中心が移っています。</p>
+  <div class="cols c2-3" style="margin-top:8px">
+    <div>
+      <table>
+        <tr><th>出来事</th><th>時期</th><th>意味</th></tr>
+        <tr><td>Gartnerが2025年の最重要戦略技術トレンド筆頭に選定</td><td>2024年10月</td><td>業界の注目が「生成」から「自律実行」へ移る号砲</td></tr>
+        <tr><td>Salesforce「Agentforce」提供開始</td><td>2024年10月〜</td><td>業務アプリにエージェントを組み込む流れが本格化</td></tr>
+        <tr><td>OpenAIがPC操作型エージェント（Operator）等を公開</td><td>2025年1月〜</td><td>画面を見て操作する"手を持つAI"が一般の話題に</td></tr>
+        <tr><td>Microsoft 365 Copilotに「エージェント」機能が拡大</td><td>2025年〜</td><td>日常の業務ツールに自律実行が入り込む</td></tr>
+        <tr><td>Gartnerが「40%超が2027年末までに中止」と警告</td><td>2025年6月</td><td>過熱への冷静な見直しが始まる</td></tr>
+      </table>
+      <div class="note">出典：Gartner各プレスリリース、各社公式発表。時期は提供開始・発表ベース。</div>
+    </div>
+    <div class="cols" style="gap:12px">
+      <div class="card or"><div class="big">15%</div><div class="cap">2028年までに、日々の業務上の意思決定のうちエージェンティックAIが自律的に行う割合の予測（2024年は実質ゼロ）。出典：Gartner（2025年）</div></div>
+      <div class="card"><div class="big">$40B</div><div class="cap">エンタープライズ向けエージェンティックAI市場の2030年予測（約400億ドル）。出典：MarketsandMarkets（2025年7月）</div></div>
+    </div>
+  </div>
+  <div class="pageno">03</div>
+</section>
+
+<!-- 4 DEFINITION -->
+<section class="slide">
+  <div class="tag">Definition</div>
+  <h2>エージェンティックAIとは<span class="u">何か</span></h2>
+  <div class="rule"></div>
+  <div class="cols c2-3" style="margin-top:18px">
+    <div class="card nv">
+      <h3 style="color:#ffd9ad">ひとことで言うと</h3>
+      <p style="color:#eaf1ff;font-size:15px">人が細かく指示しなくても、<b style="color:#fff">目標を受け取り、自分で手順を考え、道具を使って、複数ステップの作業をやり遂げる</b>AIのことです。</p>
+      <p style="color:#aebfe0;font-size:12.5px;margin-top:10px">英語は Agentic AI。「エージェント（代理人）のように、任されて自分で動く性質」を指す形容詞 agentic から来ています。日本語では「自律型AI」とも呼ばれます。</p>
+    </div>
+    <div class="card">
+      <h3>言葉の整理（事実）</h3>
+      <ul class="clean">
+        <li>「AIエージェント」は<b>一つひとつの動く単位</b>を指す</li>
+        <li>「エージェンティックAI」は<b>そうしたAIが自律的に動く考え方・性質</b>全体を指すことが多い</li>
+        <li>両者は重なりが大きく、実務ではほぼ同じ意味で使われる場面も多い</li>
+        <li>生成AIを「頭脳」として内部で使い、そこに記憶・計画・ツール操作を足した構成が一般的</li>
+      </ul>
+      <div class="note">出典：IBM・Salesforce等の解説。定義は各社で微妙に異なり、発展途上です。</div>
+    </div>
+  </div>
+  <div class="quote" style="margin-top:14px">たとえると、生成AIは「聞けば答えてくれる物知りな相談相手」。エージェンティックAIは「ゴールを伝えると、調べ物から下書き、送信まで段取りして進めてくれる担当者」。自分で次の一手を決めて動く点が決定的な違いです。</div>
+  <div class="pageno">04</div>
+</section>
+
+<!-- 5 TERMINOLOGY -->
+<section class="slide">
+  <div class="tag">Terminology</div>
+  <h2>似た言葉の<span class="u">違いを整理</span></h2>
+  <div class="rule"></div>
+  <p class="lead">「生成AI」「チャットボット」「AIエージェント」「マルチエージェント」が混同されがちです。自律の度合いと役割で区別すると分かりやすくなります。</p>
+  <table style="margin-top:6px">
+    <tr><th style="width:20%">言葉</th><th style="width:34%">できること</th><th>自律の度合い・場面</th></tr>
+    <tr><td><b>従来のチャットボット</b></td><td>決められた筋書き（ルール）で応答する</td><td>低い。想定外の質問には弱い</td></tr>
+    <tr><td><b>生成AI</b></td><td>問いに対し文章・画像などを作って返す</td><td>低〜中。1回の受け答えが中心で、自分では動かない</td></tr>
+    <tr><td class="hl">AIエージェント</td><td>目標に向け複数ステップを自分で実行し、ツールを使う</td><td>中〜高。本レポートの主役。1つの担当者のイメージ</td></tr>
+    <tr><td><b>マルチエージェント</b></td><td>複数のAIエージェントが分担・連携して1つの仕事を進める</td><td>高い。チームのイメージ（別レポートで詳説）</td></tr>
+    <tr><td><b>エージェンティックAI</b></td><td>上記の自律実行を指す総称・性質</td><td>単体〜チームまでを包括する広い言葉</td></tr>
+  </table>
+  <div class="cols c2" style="margin-top:14px">
+    <div class="quote">実務での割り切り：細かな線引きに悩むより、「人が毎回指示するか、目標だけ渡して任せられるか」で考えると、自社の業務に合う段階を選びやすくなります。</div>
+    <div class="card"><p style="font-size:12.5px;color:var(--sub)">注：各社・各記事で呼び分けは一定しません。本レポートは、目標を受けて自律的に複数手順を実行するAIを「エージェンティックAI／AIエージェント」と総称します。</p></div>
+  </div>
+  <div class="src">出典：IBM「Agentic AI vs. generative AI」、Salesforce解説ページ、各社資料。</div>
+  <div class="pageno">05</div>
+</section>
+
+<!-- 6 MECHANISM / LOOP -->
+<section class="slide">
+  <div class="tag">Mechanism</div>
+  <h2>どうやって<span class="u">自分で動くのか</span></h2>
+  <div class="rule"></div>
+  <p class="lead">多くのエージェンティックAIは、次の4つの動きを「ぐるぐると」繰り返して仕事を進めます。1回で終わらず、結果を見て軌道修正するのが特徴です。</p>
+  <div class="loop">
+    <div class="n"><div class="k">STEP 1</div><h4>知覚・理解</h4><p>目標と状況を読み取る。ユーザーの指示、データ、画面の内容などを把握する。</p></div>
+    <div class="n"><div class="k">STEP 2</div><h4>計画・推論</h4><p>ゴールを小さな手順に分解し、どの道具をどの順で使うかを考える。</p></div>
+    <div class="n"><div class="k">STEP 3</div><h4>実行・ツール操作</h4><p>検索・社内システム・アプリ・メール送信などの道具を実際に使って作業する。</p></div>
+    <div class="n"><div class="k">STEP 4</div><h4>省察・修正</h4><p>結果を確認し、足りなければやり直す。記憶に残し次に活かす。</p></div>
+  </div>
+  <div class="cols c3" style="margin-top:16px">
+    <div class="card"><h3>頭脳</h3><p>生成AI（大規模言語モデル）。手順を考え、文章を作る中心。</p></div>
+    <div class="card"><h3>手足</h3><p>ツール連携。検索・API・社内DB・業務アプリを呼び出して実際に操作する。</p></div>
+    <div class="card"><h3>記憶</h3><p>過去のやりとりや結果を覚え、長い作業でも文脈を保つ。</p></div>
+  </div>
+  <div class="note">「道具をつなぐ共通ルール」として、AnthropicのMCP（モデルコンテキストプロトコル）など、エージェントと外部データ・アプリを安全につなぐ規格が普及しつつあります。</div>
+  <div class="pageno">06</div>
+</section>
+
+<!-- 7 AUTONOMY LEVELS -->
+<section class="slide">
+  <div class="tag">Spectrum</div>
+  <h2>「自律」には<span class="u">段階がある</span></h2>
+  <div class="rule"></div>
+  <p class="lead">全部を任せる・何も任せないの二択ではありません。業務の重要度に応じて、人がどこまで関わるかを選べます。導入はここの設計が肝心です。</p>
+  <table style="margin-top:6px">
+    <tr><th style="width:22%">段階</th><th style="width:40%">人の関わり方</th><th>向く業務の例</th></tr>
+    <tr><td><b>① 提案だけ</b></td><td>AIが下書き・案を出し、人が全て判断・実行</td><td>メール文案、企画のたたき台</td></tr>
+    <tr><td><b>② 承認付き実行</b></td><td>AIが手順を実行するが、要所で人の承認を挟む</td><td>見積作成、レポート更新、SNS下書き投稿</td></tr>
+    <tr><td class="hl">③ 監督付き自律</td><td>AIが連続作業を進め、人は結果を監視・随時介入</td><td>問い合わせ一次対応、データ集計・定例作業</td></tr>
+    <tr><td><b>④ 完全自律</b></td><td>人はほぼ介入せず、AIが判断から実行まで</td><td>限定条件下の定型処理のみ（現状は慎重運用が主流）</td></tr>
+  </table>
+  <div class="card or" style="margin-top:14px"><p style="font-size:13px;color:#5a3d1e"><b>実務の勘所：</b>いきなり④を狙うと事故（誤送信・誤発注など）が起きやすく、前述のとおり中止の一因になります。多くの成功例は②③から始め、信頼できる業務だけ自律度を上げる進め方です。取り返しのつかない操作には必ず人の承認を残します。</p></div>
+  <div class="pageno">07</div>
+</section>
+
+<!-- 8 USE CASES -->
+<section class="slide">
+  <div class="tag">Use Cases</div>
+  <h2>何に<span class="u">使えるのか</span></h2>
+  <div class="rule"></div>
+  <p class="lead">定型で、手順が決まっていて、ツールをまたぐ作業ほど効果が出やすい傾向があります。マーケティング領域とも相性が良い分野です。</p>
+  <div class="cols c3" style="margin-top:8px">
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg></div>
+      <h3>顧客対応</h3><p>問い合わせの一次対応、FAQ回答、社内システムを調べての回答作成。人は難しい案件に集中できる。</p></div>
+    <div class="card"><div class="ic o"><svg viewBox="0 0 24 24"><path d="M3 3h18v4H3zm0 7h18v4H3zm0 7h12v4H3z"/></svg></div>
+      <h3>情報収集・レポート</h3><p>市場や競合の調査、データ集計、定例レポートの下書き作成までを連続で実行。</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 17l-6.5 5 2-7L2 9h7z"/></svg></div>
+      <h3>マーケ運用</h3><p>広告の数値監視と調整案、SEO/GEOの順位・言及の定点観測、コンテンツの企画〜下書き。</p></div>
+    <div class="card"><div class="ic o"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H5.17L4 17.17zm2 3v2h12V7zm0 4v2h8v-2z"/></svg></div>
+      <h3>社内業務の自動化</h3><p>複数アプリをまたぐ事務処理、データ入力、スケジュール調整、議事録からのタスク化。</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 21h6v-1H9zm3-19a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/></svg></div>
+      <h3>開発支援</h3><p>コードの作成・修正・テスト・不具合の調査を、複数手順で自律的に進める。</p></div>
+    <div class="card"><div class="ic o"><svg viewBox="0 0 24 24"><path d="M3 13h2v7H3zm4-6h2v13H7zm4 3h2v10h-2zm4-7h2v17h-2zm4 4h2v13h-2z"/></svg></div>
+      <h3>営業支援</h3><p>見込み客の調査・優先度付け、提案資料の下書き、フォローアップの下準備。</p></div>
+  </div>
+  <div class="note">効果は業務の型化の度合いに大きく依存します。手順が曖昧・例外が多い業務では、まだ人の関与が欠かせません。</div>
+  <div class="pageno">08</div>
+</section>
+
+<!-- 9 LANDSCAPE / PLAYERS -->
+<section class="slide">
+  <div class="tag">Landscape</div>
+  <h2>主要プレイヤーの<span class="u">見取り図</span></h2>
+  <div class="rule"></div>
+  <p class="lead">大手が相次いで参入しています。大きく「基盤モデルを作る側」「業務アプリに組み込む側」「開発・運用を支える側」に分かれます。</p>
+  <table style="margin-top:6px">
+    <tr><th style="width:22%">プレイヤー</th><th style="width:30%">主な提供</th><th>立ち位置</th></tr>
+    <tr><td><b>OpenAI</b></td><td>ChatGPTのエージェント機能、PC操作型（Operator）</td><td>基盤モデル＋消費者向けエージェント</td></tr>
+    <tr><td><b>Anthropic（Claude）</b></td><td>Claude、PC操作（computer use）、MCP、Agent SDK</td><td>基盤モデル＋エージェント接続の標準づくり</td></tr>
+    <tr><td><b>Google</b></td><td>Gemini、企業向けエージェント基盤（Gemini Enterprise等）</td><td>基盤モデル＋クラウド統合</td></tr>
+    <tr><td><b>Microsoft</b></td><td>Microsoft 365 Copilot、Copilot Studio、各種エージェント</td><td>日常の業務ツールへの組み込み</td></tr>
+    <tr><td><b>Salesforce</b></td><td>Agentforce（360）、Anthropic等との連携</td><td>CRM・営業/サポート業務への組み込み</td></tr>
+    <tr><td><b>その他</b></td><td>AWS（Bedrock）、ServiceNow、各種スタートアップ</td><td>開発基盤・特定業務特化</td></tr>
+  </table>
+  <div class="card nv" style="margin-top:14px"><p style="color:#dbe6ff;font-size:13px">注目は「つなぐ規格」の広がりです。Anthropic発のMCPなど、エージェントが社内データや各種アプリと安全につながる共通ルールが普及し、自社業務に組み込みやすくなっています。Salesforceは2025年にAnthropicとの連携を発表しました。</p></div>
+  <div class="src">出典：各社公式発表・製品ページ（OpenAI/Anthropic/Google/Microsoft/Salesforce/AWS）。製品名・提供範囲は変化が速く、最新は各社ページで要確認。</div>
+  <div class="pageno">09</div>
+</section>
+
+<!-- 10 MARKET -->
+<section class="slide">
+  <div class="tag">Market</div>
+  <h2>市場は<span class="u">急拡大の予測</span></h2>
+  <div class="rule"></div>
+  <div class="cols c3" style="margin-top:16px">
+    <div class="card or"><div class="big">$40B</div><div class="cap">エンタープライズ向けエージェンティックAI市場の2030年予測（約400億ドル）。<br>出典：MarketsandMarkets（2025年7月）</div></div>
+    <div class="card"><div class="big">40%</div><div class="cap">2026年に特定業務向けAIエージェントを備える企業アプリの割合（2025年は5%未満）。<br>出典：Gartner（2025年8月）</div></div>
+    <div class="card nv"><h3 style="color:#ffd9ad">読み方の注意</h3><p style="color:#dbe6ff;font-size:12.5px">市場規模の予測は調査会社ごとに数字が大きく割れます（別調査ではさらに大きい推計も）。絶対額より「高成長の新市場」という方向感で捉えるのが安全です。</p></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>何を意味するか</h3>
+    <p style="font-size:13.5px">成長期待は本物ですが、後述のとおり「期待が先行し、実運用が追いついていない」局面でもあります。大きな伸びしろがある一方、2026〜2027年は選別と淘汰が進む見込みです。先に堅実な成功事例を作った事業者が、信頼で優位を取りやすい局面と言えます。</p>
+  </div>
+  <div class="src">出典：MarketsandMarkets「Enterprise Agentic AI Market」（2025年7月）、Gartner各プレスリリース。数値は推計で差異あり。</div>
+  <div class="pageno">10</div>
+</section>
+
+<!-- 11 THE REALITY / HYPE -->
+<section class="slide">
+  <div class="tag">Reality Check</div>
+  <h2>過熱の裏で起きている<span class="u">現実</span></h2>
+  <div class="rule"></div>
+  <p class="lead">期待が大きいぶん、冷静な見方も欠かせません。ガートナーは強い警告を出しています。ここを直視することが、賢い導入の出発点です。</p>
+  <div class="cols c2-3" style="margin-top:8px">
+    <div>
+      <h3>ガートナーの警告（要点）</h3>
+      <ul class="clean">
+        <li><b>2027年末までに、エージェンティックAIプロジェクトの40%超が中止</b>される見込み</li>
+        <li>理由は、コストの増大・不明確な事業価値・リスク管理の不足</li>
+        <li>多くが「<b>エージェント・ウォッシング</b>」。既存のチャットボットやRPAを"エージェント"と呼び替えただけの例が多い</li>
+        <li>自律実行をうたうベンダーは数千社ある一方、実体を伴うのはごく一部との指摘</li>
+      </ul>
+      <div class="note">出典：Gartner「Over 40% of Agentic AI Projects Will Be Canceled by End of 2027」（2025年6月25日）。ベンダー実数の細かな内訳は本レポートでは原典未確認（確認できず）。</div>
+    </div>
+    <div class="card or">
+      <div class="big">40%超</div>
+      <div class="cap">2027年末までに中止されると予測されるプロジェクトの割合。<br>「流行っているから」で始めると失敗しやすい、という警告です。導入目的と投資回収の設計が先。</div>
+    </div>
+  </div>
+  <div class="quote" style="margin-top:12px">重要なのは「だからやめる」ではなく「だから正しくやる」こと。目的を絞り、小さく始め、効果を測る——この基本を外した案件が中止に回っています。</div>
+  <div class="pageno">11</div>
+</section>
+
+<!-- 12 BARRIERS -->
+<section class="slide">
+  <div class="tag">Last Mile</div>
+  <h2>実運用を阻む<span class="u">4つの壁</span></h2>
+  <div class="rule"></div>
+  <p class="lead">試作（デモ）は動くのに、本番で任せきれない——この「最後の一歩（ラストマイル）」でつまずく例が目立ちます。壁を知れば対策できます。</p>
+  <div class="cols c2" style="margin-top:6px">
+    <div class="card"><h3>① 信頼性・誤り</h3><p>手順が長いほど、途中の小さな間違いが積み重なって結果が狂う。事実と異なる内容を作る（ハルシネーション）リスクも残る。</p></div>
+    <div class="card"><h3>② セキュリティ</h3><p>外部から悪意ある指示を紛れ込ませる攻撃（プロンプト注入）や、権限を与えすぎて想定外の操作をする危険。</p></div>
+    <div class="card"><h3>③ コスト</h3><p>何度も考え・道具を使うため、1件あたりの処理費用が膨らみやすい。効果に見合うかの見極めが要る。</p></div>
+    <div class="card"><h3>④ 責任の所在</h3><p>AIが実行した結果の責任を誰が負うか、承認や記録の仕組みが未整備だと本番に乗せられない。</p></div>
+  </div>
+  <div class="card nv" style="margin-top:14px"><p style="color:#dbe6ff;font-size:13px">これらは「技術の未熟さ」というより「任せ方の設計不足」で起きることが多い問題です。次ページのガバナンス（任せ方のルール作り）で、多くは実務的に抑えられます。</p></div>
+  <div class="pageno">12</div>
+</section>
+
+<!-- 13 GOVERNANCE -->
+<section class="slide">
+  <div class="tag">Governance</div>
+  <h2>安全に任せる<span class="u">ルール作り</span></h2>
+  <div class="rule"></div>
+  <p class="lead">エージェンティックAIは「どこまで任せ、どこで止めるか」を決める運用設計が成否を分けます。最低限そろえたい仕組みを整理します。</p>
+  <div class="cols c3" style="margin-top:6px">
+    <div class="card"><h3>権限を絞る</h3><ul class="clean"><li>必要な範囲だけ操作を許可</li><li>重要操作は人の承認を必須に</li><li>使えるツール・データを限定</li></ul></div>
+    <div class="card"><h3>見える化する</h3><ul class="clean"><li>何をしたか記録（ログ）を残す</li><li>判断の理由を追えるように</li><li>異常は即アラート</li></ul></div>
+    <div class="card"><h3>止められるように</h3><ul class="clean"><li>緊急停止の仕組み</li><li>金額・件数などの上限設定</li><li>定期的な見直しと改善</li></ul></div>
+  </div>
+  <div class="card or" style="margin-top:16px">
+    <h3>小さく始めて広げる</h3>
+    <p style="font-size:13.5px">最初から全社・全業務に広げず、失敗しても影響が小さい業務（社内の定例作業や下書き作成など）で始め、記録を取りながら信頼できたものだけ自律度と範囲を広げます。取り返しのつかない操作（本番環境の変更・外部への送信・支払い）には、必ず人の承認を残すのが鉄則です。</p>
+  </div>
+  <div class="pageno">13</div>
+</section>
+
+<!-- 14 ROADMAP -->
+<section class="slide">
+  <div class="tag">Roadmap</div>
+  <h2>導入の<span class="u">90日ロードマップ</span></h2>
+  <div class="rule"></div>
+  <p class="lead">一度に全部はやりません。選ぶ→小さく試す→仕組みを整える→広げる。効果を確かめながら進めます。</p>
+  <div class="road" style="margin-top:12px">
+    <div class="step"><div class="ph">PHASE 0 ・ 〜2週</div><h4>業務の棚卸し</h4>
+      <ul><li>型化された業務を洗い出す</li><li>効果と難易度で候補を選ぶ</li><li>成功の判定基準を決める</li></ul></div>
+    <div class="step"><div class="ph">PHASE 1 ・ 〜1か月</div><h4>小さく試す</h4>
+      <ul><li>低リスク業務で試験導入</li><li>承認付き実行から開始</li><li>記録を取り効果を測る</li></ul></div>
+    <div class="step"><div class="ph">PHASE 2 ・ 〜2か月</div><h4>仕組みを整える</h4>
+      <ul><li>権限・ログ・停止の整備</li><li>社内ツール・データと連携</li><li>運用ルールを文書化</li></ul></div>
+    <div class="step"><div class="ph">PHASE 3 ・ 〜3か月</div><h4>広げる・定着</h4>
+      <ul><li>信頼できた業務で自律度向上</li><li>対象業務を順次拡大</li><li>月次で費用対効果を点検</li></ul></div>
+  </div>
+  <div class="card nv" style="margin-top:16px"><p style="color:#dbe6ff;font-size:13px">鍵は「<b style="color:#fff">効果を数字で測り続ける</b>」こと。処理件数・時間削減・品質・費用を記録すれば、続ける/やめるの判断ができ、ガートナーの言う"中止の40%"側に回らずに済みます。</p></div>
+  <div class="pageno">14</div>
+</section>
+
+<!-- 15 BEFORE/AFTER -->
+<section class="slide">
+  <div class="tag">Before / After</div>
+  <h2>エージェント導入で<span class="u">変わること</span></h2>
+  <div class="rule"></div>
+  <div class="ba" style="margin-top:18px">
+    <div class="b"><h4>Before：生成AIを都度使う</h4>
+      <ul>
+        <li>社員が毎回プロンプトを打って指示</li>
+        <li>調べる→まとめる→各アプリへ転記を手作業</li>
+        <li>定例作業に人手が取られ続ける</li>
+        <li>属人化し、品質や速度がばらつく</li>
+        <li>夜間・休日は作業が止まる</li>
+      </ul></div>
+    <div class="arrow">→</div>
+    <div class="a"><h4>After：エージェントに任せる</h4>
+      <ul>
+        <li>目標だけ渡せば複数手順を自動実行</li>
+        <li>調査〜下書き〜転記までを一気通貫</li>
+        <li>定例はAI、人は判断と難案件に集中</li>
+        <li>手順が標準化され品質が安定</li>
+        <li>24時間、下準備を進めておける</li>
+      </ul></div>
+  </div>
+  <div class="note">※効果は業務の型化度・導入設計により異なります。導入前後は処理時間・品質・費用の実測KPIで検証します。</div>
+  <div class="pageno">15</div>
+</section>
+
+<!-- 16 DI PROPOSAL 1 -->
+<section class="slide">
+  <div class="tag">Digital Identity ・ 事業化 ①</div>
+  <h2>サービスメニューへの<span class="u">落とし込み</span></h2>
+  <div class="rule"></div>
+  <p class="lead">既存のWeb・マーケ支援の顧客基盤に、エージェント導入を「追加提案」として乗せます。流行だからではなく、確実に効く業務から始めるのが差別化になります。</p>
+  <div class="cols c3" style="margin-top:8px">
+    <div class="card"><h3>① 業務診断（入口商品）</h3><p>顧客のマーケ・事務業務を棚卸しし、エージェントで自動化できる候補と効果を見積もる。<b>低価格の単発</b>で入りやすい。</p></div>
+    <div class="card or"><h3>② 構築（主力）</h3><p>広告監視・レポート・問い合わせ対応などのエージェントを設計・実装し、顧客のツールと連携。<b>既存の制作・運用スキルを応用</b>できる。</p></div>
+    <div class="card"><h3>③ 運用・ガバナンス（継続課金）</h3><p>監視・改善・安全管理を月額で提供。<b>ストック収益</b>になり、"任せっぱなしにしない"運用が価値になる。</p></div>
+  </div>
+  <div class="card nv" style="margin-top:16px">
+    <h3 style="color:#ffd9ad">Digital Identityの強みが効く理由</h3>
+    <p style="color:#dbe6ff;font-size:13.5px">エージェント導入でいちばん難しいのは「どの業務に、どこまで任せ、どう安全に運用するか」の設計です。これは技術そのものより<b style="color:#fff">業務理解とマーケ運用の実務力</b>が問われる領域で、御社の得意分野と重なります。過熱で失敗例が増える今だからこそ、"堅実に成果を出す導入パートナー"の価値が高まります。</p>
+  </div>
+  <div class="pageno">16</div>
+</section>
+
+<!-- 17 DI PROPOSAL 2 -->
+<section class="slide">
+  <div class="tag">Digital Identity ・ 事業化 ②</div>
+  <h2>自社活用と<span class="u">収益モデル</span></h2>
+  <div class="rule"></div>
+  <div class="cols c2-3" style="margin-top:10px">
+    <div>
+      <h3>まず自社のマーケ業務で実践</h3>
+      <ul class="num">
+        <li>広告・SEO/GEOの数値を定点観測するエージェント</li>
+        <li>競合・市場の調査とレポート下書きの自動化</li>
+        <li>コンテンツ企画〜初稿づくりの下支え</li>
+        <li>問い合わせ一次対応・社内事務の自動化</li>
+      </ul>
+      <div class="note">本レポート自体、日次でテーマ選定〜調査〜作成〜公開〜共有を自動化する運用の一例です。</div>
+    </div>
+    <div class="cols" style="gap:12px">
+      <div class="card or"><h3>収益の型</h3><p style="font-size:13px">診断（単発）→ 構築（プロジェクト）→ 運用・ガバナンス（月額）の三段。月額が積み上がるほど収益が安定。</p></div>
+      <div class="card"><h3>差別化の軸</h3><p style="font-size:13px">「安全に運用できること」と「実績」。自社での削減効果をデータで示し、御社自身を導入のショーケースにする。</p></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px;background:#fff7ef;border-color:#f6cfa2">
+    <h3>最初の一手（推奨）</h3>
+    <p style="font-size:13.5px">まず<b>自社の定例マーケ業務を1つ選び、承認付きで自動化</b>し、時間削減と品質をデータで示します。これが営業資料・事例・信頼の全てになります。次に既存顧客3〜5社へ低価格の業務診断を提供し、構築・運用へ引き上げます。初期投資はツール費と人の学習が中心で、重い設備投資は不要です。</p>
+  </div>
+  <div class="note">価格・工数は案件規模で変動するため、ここでは型のみ提示（具体額は要個別見積もり＝仮置き）。</div>
+  <div class="pageno">17</div>
+</section>
+
+<!-- 18 RISK / PITFALLS -->
+<section class="slide">
+  <div class="tag">Risk</div>
+  <h2>失敗しやすい点と<span class="u">避け方</span></h2>
+  <div class="rule"></div>
+  <div class="cols c2" style="margin-top:10px">
+    <div class="card">
+      <h3>よくある失敗</h3>
+      <ul class="clean">
+        <li><b>流行で始める</b>：目的が曖昧なまま導入し、効果が出ず中止に</li>
+        <li><b>いきなり完全自律</b>：誤送信・誤発注など事故のもと</li>
+        <li><b>測らない</b>：効果が数字で見えず、続ける判断ができない</li>
+        <li><b>呼び替えに惑わされる</b>："エージェント"を名乗るだけの旧来ツールを掴む</li>
+        <li><b>権限の与えすぎ</b>：セキュリティ事故や想定外操作を招く</li>
+      </ul>
+    </div>
+    <div class="card nv">
+      <h3 style="color:#ffd9ad">避け方の基本</h3>
+      <ul class="clean" style="color:#dbe6ff">
+        <li style="color:#dbe6ff">目的と成功基準（KPI）を先に決める</li>
+        <li style="color:#dbe6ff">低リスク業務で小さく始め、承認を挟む</li>
+        <li style="color:#dbe6ff">処理件数・時間・品質・費用を記録して測る</li>
+        <li style="color:#dbe6ff">本当に自律実行できるかを実機で検証</li>
+        <li style="color:#dbe6ff">権限は最小限、重要操作は人の承認を残す</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pageno">18</div>
+</section>
+
+<!-- 19 OUTLOOK -->
+<section class="slide">
+  <div class="tag">Outlook</div>
+  <h2>今後の<span class="u">見通し</span></h2>
+  <div class="rule"></div>
+  <div class="cols c3" style="margin-top:16px">
+    <div class="card"><h3>選別が進む</h3><p>2026〜2027年は過熱が落ち着き、本当に効く用途だけが残る「淘汰期」。堅実な成功例が価値を持つ。</p></div>
+    <div class="card or"><h3>業務への溶け込み</h3><p>単独の"すごいAI"ではなく、既存の業務アプリに標準で組み込まれる形へ。意識せず使う存在に。</p></div>
+    <div class="card nv"><h3 style="color:#ffd9ad">自律度は段階的に</h3><p style="color:#dbe6ff">2028年には業務判断の15%を自律処理との予測（Gartner）。ただし当面は人の監督付きが主流。</p></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Digital Identityにとっての意味</h3>
+    <p style="font-size:13.5px">「AIに任せる業務設計」は、しばらく専門知識と運用力が要る領域であり続けます。つまり、支援サービスの需要は続きます。流行が落ち着く淘汰期こそ、"確実に成果を出す導入パートナー"としての立ち位置を築く好機です。</p>
+  </div>
+  <div class="note">将来予測は確定事項ではありません。現時点の傾向からの見立てです（Gartner等の予測を含む）。</div>
+  <div class="pageno">19</div>
+</section>
+
+<!-- 20 WRAPUP -->
+<section class="slide">
+  <div class="tag">Conclusion</div>
+  <h2>総括</h2>
+  <div class="rule"></div>
+  <div class="cols c3" style="margin-top:18px">
+    <div class="card"><div class="big" style="color:var(--navy)">1</div><h3>結論</h3><p>エージェンティックAIは「答える」から「動く」へのAIの次の段階。期待は本物だが、過熱と現実の差も大きい。</p></div>
+    <div class="card or"><div class="big">2</div><h3>やること</h3><p>目的を絞り、低リスク業務で小さく始め、承認を挟み、効果を数字で測って広げる。</p></div>
+    <div class="card nv"><div class="big" style="color:#ffd9ad">3</div><h3 style="color:#ffd9ad">Digital Identityへ</h3><p style="color:#dbe6ff">診断→構築→運用・ガバナンスで事業化。まず自社で実践し、淘汰期に堅実な事例で先行優位を取る。</p></div>
+  </div>
+  <div class="quote" style="margin-top:20px">エージェンティックAIは魔法ではなく、「任せる業務を見極め、安全に運用し、効果を測り続ける」こと。御社が得意としてきた業務理解と運用力の延長線上に、新しい収益の柱があります。</div>
+  <div class="pageno">20</div>
+</section>
+
+<!-- 21 SOURCES -->
+<section class="slide">
+  <div class="tag">References</div>
+  <h2>参考資料・出典</h2>
+  <div class="rule"></div>
+  <p class="lead">調査時点：2026-12-05。一次情報・公式発表・公開調査を中心に収集。数値は出典の記載に基づき、推計・調査期間により差異があります。将来予測は確定ではありません。</p>
+  <div class="cols c2" style="margin-top:6px;font-size:12.5px">
+    <div class="card">
+      <h3>予測・市場</h3>
+      <ul class="clean" style="font-size:12px">
+        <li>Gartner「Over 40% of Agentic AI Projects Will Be Canceled by End of 2027」（2025年6月25日）</li>
+        <li>Gartner「40% of Enterprise Apps Will Feature Task-Specific AI Agents by 2026」（2025年8月26日）</li>
+        <li>Gartner「Top Strategic Technology Trends for 2025: Agentic AI」</li>
+        <li>MarketsandMarkets「Enterprise Agentic AI Market」（2025年7月）</li>
+      </ul>
+      <h3>定義・解説</h3>
+      <ul class="clean" style="font-size:12px">
+        <li>IBM「Agentic AI vs. generative AI」</li>
+        <li>Salesforce「Agentic AI vs. Generative AI」解説</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>製品・ベンダー</h3>
+      <ul class="clean" style="font-size:12px">
+        <li>OpenAI／Anthropic（Claude・MCP）／Google（Gemini）各公式発表</li>
+        <li>Microsoft 365 Copilot／Copilot Studio 公式</li>
+        <li>Salesforce「Agentforce」および Anthropic連携の発表</li>
+        <li>AWS Bedrock、ServiceNow 等 各社製品ページ</li>
+      </ul>
+      <div class="note">本資料は情報提供を目的とし、特定の成果を保証しません。製品名・提供範囲・数値は変化が速く、固有の数値・ツールは実案件で検証のうえご判断ください。原典が自動取得できなかった一部の細目は本文で「確認できず」と明記しています。</div>
+    </div>
+  </div>
+  <div class="src">AIバズワード日次レポート ／ 作成：マーケティングアナリスト（Digital Identity運用）／ 調査時点 2026-12-05</div>
+  <div class="pageno">21</div>
+</section>
+
+</div>
+
+<div class="nav">
+  <button class="pr" id="prev">◀ 前へ</button>
+  <span class="count"><span id="cur">1</span> / <span id="tot">21</span></span>
+  <button id="next">次へ ▶</button>
+  <div class="dots" id="dots"></div>
+</div>
+
+<script>
+(function(){
+  var slides=Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i=0, tot=slides.length;
+  document.getElementById('tot').textContent=tot;
+  var dots=document.getElementById('dots');
+  slides.forEach(function(_,k){var d=document.createElement('i');d.onclick=function(){go(k)};dots.appendChild(d);});
+  var di=dots.querySelectorAll('i');
+  function go(n){
+    i=Math.max(0,Math.min(tot-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('active',k===i);});
+    di.forEach(function(d,k){d.classList.toggle('on',k===i);});
+    document.getElementById('cur').textContent=i+1;
+    document.getElementById('prev').disabled=(i===0);
+    document.getElementById('next').disabled=(i===tot-1);
+    window.scrollTo(0,0);
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'){go(i+1);}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){go(i-1);}
+    if(e.key==='Home'){go(0);} if(e.key==='End'){go(tot-1);}
+  });
+  go(0);
+})();
+</script>
+</body>
+</html>
