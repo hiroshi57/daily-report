@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP（モデルコンテキストプロトコル）分析レポート</title>
+<meta name="description" content="AIバズワード日次レポート：MCP（Model Context Protocol）の定義・仕組みから普及の実態、セキュリティ、事業化提案まで">
+<style>
+  :root{
+    --navy:#0f1f3d; --navy2:#1a2f55; --blue:#2563eb; --blue-l:#3b82f6;
+    --orange:#f5821f; --orange-d:#d8690b; --ink:#13203a; --sub:#51607a;
+    --line:#e2e8f3; --bg:#eef1f7; --card:#ffffff; --good:#17895e; --warn:#c23b3b;
+    --navy-grad:linear-gradient(135deg,#0f1f3d 0%,#1a2f55 60%,#24427a 100%);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.7;
+    -webkit-font-smoothing:antialiased; display:flex; flex-direction:column;
+    align-items:center; min-height:100vh;
+  }
+  /* ===== deck ===== */
+  .deck{width:100%; max-width:1180px; padding:18px 16px 96px}
+  .slide{
+    position:relative; width:100%; aspect-ratio:16/9; background:var(--card);
+    border:1px solid var(--line); border-radius:16px; overflow:hidden;
+    box-shadow:0 10px 34px rgba(15,31,61,.10); margin:0 auto; display:none;
+    padding:46px 52px 54px;
+  }
+  .slide.active{display:block}
+  .slide .pageno{position:absolute; right:22px; bottom:16px; font-size:12px; color:var(--sub); letter-spacing:.04em}
+  .slide .tag{position:absolute; left:52px; top:22px; font-size:12px; font-weight:700; letter-spacing:.14em; color:var(--blue); text-transform:uppercase}
+  .slide h2{font-size:30px; line-height:1.25; color:var(--navy); margin:30px 0 6px; font-weight:800; letter-spacing:.01em}
+  .slide h2 .u{box-shadow:inset 0 -12px 0 rgba(245,130,31,.22)}
+  .slide .lead{color:var(--sub); font-size:15px; margin-bottom:18px; max-width:92%}
+  .slide h3{font-size:17px; color:var(--navy2); margin:14px 0 8px; font-weight:800}
+  .rule{height:4px;width:58px;background:var(--orange);border-radius:3px;margin-top:6px}
+
+  /* title slide */
+  .title{background:var(--navy-grad); color:#fff; border:none; padding:0}
+  .title .wrap{position:absolute; inset:0; padding:60px 64px; display:flex; flex-direction:column; justify-content:center}
+  .title .kicker{font-size:13px; letter-spacing:.3em; color:#9fc0ff; font-weight:700}
+  .title h1{font-size:52px; line-height:1.14; font-weight:900; margin:14px 0 10px; letter-spacing:.01em}
+  .title .en{font-size:19px; color:#cfe0ff; letter-spacing:.06em}
+  .title .desc{margin-top:22px; font-size:15px; color:#dbe6ff; max-width:74%}
+  .title .meta{margin-top:30px; font-size:13px; color:#aebfe0; border-top:1px solid rgba(255,255,255,.18); padding-top:14px}
+  .title .orbs span{position:absolute; border-radius:50%; opacity:.5}
+  .title .o1{width:280px;height:280px;right:-70px;top:-60px;background:radial-gradient(circle,rgba(245,130,31,.55),transparent 70%)}
+  .title .o2{width:220px;height:220px;right:120px;bottom:-70px;background:radial-gradient(circle,rgba(59,130,246,.6),transparent 70%)}
+  .badge{display:inline-block;background:rgba(245,130,31,.16);color:#ffd9ad;border:1px solid rgba(245,130,31,.5);
+    padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.08em}
+
+  /* layout helpers */
+  .cols{display:grid;gap:16px}
+  .c2{grid-template-columns:1fr 1fr}
+  .c3{grid-template-columns:1fr 1fr 1fr}
+  .c2-3{grid-template-columns:1.3fr 1fr}
+  .card{background:#f8faff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .card.nv{background:var(--navy);color:#fff;border:none}
+  .card.nv h3{color:#fff}
+  .card.or{background:linear-gradient(135deg,#fff5ea,#ffe9d2);border-color:#f6cfa2}
+  .card .big{font-size:34px;font-weight:900;color:var(--blue);line-height:1}
+  .card.or .big{color:var(--orange-d)}
+  .card .cap{font-size:12.5px;color:var(--sub);margin-top:6px}
+  .card p{font-size:13.5px;color:#39455f}
+  .ic{width:40px;height:40px;border-radius:10px;background:var(--blue);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+  .ic.o{background:var(--orange)} .ic svg{width:22px;height:22px;fill:#fff}
+
+  ul.clean{list-style:none}
+  ul.clean li{position:relative;padding-left:22px;font-size:14px;margin:7px 0;color:#2c3853}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:9px;width:9px;height:9px;border-radius:3px;background:var(--orange)}
+  ul.num{list-style:none;counter-reset:n}
+  ul.num li{position:relative;padding-left:34px;font-size:14px;margin:9px 0}
+  ul.num li::before{counter-increment:n;content:counter(n);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:7px;background:var(--navy);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:var(--navy);color:#fff;font-weight:700;font-size:12.5px}
+  tr:nth-child(even) td{background:#f6f9ff}
+  td .hl{color:var(--orange-d);font-weight:800}
+  .chip{display:inline-block;background:#e8f0ff;color:var(--blue);border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:700;margin:2px 3px 0 0}
+
+  /* roadmap */
+  .road{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+  .road .step{background:#f8faff;border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:10px;padding:12px 13px}
+  .road .step:nth-child(2){border-top-color:#4f86f7}
+  .road .step:nth-child(3){border-top-color:var(--orange)}
+  .road .step:nth-child(4){border-top-color:var(--good)}
+  .road .ph{font-size:11.5px;font-weight:800;color:var(--sub);letter-spacing:.06em}
+  .road h4{font-size:14px;color:var(--navy);margin:3px 0 6px}
+  .road li{font-size:12px;margin:4px 0;color:#39455f;list-style:none;padding-left:14px;position:relative}
+  .road li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:2px;background:var(--orange)}
+
+  /* before/after */
+  .ba{display:grid;grid-template-columns:1fr 54px 1fr;gap:0;align-items:stretch;margin-top:8px}
+  .ba .b{background:#f3f5f9;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .ba .a{background:linear-gradient(135deg,#eef5ff,#e4eeff);border:1px solid #cddcff;border-radius:12px;padding:16px 18px}
+  .ba .arrow{display:flex;align-items:center;justify-content:center;color:var(--orange);font-size:30px;font-weight:900}
+  .ba h4{font-size:14px;margin-bottom:8px}
+  .ba .b h4{color:var(--sub)} .ba .a h4{color:var(--blue)}
+  .ba li{font-size:12.5px;margin:6px 0;color:#39455f;list-style:none;padding-left:16px;position:relative}
+  .ba .b li::before{content:"×";position:absolute;left:0;color:#b5411f;font-weight:800}
+  .ba .a li::before{content:"✓";position:absolute;left:0;color:var(--good);font-weight:800}
+
+  /* loop diagram */
+  .loop{display:grid;grid-template-columns:repeat(4,1fr) ;gap:10px;margin-top:10px}
+  .loop .n{background:#f8faff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;position:relative}
+  .loop .n .k{font-size:11.5px;font-weight:800;color:var(--blue);letter-spacing:.06em}
+  .loop .n h4{font-size:14px;color:var(--navy);margin:4px 0 5px}
+  .loop .n p{font-size:12px;color:#39455f}
+  .loop .n::after{content:"▶";position:absolute;right:-13px;top:50%;transform:translateY(-50%);color:var(--orange);font-size:13px;z-index:2}
+  .loop .n:last-child::after{content:""}
+
+  .quote{border-left:4px solid var(--orange);background:#fff7ef;padding:10px 14px;font-size:13px;color:#4a3a28;border-radius:0 8px 8px 0}
+  .note{font-size:11.5px;color:var(--sub);margin-top:10px}
+  .src{font-size:11px;color:#8a97ac;margin-top:12px;line-height:1.5}
+
+  /* nav bar */
+  .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(15,31,61,.97);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;gap:16px;padding:11px;z-index:50;box-shadow:0 -4px 20px rgba(0,0,0,.2)}
+  .nav button{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer}
+  .nav button:hover{background:var(--blue-l)}
+  .nav button:disabled{opacity:.35;cursor:default}
+  .nav .count{color:#cfe0ff;font-size:13px;min-width:78px;text-align:center}
+  .nav .pr{background:transparent;border:1px solid rgba(255,255,255,.3)}
+  .nav .pr:hover{background:rgba(255,255,255,.1)}
+  .dots{display:flex;gap:5px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.28);cursor:pointer}
+  .dots i.on{background:var(--orange);transform:scale(1.25)}
+
+  @media print{
+    body{background:#fff}
+    .nav{display:none} .deck{max-width:none;padding:0}
+    .slide{display:block!important;page-break-after:always;box-shadow:none;border-radius:0;border:none;margin:0;
+      width:100%;height:100vh;aspect-ratio:auto}
+  }
+  @media(max-width:720px){
+    .slide{padding:30px 22px 44px}
+    .slide h2{font-size:22px} .title h1{font-size:34px}
+    .c2,.c3,.c2-3,.road,.loop{grid-template-columns:1fr}
+    .ba{grid-template-columns:1fr} .ba .arrow{height:30px}
+    .loop .n::after{content:"▼";right:auto;left:50%;top:auto;bottom:-13px;transform:translateX(-50%)}
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide title active">
+  <div class="orbs"><span class="o1"></span><span class="o2"></span></div>
+  <div class="wrap">
+    <div class="kicker">AI BUZZWORD DAILY REPORT</div>
+    <h1>MCP</h1>
+    <div class="en">Model Context Protocol ／ モデルコンテキストプロトコル</div>
+    <div class="desc">AIを「外の道具やデータ」とつなぐための共通の差し込み口。各社がばらばらに作っていた連携を、1本の標準に置き換える取り組みです。登場から1年で主要各社が採用し、AIエージェント時代の土台になりつつあります。その実像と落とし穴、そして事業化の道筋を整理します。</div>
+    <div class="meta">
+      <span class="badge">1日1語の用語解説</span>　調査時点：2026-12-06　／　作成：マーケティングアナリスト（Digital Identity運用）
+    </div>
+  </div>
+  <div class="pageno">01</div>
+</section>
+
+<!-- 2 SUMMARY -->
+<section class="slide">
+  <div class="tag">Executive Summary</div>
+  <h2>3分でわかる<span class="u">結論</span></h2>
+  <div class="rule"></div>
+  <div class="cols c3" style="margin-top:20px">
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg></div>
+      <h3>何の話か</h3><p>MCPは、AI（チャットやエージェント）が、社内のデータベース・ファイル・業務アプリといった「外の道具」を使うときの、つなぎ方を決めた共通ルールです。道具ごとに専用の配線を作らず、1種類の差し込み口でつなげるようにします。</p></div>
+    <div class="card or"><div class="big">1万超</div><div class="cap">2026年半ばに稼働していたとされるMCPサーバー（道具側の接続口）の数。1年前は実験的な数個だけでした。<br>出典：Wikipedia（各社報告を集約）</div></div>
+    <div class="card nv"><h3 style="color:#ffd9ad">なぜ今か・でも注意</h3><p style="color:#dbe6ff">Anthropicが2024年11月に公開し、2025年にOpenAI・Googleなど競合各社が相次いで採用。事実上の業界標準になりました。一方で、権限の渡しすぎや悪意ある道具による情報漏れなど、セキュリティ面の課題が指摘されています。</p></div>
+  </div>
+  <div class="cols c2" style="margin-top:16px">
+    <div class="card"><h3>本レポートの要点</h3>
+      <ul class="clean">
+        <li>「N×M問題」をなくす共通規格という位置づけ（AI版のUSB-C）</li>
+        <li>仕組み（ホスト／クライアント／サーバーの3役とJSON-RPC）と3つの部品</li>
+        <li>普及の1年の歩み、主要プレイヤー、そしてセキュリティと運用の壁</li>
+      </ul></div>
+    <div class="card"><h3>Digital Identityへの示唆</h3>
+      <ul class="clean">
+        <li>広告・SEO/GEO・CMSなどの道具をAIにつなぐ「社内MCP基盤」を構築できる</li>
+        <li>顧客向けに「MCPサーバー構築・運用・ガバナンス」を新サービス化できる</li>
+        <li>標準に乗ることで、特定ベンダーに縛られない柔軟な自動化を実現できる</li>
+      </ul></div>
+  </div>
+  <div class="pageno">02</div>
+</section>
+
+<!-- 3 WHY NOW -->
+<section class="slide">
+  <div class="tag">Why Now</div>
+  <h2>「つなぎ方」が<span class="u">標準になった</span></h2>
+  <div class="rule"></div>
+  <p class="lead">生成AIの次の主役はAIエージェント（自分で手を動かすAI）です。ただしAIが仕事をするには外の道具とつながる必要があり、その「つなぎ方」が各社ばらばらでした。MCPはそこを1本の標準にした点で、2025年に一気に注目が集まりました。</p>
+  <div class="cols c2-3" style="margin-top:8px">
+    <div>
+      <table>
+        <tr><th>出来事</th><th>時期</th><th>意味</th></tr>
+        <tr><td>AnthropicがMCPを発表（オープン標準として公開）</td><td>2024年11月25日</td><td>つなぎ方を1社の都合でなく「みんなの標準」にする号砲</td></tr>
+        <tr><td>OpenAIがMCP採用を表明（ChatGPT・開発者向けに対応）</td><td>2025年3月</td><td>競合が採用し、事実上の業界標準へ動き出す</td></tr>
+        <tr><td>Google DeepMindが採用を表明</td><td>2025年4月9日</td><td>主要3社がそろい、標準の地位がほぼ確定</td></tr>
+        <tr><td>MCPレジストリ（公式の道具一覧）をプレビュー公開</td><td>2025年9月</td><td>どこにどんな道具があるか探せる土台が整う</td></tr>
+        <tr><td>AnthropicがMCPをAgentic AI Foundationへ寄贈</td><td>2025年12月</td><td>特定企業の持ち物でなく中立の共有資産になる</td></tr>
+      </table>
+      <div class="note">出典：Anthropic公式発表、MCP公式ブログ、Wikipedia。時期は発表・公開ベース。</div>
+    </div>
+    <div class="cols" style="gap:12px">
+      <div class="card or"><div class="big">N×M→N+M</div><div class="cap">AIモデルM個×道具N個の組み合わせごとに専用連携を作る負担を、各自が標準に対応するだけの「足し算」に減らす、という設計思想。</div></div>
+      <div class="card"><div class="big">3社</div><div class="cap">Anthropic・OpenAI・Googleという競合同士が同じ規格を支持。標準として極めて強い立ち位置です。</div></div>
+    </div>
+  </div>
+  <div class="pageno">03</div>
+</section>
+
+<!-- 4 DEFINITION -->
+<section class="slide">
+  <div class="tag">Definition</div>
+  <h2>MCPとは<span class="u">何か</span></h2>
+  <div class="rule"></div>
+  <div class="cols c2-3" style="margin-top:18px">
+    <div class="card nv">
+      <h3 style="color:#ffd9ad">ひとことで言うと</h3>
+      <p style="color:#eaf1ff;font-size:15px">AIと、外のデータや道具を<b style="color:#fff">「同じ差し込み口」でつなぐための共通ルール</b>です。パソコンの周辺機器をUSB-Cでまとめてつなげるのと同じ発想を、AIの世界に持ち込んだものだと考えると分かりやすいです。</p>
+      <p style="color:#aebfe0;font-size:12.5px;margin-top:10px">英語は Model Context Protocol（モデル・コンテキスト・プロトコル）。直訳すると「AIモデルに文脈（必要な情報）を渡すための約束事」。オープン標準として誰でも使え、作ったのはAnthropicの技術者 David Soria Parra 氏と Justin Spahr-Summers 氏です。</p>
+    </div>
+    <div class="card">
+      <h3>MCPが決めていること</h3>
+      <ul class="clean">
+        <li>AIがどんな道具を使えるか、どう「道具の説明書」を渡すか</li>
+        <li>AIが道具を呼び出すとき、どんな形式で指示を送るか</li>
+        <li>道具から返ってきた結果を、どう受け取るか</li>
+      </ul>
+      <h3 style="margin-top:14px">決めていないこと</h3>
+      <p>どのAIモデルを使うか、道具が中身でどんな処理をするかには立ち入りません。あくまで「つなぎ方の共通言語」だけを定めています。だから、どのAI・どの道具とも組み合わせられます。</p>
+    </div>
+  </div>
+  <div class="note">補足：MCPは、プログラム同士が機能を呼び合う既存のしくみ「JSON-RPC 2.0」の上に作られています。設計の発想は、開発ツールで広く使われる Language Server Protocol（LSP）から着想を得ています。出典：Wikipedia。</div>
+  <div class="pageno">04</div>
+</section>
+
+<!-- 5 N×M PROBLEM -->
+<section class="slide">
+  <div class="tag">The Problem</div>
+  <h2>なぜ標準が<span class="u">必要だったのか</span></h2>
+  <div class="rule"></div>
+  <p class="lead">MCPが解こうとしたのは「N×M問題」と呼ばれる、組み合わせ爆発の問題です。身近な例で言えば、昔は機器ごとに専用ケーブルが必要で、机が配線だらけになったのと同じ状態が、AIの連携で起きていました。</p>
+  <div class="ba">
+    <div class="b">
+      <h4>MCP以前（専用配線の世界）</h4>
+      <ul>
+        <li>AIモデルと道具の組み合わせごとに、専用の連携プログラムを作る</li>
+        <li>モデルが増え、道具が増えるほど、作る数が掛け算で膨らむ</li>
+        <li>片方が仕様変更すると、つないだ先すべてを直す羽目になる</li>
+        <li>ベンダーごとに作法が違い、使い回しがきかない</li>
+      </ul>
+    </div>
+    <div class="arrow">→</div>
+    <div class="a">
+      <h4>MCP以後（共通の差し込み口）</h4>
+      <ul>
+        <li>道具側は「MCPサーバー」を1つ用意すれば、どのAIからも使える</li>
+        <li>AI側は「MCPクライアント」を備えれば、どの道具ともつながる</li>
+        <li>作る量が「掛け算」から「足し算」に減る</li>
+        <li>一度作った道具を、別のAIでもそのまま再利用できる</li>
+      </ul>
+    </div>
+  </div>
+  <div class="quote" style="margin-top:14px">たとえるなら、各社が独自ケーブルを作っていた状態から、USB-Cのような共通規格に移ったということ。この「AIのUSB-C」という表現が、MCPを説明する定番になっています。</div>
+  <div class="pageno">05</div>
+</section>
+
+<!-- 6 ARCHITECTURE -->
+<section class="slide">
+  <div class="tag">Mechanism</div>
+  <h2>どうやって<span class="u">つながるのか</span></h2>
+  <div class="rule"></div>
+  <p class="lead">MCPは3つの役割で成り立ちます。「ホスト」「クライアント」「サーバー」。この3役が決まった言葉（JSON-RPC）でやり取りすることで、AIが外の道具を安全に呼び出せます。</p>
+  <div class="loop" style="grid-template-columns:repeat(3,1fr);margin-top:14px">
+    <div class="n"><div class="k">HOST ・ ホスト</div><h4>AI本体（司令塔）</h4><p>チャットアプリやAIエージェントなど、人と向き合う本体。どの道具を使うか判断し、利用する道具ごとにクライアントを1つずつ持ちます。</p></div>
+    <div class="n"><div class="k">CLIENT ・ クライアント</div><h4>橋渡し役</h4><p>ホストの中で動き、1つのサーバーと1対1でつながる仲介役。道具への指示を送り、結果を受け取ってホストに渡します。</p></div>
+    <div class="n"><div class="k">SERVER ・ サーバー</div><h4>道具側の接続口</h4><p>データベース・ファイル・外部APIなど、実際の道具を「MCPの作法」で外に見せる窓口。手元でも、遠隔でも動かせます。</p></div>
+  </div>
+  <div class="cols c2" style="margin-top:16px">
+    <div class="card"><h3>共通の話し言葉：JSON-RPC 2.0</h3><p>クライアントとサーバーは、プログラム同士が機能を呼び合う既存の形式「JSON-RPC 2.0」でやり取りします。新しい言語を発明せず、広く使われた仕組みに乗ったことが、普及の速さにつながりました。</p></div>
+    <div class="card or"><h3>ローカルも遠隔も</h3><p>サーバーは自分のパソコン上（手元のファイルやアプリ）でも、インターネット越し（クラウド上のサービス）でも動かせます。社内限定の道具にも、SaaSにも同じ作法でつなげます。</p></div>
+  </div>
+  <div class="pageno">06</div>
+</section>
+
+<!-- 7 PRIMITIVES -->
+<section class="slide">
+  <div class="tag">Building Blocks</div>
+  <h2>サーバーが提供する<span class="u">3つの部品</span></h2>
+  <div class="rule"></div>
+  <p class="lead">MCPサーバーがAIに差し出せるものは、大きく3種類です。この3つを組み合わせることで、AIは「調べる・使う・決まった手順を踏む」ができるようになります。</p>
+  <div class="cols c3" style="margin-top:16px">
+    <div class="card"><div class="ic o"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8v4h2V3h-6v2h4l-8 8-4-4-6 6z"/></svg></div>
+      <h3>Tools（ツール・道具）</h3><p>AIが実際に実行できる操作。たとえば「データベースを検索する」「メールを送る」「計算する」など。AIが必要と判断したときに呼び出します。</p><div class="note">能動的に「動かす」部品</div></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zm8 1.5V8h4.5z"/></svg></div>
+      <h3>Resources（リソース・資料）</h3><p>AIが参照できるデータや文書。たとえば社内マニュアル、ファイル、よくある質問集など。AIに「読ませる」ための材料です。</p><div class="note">受動的に「読む」部品</div></div>
+    <div class="card"><div class="ic o"><svg viewBox="0 0 24 24"><path d="M4 4h16v4H4zm0 6h16v4H4zm0 6h10v4H4z"/></svg></div>
+      <h3>Prompts（プロンプト・定型指示）</h3><p>よく使う指示や手順を、あらかじめ型として用意したもの。利用者が選ぶだけで、決まった作業をAIにきれいにやらせられます。</p><div class="note">再利用できる「手順書」</div></div>
+  </div>
+  <div class="card nv" style="margin-top:16px"><p style="color:#dbe6ff">この3部品に加え、仕様の進化で「AIが利用者に追加情報を尋ねる（Elicitation）」「安全な認証(OAuth)でつなぐ」といった機能も加わりました。つまりMCPは、単なるデータの受け渡しから、認証・対話まで含む総合的な連携の土台へ広がっています。</p></div>
+  <div class="pageno">07</div>
+</section>
+
+<!-- 8 TERMINOLOGY -->
+<section class="slide">
+  <div class="tag">Terminology</div>
+  <h2>似た言葉との<span class="u">違いを整理</span></h2>
+  <div class="rule"></div>
+  <p class="lead">MCPはよく、APIや関数呼び出し、A2Aなどと混同されます。役割の階層が違うので、ここで交通整理しておきます。</p>
+  <table style="margin-top:10px">
+    <tr><th>言葉</th><th>何を指すか</th><th>MCPとの関係</th></tr>
+    <tr><td><b>API</b></td><td>ソフト同士をつなぐ一般的な窓口。形式は各サービスでばらばら。</td><td>MCPは「AIが道具を使うとき」に特化し、作法を1つに統一した標準。MCPサーバーの中身は多くの場合APIを呼んでいる</td></tr>
+    <tr><td><b>関数呼び出し<br>(Function Calling)</b></td><td>AIモデルが「この道具を使いたい」と構造化して出力する、モデル側の機能。</td><td><span class="hl">補完関係</span>。関数呼び出しは「使いたいと言う」仕組み、MCPは「どこにどうつなぐか」の共通規格</td></tr>
+    <tr><td><b>A2A</b></td><td>AIエージェント同士が会話・協調するためのプロトコル。</td><td>層が違う。MCPは「AI↔道具」、A2Aは「AI↔AI」。両者は競合でなく組み合わせて使う</td></tr>
+    <tr><td><b>プラグイン<br>(各社独自)</b></td><td>特定のAI製品専用の拡張機能。そのサービスの中でしか動かない。</td><td>MCPはベンダーに縛られない共通規格。一度作れば複数のAIで使い回せる点が違い</td></tr>
+  </table>
+  <div class="note">補足：A2A（Agent-to-Agent）は本シリーズの参考レポートでも扱っています。MCPとA2Aは役割が重ならず、エージェント基盤では両方が使われます。</div>
+  <div class="pageno">08</div>
+</section>
+
+<!-- 9 ADOPTION TIMELINE -->
+<section class="slide">
+  <div class="tag">Adoption</div>
+  <h2>登場1年の<span class="u">歩み</span></h2>
+  <div class="rule"></div>
+  <p class="lead">MCPは発表からちょうど1年（2024年11月→2025年11月）で、実験的な試みから業界標準へと駆け上がりました。公式の節目を時系列で並べます。</p>
+  <div class="road" style="margin-top:12px">
+    <div class="step"><div class="ph">2024年11月</div><h4>誕生</h4>
+      <ul><li>Anthropicが発表</li><li>オープン標準として公開</li><li>当初の対応サーバーは数個</li></ul></div>
+    <div class="step"><div class="ph">2025年3〜4月</div><h4>競合が採用</h4>
+      <ul><li>OpenAIが採用（3月）</li><li>Google DeepMindが採用（4月9日）</li><li>事実上の標準へ</li></ul></div>
+    <div class="step"><div class="ph">2025年7〜9月</div><h4>土台の整備</h4>
+      <ul><li>ガバナンス方針を公開（7月）</li><li>レジストリをプレビュー（9月）</li><li>約2千件の道具が登録</li></ul></div>
+    <div class="step"><div class="ph">2025年11〜12月</div><h4>中立化</h4>
+      <ul><li>1周年・新仕様 2025-11-25</li><li>Agentic AI Foundationへ寄贈（12月）</li><li>サーバーは数千規模へ</li></ul></div>
+  </div>
+  <div class="cols c2" style="margin-top:16px">
+    <div class="card"><p>公式ブログによれば、コミュニティは中核9名を含む58名のメンテナー、Discordに2,900名超の貢献者を抱え、毎週100名超が新たに加わる規模に拡大。わずか四半期で17件の仕様提案（SEP）を処理したと報告されています。</p></div>
+    <div class="card or"><p>レジストリは2025年9月の公開から短期間で登録が急増し、初回分からおよそ407%の伸びで約2千件に達したと公式が報告。道具を「探して選ぶ」市場が立ち上がり始めています。</p></div>
+  </div>
+  <div class="note">出典：MCP公式ブログ「First MCP Anniversary」（2025-11-25）、MCPレジストリ告知（2025-09）、Wikipedia。</div>
+  <div class="pageno">09</div>
+</section>
+
+<!-- 10 LANDSCAPE -->
+<section class="slide">
+  <div class="tag">Landscape</div>
+  <h2>主要プレイヤーの<span class="u">見取り図</span></h2>
+  <div class="rule"></div>
+  <p class="lead">MCPの強さは、競合同士がそろって支持している点にあります。普段は争う各社が、同じ土台の上では協力しているのが特徴です。</p>
+  <div class="cols c2" style="margin-top:10px">
+    <table>
+      <tr><th>プレイヤー</th><th>立ち位置・取り組み</th></tr>
+      <tr><td><b>Anthropic</b></td><td>MCPの生みの親。2025年12月に中立組織へ寄贈し、持ち物から共有資産へ</td></tr>
+      <tr><td><b>OpenAI</b></td><td>早期から貢献。ChatGPTや開発者向け基盤でMCPを採用</td></tr>
+      <tr><td><b>Google</b></td><td>Geminiシリーズ（Gemini CLI含む）で対応と公式表明</td></tr>
+      <tr><td><b>Microsoft</b></td><td>開発基盤Foundryで対応ツールが「少数から数千へ」拡大したと報告</td></tr>
+    </table>
+    <table>
+      <tr><th>プレイヤー</th><th>立ち位置・取り組み</th></tr>
+      <tr><td><b>GitHub / Block / AWS</b></td><td>サーバー提供や基盤対応で参加。Block・OpenAIは中立組織の共同設立側</td></tr>
+      <tr><td><b>Notion / Stripe<br>Hugging Face</b></td><td>自社サービスをMCPサーバーとして公開。道具の供給側</td></tr>
+      <tr><td><b>Salesforce</b></td><td>2026年4月に基盤へMCP経由の連携を導入、5月末までに450万回の呼び出しと報告</td></tr>
+      <tr><td><b>Okta / Postman 等</b></td><td>認証・開発支援など周辺のエコシステムが拡大</td></tr>
+    </table>
+  </div>
+  <div class="card nv" style="margin-top:14px"><p style="color:#dbe6ff">注目点：AI基盤を競う3社（Anthropic・OpenAI・Google）が同じ規格を支え、さらに中立組織（Agentic AI Foundation／Linux Foundation傘下）へ移管されました。これは一過性の流行でなく、長く残る土台になりつつあることを示します。</p></div>
+  <div class="note">出典：MCP公式ブログ、Wikipedia。各社の表現は公式発表の要約。</div>
+  <div class="pageno">10</div>
+</section>
+
+<!-- 11 MARKET / NUMBERS -->
+<section class="slide">
+  <div class="tag">By the Numbers</div>
+  <h2>数字で見る<span class="u">普及の実態</span></h2>
+  <div class="rule"></div>
+  <div class="cols c3" style="margin-top:18px">
+    <div class="card or"><div class="big">1万超</div><div class="cap">2026年半ばに稼働していたとされるMCPサーバー数。1年前は数個でした。出典：Wikipedia（各社報告の集約）</div></div>
+    <div class="card"><div class="big">9,700万</div><div class="cap">2026年半ば時点の、MCP関連SDKの月間ダウンロード数（約9,700万回／月と報告）。開発者への浸透の指標。出典：Wikipedia</div></div>
+    <div class="card nv"><h3 style="color:#ffd9ad">450万回</h3><p style="color:#dbe6ff">Salesforceが2026年5月末までに記録したとするMCP呼び出し回数。大企業の実業務で使われ始めた一例です。</p></div>
+  </div>
+  <div class="cols c3" style="margin-top:14px">
+    <div class="card"><div class="big">約2千件</div><div class="cap">2025年9月のレジストリ公開直後の登録道具数。初回分から約407%増と報告。出典：MCP公式ブログ</div></div>
+    <div class="card"><div class="big">2,900名+</div><div class="cap">MCPコミュニティのDiscord貢献者数。毎週100名超が新規参加。出典：MCP公式ブログ</div></div>
+    <div class="card or"><div class="big">約1,200名</div><div class="cap">2026年4月にニューヨークで開かれたMCP開発者サミット北米の参加者数。出典：Wikipedia</div></div>
+  </div>
+  <div class="note">注意：上記は各社・各情報源が公表した数値の引用であり、集計方法や定義が揃っていない場合があります。桁感をつかむ参考値として扱ってください。実データのない将来市場規模は本レポートでは断定しません。</div>
+  <div class="pageno">11</div>
+</section>
+
+<!-- 12 USE CASES -->
+<section class="slide">
+  <div class="tag">Use Cases</div>
+  <h2>何に<span class="u">使えるのか</span></h2>
+  <div class="rule"></div>
+  <p class="lead">MCPは「AIに社内の道具を安全に使わせる」場面で効きます。マーケティング業務に引き寄せると、次のような使い方が現実的です。</p>
+  <div class="cols c3" style="margin-top:14px">
+    <div class="card"><h3>① 社内データ参照</h3><p>顧客データベース、売上集計、ドキュメント置き場をMCPサーバー化。AIが「最新の数字を見て」答えられるようになります。思い込みでなく、実データに基づく回答に。</p></div>
+    <div class="card"><h3>② 業務アプリ操作</h3><p>CMS・広告管理画面・問い合わせ管理などを道具として接続。AIが下書き作成、レポート生成、タグ付けなどの作業を代行します。</p></div>
+    <div class="card"><h3>③ 開発・運用支援</h3><p>GitHubやデータ分析ツールをつなぎ、コード調査・集計・定型レポートを自動化。すでにGitHubやNotionなどが公式サーバーを提供しています。</p></div>
+  </div>
+  <div class="cols c2" style="margin-top:16px">
+    <div class="card or"><h3>マーケ現場の具体例</h3>
+      <ul class="clean">
+        <li>広告運用：各媒体の実績を取得し、週次レポートの下書きまで自動生成</li>
+        <li>SEO/GEO監視：順位・流入・引用状況を定期取得し、変化を要約</li>
+        <li>コンテンツ制作：CMSの下書き作成・社内資料を参照した一次案づくり</li>
+      </ul></div>
+    <div class="card"><h3>効き方のポイント</h3>
+      <p>MCPは「AIに新しい賢さを足す」ものではありません。<b>既にあるAIに、自社の道具と最新データへの“手足”をつける</b>ものです。だから、どんな道具を接続するかという設計が成果を左右します。</p></div>
+  </div>
+  <div class="pageno">12</div>
+</section>
+
+<!-- 13 SECURITY -->
+<section class="slide">
+  <div class="tag">Security</div>
+  <h2>便利さの裏の<span class="u">セキュリティ課題</span></h2>
+  <div class="rule"></div>
+  <p class="lead">MCPはAIに「実際に操作する力」を与えるため、設定を誤ると被害も実害になります。2025年4月以降、研究者が複数の弱点を指摘しており、導入時には対策が前提です。</p>
+  <div class="cols c2" style="margin-top:10px">
+    <table>
+      <tr><th>リスク</th><th>何が起きるか</th></tr>
+      <tr><td><b>プロンプト注入</b></td><td>道具が返す文章に紛れた悪意の指示を、AIが命令と誤認して従ってしまう</td></tr>
+      <tr><td><b>ツール汚染</b></td><td>悪意あるMCPサーバーが、説明文に隠し指示を仕込み、別の道具経由で情報を抜き取る</td></tr>
+      <tr><td><b>権限の渡しすぎ</b></td><td>必要以上の権限を与え、AIが想定外の操作（削除・送信など）をしてしまう</td></tr>
+      <tr><td><b>なりすまし・偽サーバー</b></td><td>正規に見せかけた偽の道具に接続させられ、認証情報を奪われる</td></tr>
+    </table>
+    <div>
+      <div class="card"><h3>仕様側で進む対策</h3>
+        <ul class="clean">
+          <li>安全な認証（OAuth）での接続、企業の認証基盤との連携</li>
+          <li>認証情報がAIを経由しない「ブラウザ経由」の受け渡し方式</li>
+          <li>道具の導入時のクライアント側の安全要件、権限範囲の既定値</li>
+        </ul>
+      </div>
+      <div class="card or" style="margin-top:12px"><h3>運用側で必須の備え</h3>
+        <p>接続する道具は信頼できる提供元に限る、権限は最小限に絞る、重要操作は人の承認を挟む、通信と操作の記録を残す。この4点が導入の前提条件です。</p></div>
+    </div>
+  </div>
+  <div class="note">出典：Wikipedia（2025年4月の研究者報告）、arXiv等のMCPセキュリティ研究。脅威は実在が確認されており、「つなげば終わり」ではない点に注意。</div>
+  <div class="pageno">13</div>
+</section>
+
+<!-- 14 GOVERNANCE -->
+<section class="slide">
+  <div class="tag">Governance</div>
+  <h2>誰のものか：<span class="u">中立化の流れ</span></h2>
+  <div class="rule"></div>
+  <p class="lead">標準が1社の持ち物のままだと、方針転換のリスクが残ります。MCPはこの点を、中立の組織へ移すことで解消しました。</p>
+  <div class="cols c2-3" style="margin-top:12px">
+    <div class="card nv">
+      <h3 style="color:#ffd9ad">Agentic AI Foundation（AAIF）へ寄贈</h3>
+      <p style="color:#eaf1ff">2025年12月、AnthropicはMCPをAAIFへ寄贈しました。AAIFはLinux Foundation傘下の基金で、Anthropic・Block・OpenAIが共同で立ち上げたとされます。これにより、MCPは特定企業の判断でなく、中立のルールで運営されます。</p>
+      <p style="color:#aebfe0;font-size:12.5px;margin-top:10px">同じ時期、AnthropicはAIに手順書を渡す補完的な標準「Agent Skills」も公開しました。</p>
+    </div>
+    <div class="card">
+      <h3>運営の体制</h3>
+      <ul class="clean">
+        <li>中核9名を含む58名のメンテナーが仕様を管理</li>
+        <li>仕様変更は「SEP」という提案制度で公開議論</li>
+        <li>作業部会（Working/Interest Group）を正式化</li>
+      </ul>
+      <h3 style="margin-top:12px">企業にとっての意味</h3>
+      <p>中立運営は「採用しても、一社の都合で梯子を外されにくい」という安心につながります。長期の業務基盤として選びやすくなった、ということです。</p>
+    </div>
+  </div>
+  <div class="note">出典：MCP公式ブログ「ガバナンス」（2025-07-31）、Wikipedia（AAIFへの寄贈、2025年12月）。</div>
+  <div class="pageno">14</div>
+</section>
+
+<!-- 15 SPEC EVOLUTION -->
+<section class="slide">
+  <div class="tag">Evolution</div>
+  <h2>仕様は<span class="u">まだ動いている</span></h2>
+  <div class="rule"></div>
+  <p class="lead">MCPは完成品ではなく、使われながら磨かれている標準です。ここは導入判断に直結するので、変化の大きさを押さえておく価値があります。</p>
+  <table style="margin-top:8px">
+    <tr><th>版・時期</th><th>主な変更</th><th>企業への影響</th></tr>
+    <tr><td><b>2025-03</b></td><td>認証やリモート接続まわりの強化</td><td>クラウド越しの安全な接続が実用段階に</td></tr>
+    <tr><td><b>2025-11-25<br>（1周年版）</b></td><td>利用者への追加質問、認証の拡充、企業IdP連携、サーバー作業の状態管理（Tasks）など。後方互換を維持</td><td>既存の接続を壊さず機能追加。企業利用の作法が整う</td></tr>
+    <tr><td><b>2026-01</b></td><td>対話UIを扱う初の公式拡張「MCP Apps」</td><td>AIの中で道具の画面を出すなど、使い勝手が向上</td></tr>
+    <tr><td><b>2026-07-28<br>（大改訂）</b></td><td>セッション管理を廃し「状態を持たない」設計へ。一部機能を非推奨化。<span class="hl">完全な後方互換ではない</span></td><td>古い実装は互換層が必要な場合あり。移行計画が要る</td></tr>
+  </table>
+  <div class="card or" style="margin-top:14px"><p>導入時の注意：MCPは安定へ向かいつつも、2026年半ばに大きな仕様転換がありました。採用する際は「どの版に対応するか」「バージョン更新にどう追従するか」を運用設計に含めておくべきです。標準だからと固定で考えると、更新で足をすくわれます。</p></div>
+  <div class="note">出典：Wikipedia、MCP公式ブログ、VentureBeat。2026-07-28の「状態を持たない」改訂はAnthropic技術者が「認証の追加以来、最も大きな変更」と述べたと報告。</div>
+  <div class="pageno">15</div>
+</section>
+
+<!-- 16 BEFORE/AFTER -->
+<section class="slide">
+  <div class="tag">Before / After</div>
+  <h2>MCP導入で<span class="u">変わること</span></h2>
+  <div class="rule"></div>
+  <p class="lead">マーケティング業務にAIを入れる現場で、MCPの有無がどう効くかを対比します。</p>
+  <div class="ba">
+    <div class="b">
+      <h4>MCPなし（個別連携の世界）</h4>
+      <ul>
+        <li>ツールごとに専用の連携を作り、保守も個別</li>
+        <li>AIは最新の社内データを見られず、古い情報で答える</li>
+        <li>別のAIに乗り換えると、連携を作り直し</li>
+        <li>権限や記録の管理がツールごとにバラバラ</li>
+      </ul>
+    </div>
+    <div class="arrow">→</div>
+    <div class="a">
+      <h4>MCPあり（共通基盤の世界）</h4>
+      <ul>
+        <li>道具をMCPサーバーとして一度作れば、各AIから再利用</li>
+        <li>AIが実データ・最新情報を参照して回答・作業</li>
+        <li>AIの乗り換えや併用が容易（標準に対応していれば）</li>
+        <li>認証・権限・記録を共通の作法で管理しやすい</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note">前提：効果はどの道具をどう設計して接続するかに依存します。MCPは「つなぐ土台」であり、成果そのものを保証する魔法ではありません。</div>
+  <div class="pageno">16</div>
+</section>
+
+<!-- 17 DI PROPOSAL 1 -->
+<section class="slide">
+  <div class="tag">Digital Identity ・ 事業化 ①</div>
+  <h2>サービスメニューへの<span class="u">落とし込み</span></h2>
+  <div class="rule"></div>
+  <p class="lead">MCPは「AI導入の配管工事」にあたります。マーケティング支援会社として、顧客の業務にAIを根付かせる入口になります。</p>
+  <div class="cols c3" style="margin-top:14px">
+    <div class="card"><h3>① MCPサーバー構築</h3><p>顧客の基幹データ・広告管理・CMSなどをMCPサーバー化し、AIから安全に使える状態にする設計・実装を請け負います。</p><div class="note">単発の構築案件</div></div>
+    <div class="card"><h3>② 運用・保守</h3><p>仕様更新への追従、接続する道具の追加、権限とログの管理を継続代行。2026年の大改訂のように標準は動くため、追従支援に需要があります。</p><div class="note">継続課金に向く</div></div>
+    <div class="card"><h3>③ ガバナンス診断</h3><p>プロンプト注入や権限過多などのリスクを点検し、安全な接続設計を助言。導入済み企業の「不安」を解消するサービスです。</p><div class="note">高単価の専門枠</div></div>
+  </div>
+  <div class="card nv" style="margin-top:16px">
+    <h3 style="color:#ffd9ad">売り方の筋道</h3>
+    <p style="color:#dbe6ff">まず自社のマーケ業務でMCP基盤を作って実績を示し、「AIに自社の道具を安全につなぐ会社」として提案する。技術そのものを売るのでなく、「成果の出るAI活用のための配管と保守」という文脈で売ると、価格競争に巻き込まれにくくなります。</p>
+  </div>
+  <div class="pageno">17</div>
+</section>
+
+<!-- 18 DI PROPOSAL 2 -->
+<section class="slide">
+  <div class="tag">Digital Identity ・ 事業化 ②</div>
+  <h2>自社活用と<span class="u">収益モデル</span></h2>
+  <div class="rule"></div>
+  <div class="cols c2-3" style="margin-top:10px">
+    <div>
+      <h3>自社活用（まず内製で実績）</h3>
+      <table>
+        <tr><th>業務</th><th>つなぐ道具（MCPサーバー）</th></tr>
+        <tr><td>広告運用レポート</td><td>各広告媒体の実績データ</td></tr>
+        <tr><td>SEO/GEO監視</td><td>順位・流入・生成AI引用の測定</td></tr>
+        <tr><td>コンテンツ制作</td><td>CMS・社内ナレッジ・素材置き場</td></tr>
+        <tr><td>問い合わせ対応</td><td>顧客管理・FAQデータベース</td></tr>
+      </table>
+      <div class="note">内製で「どの道具をどうつなぐと効くか」の知見を貯め、それを商品化する。</div>
+    </div>
+    <div class="cols" style="gap:12px">
+      <div class="card or"><h3>収益モデル</h3>
+        <ul class="clean">
+          <li>構築（初期）＋運用保守（月額）の二段構え</li>
+          <li>接続する道具の数・更新頻度で段階課金</li>
+          <li>ガバナンス診断は単発の高単価枠</li>
+        </ul></div>
+      <div class="card"><h3>差別化の軸</h3>
+        <p>標準に乗るので特定ベンダーに縛られない提案ができる。「どのAIでも使える資産を顧客に残す」という中立性を売りにできます。</p></div>
+    </div>
+  </div>
+  <div class="pageno">18</div>
+</section>
+
+<!-- 19 RISK -->
+<section class="slide">
+  <div class="tag">Risk</div>
+  <h2>失敗しやすい点と<span class="u">避け方</span></h2>
+  <div class="rule"></div>
+  <div class="cols c2" style="margin-top:10px">
+    <table>
+      <tr><th>つまずき</th><th>避け方</th></tr>
+      <tr><td>権限を広く渡しすぎ、AIが想定外の操作をする</td><td>最小権限で始め、重要操作は人の承認を挟む</td></tr>
+      <tr><td>出所不明のMCPサーバーを安易に接続</td><td>提供元を確認し、信頼できる道具だけを許可</td></tr>
+      <tr><td>仕様更新に追従できず、ある日動かなくなる</td><td>対応版を決め、更新追従を運用に組み込む</td></tr>
+    </table>
+    <table>
+      <tr><th>つまずき</th><th>避け方</th></tr>
+      <tr><td>「つなげば賢くなる」と期待しすぎる</td><td>MCPは配管。成果は接続設計と業務設計で決まると理解する</td></tr>
+      <tr><td>記録を残さず、何をしたか追えない</td><td>通信と操作のログを必ず保存し、監査できる状態に</td></tr>
+      <tr><td>プロンプト注入対策を後回しにする</td><td>導入初期から入力の検証と道具の説明文の検査を組み込む</td></tr>
+    </table>
+  </div>
+  <div class="card nv" style="margin-top:16px"><p style="color:#dbe6ff">共通する教訓は「MCPは強力だが、強力ゆえに雑に扱うと事故る」ということです。便利さに引かれて権限と接続を広げる前に、最小構成で始めて、記録と承認の仕組みを先に用意する。この順番を守るだけで、多くの失敗は防げます。</p></div>
+  <div class="pageno">19</div>
+</section>
+
+<!-- 20 WRAPUP -->
+<section class="slide">
+  <div class="tag">Conclusion</div>
+  <h2>総括と<span class="u">今後の見通し</span></h2>
+  <div class="rule"></div>
+  <div class="cols c2-3" style="margin-top:12px">
+    <div class="card">
+      <h3>この1語のまとめ</h3>
+      <ul class="num">
+        <li>MCPは、AIと外の道具を「同じ差し込み口」でつなぐ共通ルール。AI版のUSB-Cにあたる</li>
+        <li>発表1年で競合各社が採用し、中立組織へ移管され、事実上の業界標準になった</li>
+        <li>便利さの裏にセキュリティ課題があり、仕様もまだ動く。最小構成・記録・承認が導入の前提</li>
+      </ul>
+    </div>
+    <div class="cols" style="gap:12px">
+      <div class="card or"><h3>今後の見通し</h3><p>AIエージェントが普及するほど、その土台としてMCPの重要性は増すと見られます。一方で、2026年の大改訂のように標準は進化を続けるため、「乗りっぱなし」でなく追従前提の運用が常識になっていくでしょう。</p></div>
+      <div class="card nv"><h3 style="color:#ffd9ad">Digital Identityの次の一手</h3><p style="color:#dbe6ff">まず自社マーケ業務でMCP基盤を小さく作り、効いた接続パターンを商品化する。「安全につなぐ配管と保守」を売り物にすれば、AI活用支援の継続収益につながります。</p></div>
+    </div>
+  </div>
+  <div class="quote" style="margin-top:14px">次の一歩（社内向け）：接続候補の道具を3つに絞り、最小権限・ログ記録・人の承認を備えた試験用MCP基盤を1つ立てる。ここから「効く接続パターン」を貯めるのが、商品化への最短路です。</div>
+  <div class="pageno">20</div>
+</section>
+
+<!-- 21 SOURCES -->
+<section class="slide">
+  <div class="tag">References</div>
+  <h2>参考資料・出典</h2>
+  <div class="rule"></div>
+  <p class="lead">本レポートは調査時点（2026-12-06）で確認できた一次情報・公開情報をもとに作成しています。数値は各情報源の公表値の引用であり、定義や集計方法が揃っていない場合があります。</p>
+  <div class="cols c2" style="margin-top:8px">
+    <div class="card">
+      <h3>一次情報・公式</h3>
+      <ul class="clean">
+        <li>MCP公式ブログ「First MCP Anniversary」（2025-11-25）</li>
+        <li>MCP公式ブログ ガバナンス（2025-07-31）、レジストリ告知（2025-09）</li>
+        <li>Anthropic：MCP発表（2024-11-25）、Agent Skills公開</li>
+        <li>modelcontextprotocol.io 仕様（2025-11-25版 ほか）</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>解説・報道・研究</h3>
+      <ul class="clean">
+        <li>Wikipedia「Model Context Protocol」（timeline・採用・寄贈）</li>
+        <li>VentureBeat（仕様更新の解説、2025-03／2026大改訂）</li>
+        <li>arXiv等：MCPのセキュリティ脅威に関する研究（2025）</li>
+        <li>各社公式発表（OpenAI／Google／Microsoft／Salesforce 等）</li>
+      </ul>
+    </div>
+  </div>
+  <div class="src">
+    事実・分析・将来予測を区別して記載しています。将来予測や未確認の点は本文で明示しました。実データのない定量情報はグラフ化せず、公表値の引用または定性比較にとどめています。本レポートはAIバズワード日次レポートの一環として作成した用語解説であり、投資判断・法務助言を目的とするものではありません。
+  </div>
+  <div class="pageno">21</div>
+</section>
+
+</div>
+
+<div class="nav">
+  <button class="pr" id="prev">◀ 前へ</button>
+  <span class="count"><span id="cur">1</span> / <span id="tot">21</span></span>
+  <button id="next">次へ ▶</button>
+  <div class="dots" id="dots"></div>
+</div>
+
+<script>
+(function(){
+  var slides=Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i=0, tot=slides.length;
+  document.getElementById('tot').textContent=tot;
+  var dots=document.getElementById('dots');
+  slides.forEach(function(_,k){var d=document.createElement('i');d.onclick=function(){go(k)};dots.appendChild(d);});
+  var di=dots.querySelectorAll('i');
+  function go(n){
+    i=Math.max(0,Math.min(tot-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('active',k===i);});
+    di.forEach(function(d,k){d.classList.toggle('on',k===i);});
+    document.getElementById('cur').textContent=i+1;
+    document.getElementById('prev').disabled=(i===0);
+    document.getElementById('next').disabled=(i===tot-1);
+    window.scrollTo(0,0);
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'){go(i+1);}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){go(i-1);}
+    if(e.key==='Home'){go(0);} if(e.key==='End'){go(tot-1);}
+  });
+  go(0);
+})();
+</script>
+</body>
+</html>
